@@ -9,6 +9,7 @@ import {Fundo} from './fundo.js';
 import {Icones} from './icones.js';
 import {Launcher} from './launcher.js';
 import {MenuDaBarra} from './menu.js';
+import {Previas} from './previas.js';
 import {Shelf} from './shelf.js';
 import {TeclaSuper} from './teclasuper.js';
 
@@ -21,7 +22,8 @@ export default class ChromeosShelfExtension extends Extension {
 
         this._launcher = new Launcher();
         Main.panel._leftBox.insert_child_at_index(this._launcher, 0);
-        this._apps = new AppList(this._settings);
+        this._previas = new Previas(this._settings);
+        this._apps = new AppList(this._settings, this._previas);
         this._settings.connectObject('changed::apps-position',
             () => this._posicionarApps(), this);
         this._posicionarApps();
@@ -37,6 +39,7 @@ export default class ChromeosShelfExtension extends Extension {
         this._menu = new MenuDaBarra(this._settings, this._launcher,
             () => this.openPreferences());
         this._autohide = new AutoHide(this._settings);
+        this._autohide.segurar = () => this._previas.aberta;
         this._autohide.enable();
         this._teclaSuper = new TeclaSuper(this._settings, this._launcher, this._autohide);
         this._teclaSuper.enable();
@@ -82,8 +85,11 @@ export default class ChromeosShelfExtension extends Extension {
         dash.show();
         dash._queueRedisplay();
 
+        this._previas.fechar();
         this._apps.destroy();
         this._apps = null;
+        this._previas.destroy();
+        this._previas = null;
         this._launcher.destroy();
         this._launcher = null;
         this._shelf.disable();

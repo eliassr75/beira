@@ -1,4 +1,4 @@
-import {acaoDoClique, corDaBarra, tamanhoDoIcone, textoSobre, emLinhas} from '../extension/logica.js';
+import {acaoDoClique, corDaBarra, tamanhoDoIcone, textoSobre, emLinhas, miniatura, previasQueCabem} from '../extension/logica.js';
 let falhas = 0;
 function igual(nome, obtido, esperado) {
     const ok = obtido === esperado;
@@ -23,4 +23,12 @@ igual('texto sobre azul escuro', textoSobre('#102040'), 'claro');
 igual('texto sem cor escolhida', textoSobre(''), null);
 igual('grade em linhas', JSON.stringify(emLinhas([1, 2, 3, 4, 5], 2)), '[[1,2],[3,4],[5]]');
 igual('grade vazia', emLinhas([], 6).length, 0);
+const igualJson = (n, o, e) => igual(n, JSON.stringify(o), JSON.stringify(e));
+igualJson('poucas previas: tamanho ideal', previasQueCabem(2, 1888, 16), {quantidade: 2, largura: 220});
+igualJson('muitas previas: encolhem', previasQueCabem(10, 1888, 16), {quantidade: 10, largura: 172});
+igualJson('previas demais: mostra as que cabem', previasQueCabem(40, 1888, 16), {quantidade: 13, largura: 129});
+const mini = miniatura({x: 100, y: 100, width: 800, height: 400}, {x: 80, y: 90, width: 840, height: 440}, 200, 125);
+igualJson('miniatura centralizada', [mini.x, mini.y, mini.largura, mini.altura], [0, 13, 200, 100]);
+igualJson('sombra fora do recorte', [mini.cloneX, mini.cloneY, mini.cloneLargura], [-5, -2.5, 210]);
+igual('janela pequena nao amplia', miniatura({x: 0, y: 0, width: 50, height: 40}, {x: 0, y: 0, width: 50, height: 40}, 200, 125).largura, 50);
 if (falhas) imports.system.exit(1);

@@ -13,6 +13,7 @@ Uma barra única na parte de baixo da tela, no estilo do ChromeOS, para o Ubuntu
 - Junta a dock e a barra superior em uma só: launcher à esquerda, apps no centro, data e status à direita.
 - O launcher abre um painel com busca, apps mais usados e todos os apps. O botão direito num app fixa ou abre outra janela.
 - Clique no app abre, foca ou minimiza; com várias janelas, alterna entre elas.
+- Mostra prévias das janelas ao passar o mouse no ícone: clique para abrir ou feche pelo X.
 - Minimiza e restaura cada janela na direção do seu ícone na barra.
 - Mostra as notificações no canto inferior direito, logo acima da barra.
 - Acompanha o modo claro e o escuro.
@@ -35,7 +36,7 @@ O instalador desliga a dock do Ubuntu, permite extensões de usuário no GNOME e
 
 ## Personalizar
 
-Clique com o botão direito numa área vazia da barra e escolha **Configurações da barra**: altura, tamanho dos ícones, ocultar automaticamente, tecla Super, posição dos apps, tamanho das notificações, cor e opacidade.
+Clique com o botão direito numa área vazia da barra e escolha **Configurações da barra**: altura, tamanho dos ícones, ocultar automaticamente, tecla Super, prévias das janelas, posição dos apps, tamanho das notificações, cor e opacidade.
 
 ![Preferências](capturas/preferencias.png)
 

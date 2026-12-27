@@ -42,3 +42,32 @@ export function emLinhas(itens, colunas) {
         linhas.push(itens.slice(i, i + colunas));
     return linhas;
 }
+
+const PREVIA_IDEAL = 220;
+const PREVIA_MINIMA = 120;
+
+// Quantas prévias cabem lado a lado, e com que largura de imagem.
+export function previasQueCabem(janelas, larguraLivre, borda) {
+    const maximo = Math.max(1, Math.floor(larguraLivre / (PREVIA_MINIMA + borda)));
+    const quantidade = Math.min(janelas, maximo);
+    const largura = Math.min(PREVIA_IDEAL, Math.floor(larguraLivre / quantidade) - borda);
+    return {quantidade, largura};
+}
+
+// Encaixa a moldura da janela na área, centralizada e sem ampliar. O clone
+// inclui a sombra em volta, que fica fora do recorte.
+export function miniatura(moldura, total, largura, altura) {
+    const escala = Math.min(1, largura / moldura.width, altura / moldura.height);
+    const l = Math.round(moldura.width * escala);
+    const a = Math.round(moldura.height * escala);
+    return {
+        x: Math.round((largura - l) / 2),
+        y: Math.round((altura - a) / 2),
+        largura: l,
+        altura: a,
+        cloneX: (total.x - moldura.x) * escala,
+        cloneY: (total.y - moldura.y) * escala,
+        cloneLargura: total.width * escala,
+        cloneAltura: total.height * escala,
+    };
+}

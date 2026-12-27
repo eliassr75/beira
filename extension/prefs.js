@@ -46,6 +46,13 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
         settings.bind('super-launcher', teclaSuper, 'active', LIGADO);
         group.add(teclaSuper);
 
+        const previas = new Adw.SwitchRow({
+            title: 'Prévias das janelas',
+            subtitle: 'Mostra miniaturas ao passar o mouse no ícone de um app aberto.',
+        });
+        settings.bind('window-previews', previas, 'active', LIGADO);
+        group.add(previas);
+
         const posicao = new Adw.ComboRow({
             title: 'Posição dos apps',
             model: Gtk.StringList.new(['Centro', 'Esquerda']),

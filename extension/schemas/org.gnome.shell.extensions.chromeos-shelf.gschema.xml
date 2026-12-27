@@ -45,5 +45,9 @@
       <default>false</default>
       <summary>A tecla Super abre o launcher em vez da visão geral</summary>
     </key>
+    <key name="window-previews" type="b">
+      <default>true</default>
+      <summary>Mostrar prévias das janelas ao passar o mouse nos ícones</summary>
+    </key>
   </schema>
 </schemalist>

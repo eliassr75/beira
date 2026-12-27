@@ -65,8 +65,9 @@ class ChromeosShelfIcon extends Dash.DashIcon {
 // Reaproveita a dash do GNOME: favoritos, abertos, separador, dicas e arrastar.
 export const AppList = GObject.registerClass(
 class ChromeosShelfApps extends Dash.Dash {
-    _init(settings) {
+    _init(settings, previas) {
         super._init();
+        this._previas = previas;
         this.name = 'chromeosShelfApps';
         this._background.hide();
         this._showAppsIcon.hide();
@@ -102,6 +103,12 @@ class ChromeosShelfApps extends Dash.Dash {
         icone.icon.setIconSize(this.iconSize);
         this._hookUpLabel(item, icone);
         return item;
+    }
+
+    // Com janelas abertas, a prévia substitui a dica com o nome.
+    _syncLabel(item, icone) {
+        if (!icone || !this._previas.aoPassar(icone))
+            super._syncLabel(item, icone);
     }
 
     _larguraLivre() {

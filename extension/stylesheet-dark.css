@@ -83,6 +83,19 @@
 .chromeos-painel-app:hover, .chromeos-painel-app:focus, .chromeos-painel-app.padrao,
 .chromeos-painel-linha:hover, .chromeos-painel-linha:focus, .chromeos-painel-linha.padrao { background-color: #3a3b41; }
 
+/* Prévias das janelas */
+.chromeos-previas {
+  padding: 8px; border-radius: 24px;
+  background-color: #26272b; border: 1px solid #37383d;
+  box-shadow: 0 2px 6px 0 rgba(0, 0, 0, 0.25);
+}
+.chromeos-previa { padding: 8px; border-radius: 16px; color: #e3e2e6; }
+.chromeos-previa:hover { background-color: #3a3b41; }
+.chromeos-previa-topo { spacing: 6px; padding-bottom: 6px; }
+.chromeos-previa-fechar { padding: 5px; border-radius: 999px; color: #e3e2e6; }
+.chromeos-previa-fechar:hover { background-color: rgba(128, 128, 128, 0.35); }
+.chromeos-previa-imagem { background-color: #1b1b1f; border-radius: 8px; }
+
 /* Contraste sobre uma cor escolhida pelo usuário */
 #panel.chromeos-shelf.texto-claro .panel-button, #panel.chromeos-shelf.texto-claro:overview .panel-button, #panel.chromeos-shelf.texto-claro .panel-button.clock-display .clock { color: #e3e2e6; }
 #panel.chromeos-shelf.texto-claro .system-status-icon { color: #e3e2e6 !important; }

@@ -18,6 +18,8 @@ export class AutoHide {
     constructor(settings) {
         this._settings = settings;
         this._ligado = false;
+        // Outra parte da barra pode pedir que ela continue visível.
+        this.segurar = () => false;
     }
 
     enable() {
@@ -152,7 +154,7 @@ export class AutoHide {
             return;
         this._saidaId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, ESPERA_SAIDA, () => {
             // Com um menu aberto, espera ele fechar.
-            if (Main.actionMode & Shell.ActionMode.POPUP)
+            if (Main.actionMode & Shell.ActionMode.POPUP || this.segurar())
                 return GLib.SOURCE_CONTINUE;
             this._saidaId = 0;
             if (!Main.panel.hover) {
