@@ -9,6 +9,23 @@
     <value nick="always" value="1"/>
     <value nick="never" value="2"/>
   </enum>
+  <enum id="org.gnome.shell.extensions.chromeos-shelf.idle">
+    <value nick="ask" value="0"/>
+    <value nick="stop" value="1"/>
+    <value nick="never" value="2"/>
+  </enum>
+  <enum id="org.gnome.shell.extensions.chromeos-shelf.web">
+    <value nick="google" value="0"/>
+    <value nick="duckduckgo" value="1"/>
+    <value nick="bing" value="2"/>
+    <value nick="none" value="3"/>
+  </enum>
+  <enum id="org.gnome.shell.extensions.chromeos-shelf.corner">
+    <value nick="none" value="0"/>
+    <value nick="overview" value="1"/>
+    <value nick="desktop" value="2"/>
+    <value nick="launcher" value="3"/>
+  </enum>
   <schema id="org.gnome.shell.extensions.chromeos-shelf" path="/org/gnome/shell/extensions/chromeos-shelf/">
     <key name="shelf-height" type="i">
       <range min="36" max="72"/>
@@ -133,6 +150,39 @@
     <key name="phone" type="b">
       <default>true</default>
       <summary>Mostrar na barra o celular conectado pelo GSConnect</summary>
+    </key>
+    <key name="idle-services" enum="org.gnome.shell.extensions.chromeos-shelf.idle">
+      <default>'ask'</default>
+      <summary>O que fazer com um programa dos botões que está parado</summary>
+    </key>
+    <key name="idle-minutes" type="i">
+      <range min="5" max="240"/>
+      <default>30</default>
+      <summary>Minutos sem trabalhar para contar como parado</summary>
+    </key>
+    <key name="web-search" enum="org.gnome.shell.extensions.chromeos-shelf.web">
+      <default>'google'</default>
+      <summary>Onde o launcher pesquisa na web</summary>
+    </key>
+    <key name="calendar-summary" type="b">
+      <default>true</default>
+      <summary>Mostrar no menu da data os próximos compromissos e o clima</summary>
+    </key>
+    <key name="corner-top-left" enum="org.gnome.shell.extensions.chromeos-shelf.corner">
+      <default>'none'</default>
+      <summary>O que faz o canto superior esquerdo da tela</summary>
+    </key>
+    <key name="corner-top-right" enum="org.gnome.shell.extensions.chromeos-shelf.corner">
+      <default>'none'</default>
+      <summary>O que faz o canto superior direito da tela</summary>
+    </key>
+    <key name="corner-bottom-left" enum="org.gnome.shell.extensions.chromeos-shelf.corner">
+      <default>'none'</default>
+      <summary>O que faz o canto inferior esquerdo da tela</summary>
+    </key>
+    <key name="corner-bottom-right" enum="org.gnome.shell.extensions.chromeos-shelf.corner">
+      <default>'none'</default>
+      <summary>O que faz o canto inferior direito da tela</summary>
     </key>
   </schema>
 </schemalist>

@@ -34,6 +34,16 @@ A=$(wc -l <"$SAIDA/consultas.txt"); busca r; busca '12*12'
 [ "$(wc -l <"$SAIDA/consultas.txt")" = "$A" ] && echo 'ok    uma letra ou uma conta nao consulta arquivos' || { echo 'FALHA consultou sem precisar'; FALHAS=$((FALHAS+1)); }
 busca lento .5; js "$M.close()" >/dev/null; sleep 1.8
 afirma 'fechar no meio da consulta' "[$M.isOpen,$N._resultados.length].join()" false,0
+ROT="$N._resultados.map(b=>b.label_actor.text)"
+js "global.site=null; $N._abrirSite=u=>{global.site=u}; 1" >/dev/null
+abre; busca 'zzqq nada' .4; foto web
+afirma 'sem app, Enter pesquisa na web' "$ROT[0]" 'Pesquisar “zzqq nada” no Google'
+tecla Return; sleep .4; afirma 'abre a pesquisa e fecha' "[global.site,$M.isOpen].join()" 'https://www.google.com/search?q=zzqq%20nada,false'
+abre; busca 'github.com' .4; afirma 'endereco de site abre direto' "$ROT[0]" 'Abrir github.com'
+tecla Return; sleep .4; afirma 'com https' "global.site" 'https://github.com'
+abre; busca calc .4; afirma 'app continua antes da web' "$N._resultados[0].app?.get_id()" org.gnome.Calculator.desktop
+js "$S.set_enum('web-search',3)" >/dev/null; busca 'zzqq nada' .4; afirma 'desligada: nada de web' "$ROT.some(t=>t.startsWith('Pesquisar'))" false
+js "$S.reset('web-search'); delete $N._abrirSite; $M.close()" >/dev/null; sleep .4
 js "$S.set_boolean('launcher-files',false)" >/dev/null; abre; busca relatorio
 afirma 'opcao desligada nao busca arquivos' "$LIN.length" 0
 js "$S.set_boolean('launcher-files',true)" >/dev/null

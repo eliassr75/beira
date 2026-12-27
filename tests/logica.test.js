@@ -1,4 +1,4 @@
-import {lerSessao, emFracao, deFracao, appsParaReabrir, tomarVaga, listaDeNomes, nomeDaMesa, mudarNomeDaMesa, nomeDeMesaNova, lerMemoria, apertoDeMemoria, passoDoAviso, unidadeDoProcesso, somarPorApp, tamanhoLegivel, formatos, retanguloDaCelula, celulaLivre, minutosRestantes, textoDoContador, buscarEmojis, comRecente, lerFixados, comNovoItem, resumoDoTexto, acaoDoClique, corDaBarra, tamanhoDoIcone, textoSobre, emLinhas, haQuanto, miniatura, previasQueCabem} from '../extension/logica.js';
+import {segundosDeCpu, passoDaOciosidade, tempoLegivel, horaLegivel, temperaturaDaLuz, intensidadeDaLuz, pesquisaNaWeb, enderecoDeSite, proximosEventos, quandoComeca, lerSessao, emFracao, deFracao, appsParaReabrir, tomarVaga, listaDeNomes, nomeDaMesa, mudarNomeDaMesa, nomeDeMesaNova, lerMemoria, apertoDeMemoria, passoDoAviso, unidadeDoProcesso, somarPorApp, tamanhoLegivel, formatos, retanguloDaCelula, celulaLivre, minutosRestantes, textoDoContador, buscarEmojis, comRecente, lerFixados, comNovoItem, resumoDoTexto, acaoDoClique, corDaBarra, tamanhoDoIcone, textoSobre, emLinhas, haQuanto, miniatura, previasQueCabem} from '../extension/logica.js';
 let falhas = 0;
 function igual(nome, obtido, esperado) {
     const ok = obtido === esperado;
@@ -135,5 +135,43 @@ igual('mesa sem nome', [nomeDaMesa(['Trabalho', ' '], 0), nomeDaMesa(['Trabalho'
 igual('mudar nome completa as outras', mudarNomeDaMesa([], 3, 1, ' Estudo ').join(), 'Mesa 1,Estudo,Mesa 3');
 igual('nome vazio mantem o antigo', mudarNomeDaMesa(['A'], 1, 0, '  ').join(), 'A');
 igual('mesa nova nao repete nome', nomeDeMesaNova(['Mesa 2']), 'Mesa 3');
+
+igual('cpu do servico', [segundosDeCpu('usage_usec 2500000\nuser_usec 1'), segundosDeCpu('')].join(), '2.5,');
+{
+    const passo = (e, cpu, agora) => passoDaOciosidade(e, {cpu, agora, limite: 300, intervalo: 60});
+    let e = passo(undefined, 10, 0);
+    igual('primeira medida nao age', e.agir, false);
+    for (let t = 60; t < 300; t += 60) e = passo(e, e.cpu + 1, t);
+    igual('ainda nao deu o tempo', e.agir, false);
+    e = passo(e, e.cpu + 1, 300);
+    igual('parado pelo tempo todo: age', [e.agir, e.desde].join(), 'true,0');
+    igual('ja avisado nao repete', passo({...e, avisado: true}, e.cpu, 360).agir, false);
+    const t = passo({...e, avisado: true}, e.cpu + 60, 360);
+    igual('trabalhou: recomeca a contar', [t.trabalhou, t.avisado, t.desde, t.agir].join(), 'true,false,360,false');
+    const longa = passo(e, e.cpu + 60, 7500);
+    igual('depois de pausa longa espera outra medida', longa.agir, false);
+    igual('e age na seguinte', passo(longa, longa.cpu, 7560).agir, true);
+    igual('ou percebe que estava trabalhando', passo(longa, longa.cpu + 50, 7560).agir, false);
+    igual('servico reiniciado recomeca', passo(e, 1, 360).desde, 360);
+}
+igual('tempo legivel', [59, 1800, 3600, 5400].map(tempoLegivel).join(), '1 min,30 min,1 h,1 h 30 min');
+igual('hora legivel', [20, 6.5, 0, 23.9999].map(horaLegivel).join(), '20h,6h30,0h,0h');
+igual('luz: ida e volta', [0, 0.5, 1].map(v => intensidadeDaLuz(temperaturaDaLuz(v))).join(), '0,0.5,1');
+igual('luz fora da faixa', [intensidadeDaLuz(9000), intensidadeDaLuz(1000)].join(), '0,1');
+igual('pesquisa escapa o texto', pesquisaNaWeb('google', 'c++ & café?').uri, 'https://www.google.com/search?q=c%2B%2B%20%26%20caf%C3%A9%3F');
+igual('pesquisa desligada', pesquisaNaWeb('none', 'a'), null);
+igual('texto quebrado nao da erro', pesquisaNaWeb('bing', 'a\ud83d').nome, 'Bing');
+for (const [texto, uri] of [['github.com', 'https://github.com'], ['www.gov.br/pt-br?a=1', 'https://www.gov.br/pt-br?a=1'],
+    ['http://exemplo.org/x', 'http://exemplo.org/x'], ['localhost:3000/a', 'http://localhost:3000/a'], ['sub.a-b.com.br:8080', 'https://sub.a-b.com.br:8080'],
+    ['foto.png', null], ['main.rs', null], ['relatorio.pdf', null], ['com', null], ['.com', null], ['oi github.com', null], ['a@b.com', null], ['javascript:alert(1)', null], ['file:///etc/passwd', null]])
+    igual(`site: ${texto}`, enderecoDeSite(texto), uri);
+{
+    const agora = new Date(2026, 11, 27, 13, 0);
+    const ev = (summary, d, h, dur = 1) => ({summary, date: new Date(2026, 11, d, h), end: new Date(2026, 11, d, h + dur)});
+    const lista = [ev('longe', 40, 9), ev('c', 30, 9), ev('hoje', 27, 18), ev('a', 28, 0, 24), ev('b', 28, 14), ev('d', 31, 8)];
+    const achados = proximosEventos(lista, agora, 7, 3);
+    igual('proximos: de amanha em diante, em ordem', achados.map(e => e.summary).join(), 'a,b,c');
+    igual('quando comeca', achados.map(e => quandoComeca(e, agora)).join(' / '), 'Amanhã, o dia todo / Amanhã, 14:00 / Quarta-feira, 30, 09:00');
+}
 
 if (falhas) imports.system.exit(1);

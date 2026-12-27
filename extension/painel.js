@@ -13,9 +13,10 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {BuscaDeArquivos} from './arquivos.js';
 import {calcular} from './conta.js';
-import {emLinhas} from './logica.js';
+import {emLinhas, enderecoDeSite, pesquisaNaWeb} from './logica.js';
 
 const COLUNAS = 5;
+const MOTORES = ['google', 'duckduckgo', 'bing', 'none'];
 const LARGURA = 640;
 const ALTURA = 680;
 const ICONE = 48;
@@ -31,6 +32,7 @@ const SETAS = new Map([
 export class Painel {
     constructor(launcher, settings) {
         this._launcher = launcher;
+        this._settings = settings;
         this._arquivos = new BuscaDeArquivos(settings);
         this._apps = Shell.AppSystem.get_default();
         this._controles = ParentalControlsManager.getDefault();
@@ -86,7 +88,7 @@ export class Painel {
         });
         this._busca = new St.Entry({
             style_class: 'chromeos-busca',
-            hint_text: 'Buscar apps e arquivos ou fazer contas',
+            hint_text: 'Buscar apps, arquivos e na web ou fazer contas',
             can_focus: true,
             x_expand: true,
             primary_icon: new St.Icon({icon_name: 'edit-find-symbolic', icon_size: 16}),
@@ -305,6 +307,13 @@ export class Painel {
             this._resultados.push(linha);
         }
 
+        const site = conta ? null : enderecoDeSite(texto);
+        if (site) {
+            const linha = this._botaoDaLinha('web-browser-symbolic', `Abrir ${texto}`, () => this._abrirSite(site));
+            this._achados.add_child(linha);
+            this._resultados.push(linha);
+        }
+
         const uso = Shell.AppUsage.get_default();
         const apps = Shell.AppSystem.search(texto)
             .flatMap(grupo => grupo.sort((a, b) => uso.compare(a, b)))
@@ -317,13 +326,18 @@ export class Painel {
         const linhas = this._acoes.getMatchingActions(texto.toLowerCase().split(/\s+/)).map(id =>
             this._botaoDaLinha(this._acoes.getIconName(id), this._acoes.getName(id),
                 () => this._acoes.activateAction(id)));
+        const web = pesquisaNaWeb(MOTORES[this._settings.get_enum('web-search')], texto);
+        if (web) {
+            linhas.push(this._botaoDaLinha('web-browser-symbolic',
+                `Pesquisar “${texto}” no ${web.nome}`, () => this._abrirSite(web.uri)));
+        }
         linhas.push(this._botaoDaLinha('edit-find-symbolic',
             `Buscar “${texto}” em arquivos, configurações e mais`, () => this._buscaCompleta(texto)));
         linhas.forEach(linha => this._achados.add_child(linha));
         this._resultados.push(...linhas);
         this._resultados[0].add_style_class_name('padrao');
         this._rolagem.vadjustment.value = 0;
-        if (!conta)
+        if (!conta && !site)
             this._arquivos.buscar(texto, arquivos => this._mostrarArquivos(arquivos, linhas));
     }
 
@@ -346,12 +360,20 @@ export class Painel {
         St.Clipboard.get_default().set_text(St.ClipboardType.CLIPBOARD, texto);
     }
 
+    _abrirSite(uri) {
+        this._abrir(uri, 'Não foi possível abrir o navegador');
+    }
+
     _abrirArquivo(uri) {
+        this._abrir(uri, 'Não foi possível abrir o arquivo');
+    }
+
+    _abrir(uri, erro) {
         Gio.AppInfo.launch_default_for_uri_async(uri, global.create_app_launch_context(0, -1), null, (_o, res) => {
             try {
                 Gio.AppInfo.launch_default_for_uri_finish(res);
             } catch (e) {
-                Main.notifyError('Não foi possível abrir o arquivo', e.message);
+                Main.notifyError(erro, e.message);
             }
         });
     }

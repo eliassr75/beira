@@ -1,0 +1,130 @@
+import GLib from 'gi://GLib';
+import Shell from 'gi://Shell';
+
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
+
+import {descreverServico, iniciarServico, ler, medirUnidade, pararServico, raizDosApps} from './consumo.js';
+import {passoDaOciosidade, segundosDeCpu, tamanhoLegivel} from './logica.js';
+
+const INTERVALO = 60;
+// Desligar algo menor que isto não faria diferença.
+const MINIMO = 300 * 1024 ** 2;
+const MODOS = ['ask', 'stop', 'never'];
+
+// Fica fora da classe: bloquear a tela desativa a extensão, e é justamente
+// com a pessoa longe que os programas ficam parados.
+const estados = new Map();
+
+// Percebe os programas dos botões que estão ligados sem fazer nada.
+export class Ociosos {
+    constructor(settings) {
+        this._settings = settings;
+        this._id = 0;
+        this._raiz = raizDosApps();
+        this._avisos = new Map();
+        this._pararServico = pararServico;
+        this._iniciarServico = iniciarServico;
+        this._agora = () => GLib.get_monotonic_time() / 1e6;
+    }
+
+    enable() {
+        this._settings.connectObject(
+            'changed::service-toggles', () => this._aplicar(),
+            'changed::idle-services', () => this._aplicar(), this);
+        this._aplicar();
+    }
+
+    disable() {
+        this._settings.disconnectObject(this);
+        this._desligar();
+        if (!Main.sessionMode.isLocked)
+            estados.clear();
+    }
+
+    get _modo() {
+        return MODOS[this._settings.get_enum('idle-services')];
+    }
+
+    _aplicar() {
+        this._desligar();
+        const nomes = this._settings.get_strv('service-toggles');
+        for (const nome of estados.keys()) {
+            if (!nomes.includes(nome))
+                estados.delete(nome);
+        }
+        if (this._modo === 'never' || !nomes.length)
+            return;
+        this._id = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, INTERVALO, () => {
+            this._verificar().catch(e => console.error(e));
+            return GLib.SOURCE_CONTINUE;
+        });
+    }
+
+    _desligar() {
+        if (this._id)
+            GLib.source_remove(this._id);
+        this._id = 0;
+        [...this._avisos.values()].forEach(a => a.destroy());
+        this._avisos.clear();
+    }
+
+    async _verificar() {
+        const limite = this._settings.get_int('idle-minutes') * 60;
+        const agora = this._agora();
+        await Promise.all(this._settings.get_strv('service-toggles').map(async nome => {
+            const cpu = segundosDeCpu(ler(`${this._raiz}/${nome}/cpu.stat`));
+            if (cpu === null) {
+                estados.delete(nome);
+                this._avisos.get(nome)?.destroy();
+                return;
+            }
+            const estado = passoDaOciosidade(estados.get(nome), {cpu, agora, limite, intervalo: INTERVALO});
+            estados.set(nome, estado);
+            // Voltou a trabalhar: o aviso antigo não vale mais.
+            if (estado.trabalhou)
+                this._avisos.get(nome)?.destroy();
+            if (!estado.agir)
+                return;
+            const {ram, troca} = medirUnidade(this._raiz, nome);
+            if (ram + troca < MINIMO)
+                return;
+            estado.avisado = true;
+            const dados = await descreverServico(nome);
+            // Durante a consulta, a opção ou o serviço pode ter mudado.
+            if (dados?.estado !== 'active' || !this._id || estados.get(nome) !== estado)
+                return;
+            this._agir(nome, dados.titulo, ram + troca, Math.floor((agora - estado.desde) / 60));
+        }));
+    }
+
+    _agir(nome, titulo, bytes, minutos) {
+        const app = Shell.AppSystem.get_default().lookup_app(nome.replace(/\.service$/, '.desktop'));
+        const quem = app?.get_name() ?? titulo;
+        const quanto = tamanhoLegivel(bytes);
+        if (this._modo === 'stop') {
+            this._pararServico(nome);
+            this._avisar(nome, `${quem} foi desligado`,
+                `Estava parado há ${minutos} min e ocupava ${quanto}.`,
+                [['Ligar de novo', () => this._iniciarServico(nome)]]);
+        } else {
+            this._avisar(nome, `${quem} está parado há ${minutos} min`,
+                `Ele ocupa ${quanto}. Quer desligar para liberar a memória?`,
+                [['Desligar', () => this._pararServico(nome)], ['Manter ligado', () => {}]]);
+        }
+    }
+
+    _avisar(nome, title, body, acoes) {
+        this._avisos.get(nome)?.destroy();
+        const fonte = new MessageTray.Source({title: 'Programas parados', iconName: 'system-run-symbolic'});
+        Main.messageTray.add(fonte);
+        const aviso = new MessageTray.Notification({source: fonte, title, body});
+        acoes.forEach(([rotulo, acao]) => aviso.addAction(rotulo, acao));
+        this._avisos.set(nome, aviso);
+        aviso.connect('destroy', () => {
+            if (this._avisos.get(nome) === aviso)
+                this._avisos.delete(nome);
+        });
+        fonte.addNotification(aviso);
+    }
+}

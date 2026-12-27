@@ -13,6 +13,7 @@ Uma barra única na parte de baixo da tela, no estilo do ChromeOS, para o Ubuntu
 - Junta a dock e a barra superior em uma só: launcher à esquerda, apps no centro, data e status à direita.
 - O launcher abre um painel com busca, apps mais usados e todos os apps. O botão direito num app fixa ou abre outra janela.
 - A busca do launcher também acha arquivos pelo nome (opcional), faz contas (`15% de 200`) e converte unidades (`10 km em milhas`). `Enter` copia o resultado.
+- Pesquisa na web pelo launcher, no Google, DuckDuckGo ou Bing (opcional), e abre endereços digitados. Nada é enviado enquanto você digita.
 - Clique no app abre, foca ou minimiza; com várias janelas, alterna entre elas.
 - Mostra prévias das janelas ao passar o mouse no ícone: clique para abrir ou feche pelo X.
 - Captura ou grava a tela por um botão ao lado da data, que também reúne downloads, capturas e gravações recentes, para abrir ou copiar.
@@ -24,6 +25,10 @@ Uma barra única na parte de baixo da tela, no estilo do ChromeOS, para o Ubuntu
 - Tem uma aba de emojis no mesmo `Super+V`, com busca em português.
 - Tem um modo foco nas configurações rápidas: silencia as notificações por 25 ou 50 minutos e mostra o tempo na barra.
 - Põe um botão de ligar e desligar nas configurações rápidas para os programas em segundo plano que você criou no systemd do usuário (opcional). Se houver um atalho de app com o mesmo nome, usa o nome, o ícone e o comando dele.
+- Percebe quando um desses programas fica ligado sem trabalhar e ocupa muita memória: avisa, ou desliga sozinho, como você preferir.
+- Tem um botão "Não dormir", que impede a tela de apagar por um tempo ou até você desligar, e a intensidade da luz noturna no botão dela.
+- Mostra no menu da data os compromissos dos próximos dias, vindos das contas on-line do sistema, e o clima (opcional). O clima só é consultado depois que você escolhe a cidade; quem busca a previsão é o próprio GNOME.
+- Dá uma ação a cada canto da tela principal: ver as janelas, mostrar a área de trabalho ou abrir o launcher (opcional).
 - Mostra o número de mensagens não lidas no ícone dos apps que o informam (opcional).
 - Aparece em todos os monitores (opcional). Nos secundários, mostra o launcher, os apps e a hora.
 - Encaixa janelas: arraste até perto do topo, ou use `Super+Z`, e escolha metade, dois terços, canto ou janela flutuante. Depois, sugere outra janela para o espaço que sobrou (opcional).
@@ -62,7 +67,7 @@ O instalador desliga a dock do Ubuntu, permite extensões de usuário no GNOME e
 
 ## Personalizar
 
-Clique com o botão direito numa área vazia da barra e escolha **Configurações da barra**: altura, tamanho dos ícones, ocultar automaticamente, tecla Super, prévias das janelas, encaixe de janelas, aviso de memória, programas em segundo plano, capturas e arquivos recentes, continuar de onde parou, mesas com nome, celular, histórico de cópias, posição dos apps, tamanho das notificações, cores do papel de parede, cor e opacidade.
+Clique com o botão direito numa área vazia da barra e escolha **Configurações da barra**: altura, tamanho dos ícones, ocultar automaticamente, tecla Super, prévias das janelas, encaixe de janelas, cantos da tela, pesquisa na web, calendário e clima, aviso de memória, programas em segundo plano, capturas e arquivos recentes, continuar de onde parou, mesas com nome, celular, histórico de cópias, posição dos apps, tamanho das notificações, cores do papel de parede, cor e opacidade.
 
 ![Preferências](capturas/preferencias.png)
 

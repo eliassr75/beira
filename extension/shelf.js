@@ -29,7 +29,8 @@ export class Shelf {
             () => function () {
                 this._destroyPanelBarrier();
                 const m = this.primaryMonitor;
-                if (!m || !this.panelBox.height)
+                // O canto da tela escolhido pela pessoa já tem a sua, no mesmo lugar.
+                if (!m || !this.panelBox.height || shelf._settings.get_enum('corner-bottom-right'))
                     return;
                 this._rightPanelBarrier = new Meta.Barrier({
                     backend: global.backend,

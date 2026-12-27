@@ -4,6 +4,7 @@ import Gio from 'gi://Gio';
 import GioUnix from 'gi://GioUnix';
 import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
+import GWeather from 'gi://GWeather?version=4.0';
 
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
@@ -20,6 +21,8 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
         page.add(this._tamanho(settings));
         page.add(this._comportamento(settings));
         page.add(this._janelas(settings));
+        page.add(this._cantos(settings));
+        page.add(this._calendario(settings, window));
         const servicos = this._servicos(settings);
         if (servicos)
             page.add(servicos);
@@ -66,6 +69,11 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
         });
         settings.bind('launcher-files', arquivos, 'active', LIGADO);
         group.add(arquivos);
+
+        const web = this._escolha(settings, 'web-search', 'Pesquisa na web',
+            ['Google', 'DuckDuckGo', 'Bing', 'Não pesquisar']);
+        web.subtitle = 'Onde o launcher pesquisa. Nada é enviado enquanto você digita.';
+        group.add(web);
 
         const previas = new Adw.SwitchRow({
             title: 'Prévias das janelas',
@@ -179,6 +187,136 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
         return group;
     }
 
+    _cantos(settings) {
+        const group = new Adw.PreferencesGroup({
+            title: 'Cantos da tela',
+            description: 'Empurre o mouse contra um canto da tela principal.',
+        });
+        const acoes = ['Nada', 'Ver as janelas', 'Área de trabalho', 'Abrir o launcher'];
+        for (const [chave, titulo] of [['corner-top-left', 'Superior esquerdo'], ['corner-top-right', 'Superior direito'],
+            ['corner-bottom-left', 'Inferior esquerdo'], ['corner-bottom-right', 'Inferior direito']]) {
+            const linha = this._escolha(settings, chave, titulo, acoes);
+            if (chave === 'corner-top-left') {
+                const sistema = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+                const mostrar = () => {
+                    const doGnome = sistema.get_boolean('enable-hot-corners');
+                    linha.sensitive = !doGnome;
+                    linha.subtitle = doGnome ? 'Em uso pelo canto ativo do GNOME, em Configurações → Multitarefa.' : '';
+                };
+                sistema.connect('changed::enable-hot-corners', mostrar);
+                mostrar();
+            }
+            group.add(linha);
+        }
+        return group;
+    }
+
+    _calendario(settings, window) {
+        const group = new Adw.PreferencesGroup({title: 'Calendário'});
+        const resumo = new Adw.SwitchRow({
+            title: 'Resumo no menu da data',
+            subtitle: 'Mostra os compromissos dos próximos dias e o clima.',
+        });
+        settings.bind('calendar-summary', resumo, 'active', LIGADO);
+        group.add(resumo);
+
+        const contas = new Adw.ActionRow({
+            title: 'Compromissos',
+            subtitle: 'Vêm das contas on-line do sistema, como a do Google.',
+        });
+        const abrir = new Gtk.Button({label: 'Contas', valign: Gtk.Align.CENTER});
+        abrir.connect('clicked', () => {
+            try {
+                GioUnix.DesktopAppInfo.new('gnome-online-accounts-panel.desktop').launch([], null);
+            } catch (e) {
+                window.add_toast(new Adw.Toast({title: `Não foi possível abrir as contas: ${e.message}`}));
+            }
+        });
+        contas.add_suffix(abrir);
+        group.add(contas);
+
+        // A cidade fica na configuração do próprio GNOME, que é quem busca a previsão.
+        const clima = new Gio.Settings({schema_id: 'org.gnome.shell.weather'});
+        window._clima = clima;
+        const cidade = new Adw.ActionRow({title: 'Cidade do clima'});
+        const tirar = new Gtk.Button({
+            icon_name: 'edit-clear-symbolic', tooltip_text: 'Remover a cidade',
+            valign: Gtk.Align.CENTER, css_classes: ['flat'],
+        });
+        tirar.connect('clicked', () => clima.reset('locations'));
+        const escolher = new Gtk.Button({label: 'Escolher…', valign: Gtk.Align.CENTER});
+        escolher.connect('clicked', () => this._escolherCidade(window, local => {
+            clima.set_boolean('automatic-location', false);
+            clima.set_value('locations', new GLib.Variant('av', [local.serialize()]));
+        }));
+        cidade.add_suffix(tirar);
+        cidade.add_suffix(escolher);
+        const mostrar = () => {
+            const [salva] = clima.get_value('locations').deepUnpack();
+            const local = salva ? GWeather.Location.get_world().deserialize(salva) : null;
+            tirar.visible = local !== null;
+            cidade.subtitle = local ? GLib.markup_escape_text(local.get_name(), -1)
+                : 'Sem cidade, nada é consultado na internet.';
+        };
+        clima.connect('changed::locations', mostrar);
+        mostrar();
+        group.add(cidade);
+        return group;
+    }
+
+    _escolherCidade(window, escolhida) {
+        const cidades = [];
+        const juntar = local => {
+            for (let filho = local.next_child(null); filho; filho = local.next_child(filho)) {
+                if (filho.get_level() === GWeather.LocationLevel.CITY)
+                    cidades.push({local: filho, nome: filho.get_country_name()
+                        ? `${filho.get_name()}, ${filho.get_country_name()}` : filho.get_name()});
+                else
+                    juntar(filho);
+            }
+        };
+        juntar(GWeather.Location.get_world());
+        const simples = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+        cidades.forEach(c => (c.chave = simples(c.nome)));
+
+        const busca = new Gtk.SearchEntry({placeholder_text: 'Nome da cidade', hexpand: true});
+        const lista = new Gtk.ListBox({selection_mode: Gtk.SelectionMode.NONE, css_classes: ['boxed-list'], valign: Gtk.Align.START});
+        const dica = new Gtk.Label({wrap: true, css_classes: ['dim-label'], justify: Gtk.Justification.CENTER});
+        const caixa = new Gtk.Box({
+            orientation: Gtk.Orientation.VERTICAL, spacing: 12,
+            margin_top: 12, margin_bottom: 18, margin_start: 18, margin_end: 18,
+        });
+        [busca, dica, lista].forEach(w => caixa.append(w));
+        const tela = new Adw.ToolbarView({content: new Gtk.ScrolledWindow({child: caixa, vexpand: true})});
+        tela.add_top_bar(new Adw.HeaderBar());
+        const dialogo = new Adw.Dialog({title: 'Cidade do clima', content_width: 420, content_height: 480, child: tela});
+
+        const filtrar = () => {
+            lista.remove_all();
+            const texto = simples(busca.text.trim());
+            const achadas = texto.length < 2 ? [] : cidades.filter(c => c.chave.includes(texto))
+                .sort((a, b) => b.chave.startsWith(texto) - a.chave.startsWith(texto) || a.nome.localeCompare(b.nome))
+                .slice(0, 20);
+            for (const {local, nome} of achadas) {
+                const linha = new Adw.ActionRow({title: GLib.markup_escape_text(nome, -1), activatable: true});
+                linha.connect('activated', () => {
+                    escolhida(local);
+                    dialogo.close();
+                });
+                lista.append(linha);
+            }
+            lista.visible = achadas.length > 0;
+            dica.visible = !achadas.length;
+            dica.label = texto.length < 2
+                ? 'A lista só tem cidades com estação de medição. Se a sua não aparecer, escolha uma próxima.'
+                : 'Nenhuma cidade com esse nome. Tente uma próxima.';
+        };
+        busca.connect('search-changed', filtrar);
+        filtrar();
+        dialogo.present(window);
+        busca.grab_focus();
+    }
+
     // Os serviços que a própria pessoa criou; sem nenhum, o grupo não aparece.
     _servicos(settings) {
         const nomes = [];
@@ -212,6 +350,16 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
             });
             group.add(linha);
         }
+        const parado = this._escolha(settings, 'idle-services', 'Quando um deles ficar parado',
+            ['Avisar', 'Desligar sozinho', 'Não fazer nada']);
+        parado.subtitle = 'Vale para os escolhidos acima que ocupam mais de 300 MB.';
+        group.add(parado);
+        const minutos = this._numero(settings, 'idle-minutes', 'Tempo parado',
+            'Em minutos sem trabalhar.', 5, 240, 5);
+        const ligar = () => (minutos.sensitive = settings.get_enum('idle-services') !== 2);
+        settings.connect('changed::idle-services', ligar);
+        ligar();
+        group.add(minutos);
         return group;
     }
 

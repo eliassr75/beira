@@ -27,8 +27,8 @@ tecla Up Up; sleep .2; afirma 'seta sobe ate a busca' "global.stage.get_key_focu
 tecla Down; sleep .2
 tecla x; sleep .3; afirma 'digitar na lista volta a busca' "[$N._busca.text,global.stage.get_key_focus()===$N._busca.clutter_text].join()" x,true
 js "$N._busca.set_text('zzqqxx')" >/dev/null; sleep .4; foto nada
-afirma 'sem app, oferece a busca completa' "[$N._resultados.length,!!$N._resultados[0].app].join()" 1,false
-tecla Return; sleep 1.8
+afirma 'sem app, oferece a web e a busca completa' "[$N._resultados.length,$N._resultados.some(b=>b.app)].join()" 2,false
+js "$N._resultados.at(-1).ativar(); 1" >/dev/null; sleep 1.8
 afirma 'busca completa abre com o texto' "[$M.isOpen,Main.overview.visible,Main.overview.searchEntry.text].join()" false,true,zzqqxx
 js 'Main.overview.searchEntry.set_text(""); Main.overview.hide()' >/dev/null; sleep 1
 # abrir um app pela busca

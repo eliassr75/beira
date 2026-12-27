@@ -331,3 +331,100 @@ export function nomeDeMesaNova(nomes) {
         n++;
     return `Mesa ${n}`;
 }
+
+// ---- Programas parados ----
+
+// Ocioso, um programa que espera pedidos gasta uns 2% de um núcleo; trabalhando, passa de 100%.
+const TRABALHANDO = 0.05;
+
+export function segundosDeCpu(texto) {
+    const usado = /^usage_usec (\d+)/m.exec(texto)?.[1];
+    return usado === undefined ? null : Number(usado) / 1e6;
+}
+
+export function passoDaOciosidade(antes, {cpu, agora, limite, intervalo}) {
+    // Sem medida anterior, ou o serviço foi reiniciado.
+    if (!antes || cpu < antes.cpu)
+        return {cpu, agora, desde: agora, avisado: false, trabalhou: true, agir: false};
+    const decorrido = agora - antes.agora;
+    if (decorrido <= 0)
+        return {...antes, trabalhou: false, agir: false};
+    const trabalhou = (cpu - antes.cpu) / decorrido >= TRABALHANDO;
+    const desde = trabalhou ? agora : antes.desde;
+    const avisado = !trabalhou && antes.avisado;
+    // Depois de uma pausa longa, como a tela bloqueada, a média esconderia um
+    // trabalho que acabou de começar: espera a próxima medida.
+    const recente = decorrido <= intervalo * 2;
+    return {cpu, agora, desde, avisado, trabalhou, agir: recente && !avisado && agora - desde >= limite};
+}
+
+// ---- Configurações rápidas ----
+
+export function tempoLegivel(segundos) {
+    const minutos = Math.ceil(segundos / 60);
+    const horas = Math.floor(minutos / 60);
+    const resto = minutos % 60;
+    if (!horas)
+        return `${minutos} min`;
+    return resto ? `${horas} h ${resto} min` : `${horas} h`;
+}
+
+export function horaLegivel(hora) {
+    const minutos = Math.round(hora * 60) % 1440;
+    const resto = minutos % 60;
+    return `${Math.floor(minutos / 60)}h${resto ? String(resto).padStart(2, '0') : ''}`;
+}
+
+// A mesma faixa das Configurações do GNOME, em Kelvin: menos é mais quente.
+const FRACA = 4700;
+const FORTE = 1700;
+export const temperaturaDaLuz = v => Math.round(FRACA + (FORTE - FRACA) * Math.max(0, Math.min(1, v)));
+export const intensidadeDaLuz = t => Math.max(0, Math.min(1, (FRACA - t) / (FRACA - FORTE)));
+
+// ---- Web ----
+
+const PESQUISAS = {
+    google: ['Google', 'https://www.google.com/search?q='],
+    duckduckgo: ['DuckDuckGo', 'https://duckduckgo.com/?q='],
+    bing: ['Bing', 'https://www.bing.com/search?q='],
+};
+
+export function pesquisaNaWeb(motor, texto) {
+    if (!PESQUISAS[motor])
+        return null;
+    const [nome, inicio] = PESQUISAS[motor];
+    return {nome, uri: inicio + encodeURIComponent(texto.toWellFormed())};
+}
+
+// Só finais comuns: "foto.png" e "main.rs" são arquivos, não sites.
+const FINAIS = 'com|org|net|br|gov|edu|io|dev|app|ai|me|info|tv|pt|uk|us|co|wiki|online|site|shop|store|blog';
+const SITE = new RegExp(`^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+(?:${FINAIS})(?::\\d+)?(?:[/?#]\\S*)?$`, 'i');
+
+export function enderecoDeSite(texto) {
+    if (/^https?:\/\/[^\s/]+\S*$/i.test(texto))
+        return texto;
+    if (/^localhost(:\d+)?(\/\S*)?$/i.test(texto))
+        return `http://${texto}`;
+    return SITE.test(texto) ? `https://${texto}` : null;
+}
+
+// ---- Calendário ----
+
+const meiaNoite = (d, dias = 0) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + dias);
+
+// Os de hoje o GNOME já mostra: ficam os que começam de amanhã em diante.
+export function proximosEventos(eventos, agora, dias, maximo) {
+    const inicio = meiaNoite(agora, 1);
+    const fim = meiaNoite(agora, dias + 1);
+    return eventos.filter(e => e.date >= inicio && e.date < fim)
+        .sort((a, b) => a.date - b.date).slice(0, maximo);
+}
+
+export function quandoComeca({date, end}, agora) {
+    const amanha = meiaNoite(agora, 1).getTime() === meiaNoite(date).getTime();
+    const dia = amanha ? 'Amanhã' : date.toLocaleDateString('pt-BR', {weekday: 'long', day: 'numeric'});
+    const nome = dia[0].toUpperCase() + dia.slice(1);
+    const oDiaTodo = date.getTime() === meiaNoite(date).getTime() && end - date >= 23 * 3600 * 1000;
+    return oDiaTodo ? `${nome}, o dia todo`
+        : `${nome}, ${date.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'})}`;
+}

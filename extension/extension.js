@@ -1,18 +1,23 @@
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {Acordado} from './acordado.js';
 import {Avisos} from './avisos.js';
 import {Barras} from './barras.js';
+import {Cantos} from './cantos.js';
 import {Celular} from './celular.js';
 import {Contadores} from './contadores.js';
 import {Encaixes} from './encaixes.js';
 import {Foco} from './foco.js';
 import {Historico} from './historico.js';
 import {Icones} from './icones.js';
+import {Luz} from './luz.js';
 import {Memoria} from './memoria.js';
 import {Mesas} from './mesas.js';
+import {Ociosos} from './ociosos.js';
 import {Papel} from './papel.js';
 import {Previas} from './previas.js';
+import {Resumo} from './resumo.js';
 import {Retomar} from './retomar.js';
 import {Servicos} from './servicos.js';
 import {Shelf} from './shelf.js';
@@ -59,6 +64,21 @@ export default class ChromeosShelfExtension extends Extension {
         this._memoria.enable();
         this._servicos = new Servicos(this._settings);
         this._servicos.enable();
+        this._ociosos = new Ociosos(this._settings);
+        this._ociosos.enable();
+        this._acordado = new Acordado();
+        this._acordado.enable();
+        this._luz = new Luz();
+        this._luz.enable();
+        this._cantos = new Cantos(this._settings, {
+            abrirLauncher: () => {
+                this._barras.principal.autohide.revelar();
+                this._barras.principal.launcher.painel.alternar();
+            },
+        });
+        this._cantos.enable();
+        this._resumo = new Resumo(this._settings);
+        this._resumo.enable();
         this._papel = new Papel(this._settings, this.dir);
         this._papel.enable();
         this._mesas = new Mesas(this._settings, () => this._shelf.organizar());
@@ -86,6 +106,16 @@ export default class ChromeosShelfExtension extends Extension {
         this._mesas = null;
         this._papel.disable();
         this._papel = null;
+        this._resumo.disable();
+        this._resumo = null;
+        this._cantos.disable();
+        this._cantos = null;
+        this._luz.disable();
+        this._luz = null;
+        this._acordado.disable();
+        this._acordado = null;
+        this._ociosos.disable();
+        this._ociosos = null;
         this._servicos.disable();
         this._servicos = null;
         this._memoria.disable();
