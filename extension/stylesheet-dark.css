@@ -61,6 +61,28 @@
 .quick-settings { margin-bottom: 8px; }
 .popup-menu-item { border-radius: 14px; }
 
+/* Launcher em painel */
+.chromeos-launcher.aberto { background-color: -st-accent-color; }
+.chromeos-launcher.aberto .chromeos-launcher-anel { border-color: white; }
+.chromeos-painel { -boxpointer-gap: 8px; }
+.chromeos-painel .popup-menu-content { padding: 16px; }
+.chromeos-busca {
+  height: 28px; padding: 8px 16px;
+  border: none; border-radius: 999px; box-shadow: none;
+  background-color: #303136; color: #e3e2e6; caret-color: #e3e2e6;
+}
+.chromeos-busca:focus, .chromeos-busca:hover { background-color: #303136; border: none; box-shadow: none; }
+.chromeos-busca StIcon { color: #a9abb3; margin-right: 8px; }
+.chromeos-busca StLabel.hint-text { color: #a9abb3; }
+.chromeos-painel-rolagem { margin-top: 8px; -st-vfade-offset: 24px; }
+.chromeos-painel-titulo { color: #a9abb3; font-weight: 500; padding: 12px 8px 8px 8px; }
+.chromeos-painel-app { width: 106px; padding: 10px 8px; border-radius: 16px; color: #e3e2e6; }
+.chromeos-painel-app StLabel { text-align: center; margin-top: 6px; height: 2.7em; }
+.chromeos-painel-linha { padding: 10px 12px; border-radius: 16px; color: #e3e2e6; }
+.chromeos-painel-linha-conteudo { spacing: 12px; }
+.chromeos-painel-app:hover, .chromeos-painel-app:focus, .chromeos-painel-app.padrao,
+.chromeos-painel-linha:hover, .chromeos-painel-linha:focus, .chromeos-painel-linha.padrao { background-color: #3a3b41; }
+
 /* Contraste sobre uma cor escolhida pelo usuário */
 #panel.chromeos-shelf.texto-claro .panel-button, #panel.chromeos-shelf.texto-claro:overview .panel-button, #panel.chromeos-shelf.texto-claro .panel-button.clock-display .clock { color: #e3e2e6; }
 #panel.chromeos-shelf.texto-claro .system-status-icon { color: #e3e2e6 !important; }

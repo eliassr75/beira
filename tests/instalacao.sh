@@ -26,6 +26,15 @@ printf "%s\n" "#!/bin/bash" "for v in \"\" -dark -light; do mkdir -p \"\$2/Tela-
 gsettings set $I color-scheme prefer-dark; gsettings set $I icon-theme Yaru-blue-dark; gsettings set $I font-name "Ubuntu Sans 11"
 "$RAIZ/instalar.sh" >/dev/null; VISUAL_CACHE="$C" "$RAIZ/visual.sh" aplicar >/dev/null; VISUAL_CACHE="$C" "$RAIZ/visual.sh" aplicar >/dev/null
 ver "fonte e icones aplicados" "[ \"\$(gsettings get $I font-name | tr -d \\\\047)|\$(gsettings get $I icon-theme | tr -d \\\\047)\" = \"Google Sans Flex 11|Tela-circle-dark\" ]"
+fonte(){ gsettings get $I font-name | tr -d "\047"; }
+"$E/ferramentas/visual.sh" sem-fonte >/dev/null
+ver "desligar devolve a fonte e mantem os icones" "[ \"\$(fonte)\" = \"Ubuntu Sans 11\" ] && gsettings get $I icon-theme | grep -q Tela-circle-dark"
+gsettings set $I font-name "Ubuntu Sans 13"
+VISUAL_CACHE=/nao-existe "$E/ferramentas/visual.sh" fonte >/dev/null
+ver "religar nao baixa de novo e mantem o tamanho" "[ \"\$(fonte)\" = \"Google Sans Flex 13\" ]"
+"$E/ferramentas/visual.sh" sem-fonte >/dev/null
+ver "desligar devolve o tamanho mais recente" "[ \"\$(fonte)\" = \"Ubuntu Sans 13\" ]"
+gsettings set $I font-name "Ubuntu Sans 11"; "$E/ferramentas/visual.sh" fonte >/dev/null
 "$E/ferramentas/restaurar.sh" >/dev/null
 ver "restaurar devolve fonte e icones" "[ \"\$(gsettings get $I font-name | tr -d \\\\047)|\$(gsettings get $I icon-theme | tr -d \\\\047)\" = \"Ubuntu Sans 11|Yaru-blue-dark\" ]"
 ver "arquivos visuais removidos" "[ -z \"\$(find $T/d/icons $T/d/fonts -mindepth 1 2>/dev/null)\" ]"

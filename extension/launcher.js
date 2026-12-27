@@ -2,7 +2,7 @@ import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
 import St from 'gi://St';
 
-import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import {Painel} from './painel.js';
 
 export const Launcher = GObject.registerClass(
 class ChromeosShelfLauncher extends St.Button {
@@ -18,13 +18,12 @@ class ChromeosShelfLauncher extends St.Button {
                 y_align: Clutter.ActorAlign.CENTER,
             }),
         });
-        this.connect('clicked', () => this._alternar());
+        this._painel = new Painel(this);
+        this.connect('clicked', () => this._painel.alternar());
+        this.connect('destroy', () => this._painel.destroy());
     }
 
-    _alternar() {
-        if (Main.overview.visible && Main.overview.dash.showAppsButton.checked)
-            Main.overview.hide();
-        else
-            Main.overview.showApps();
+    get painel() {
+        return this._painel;
     }
 });

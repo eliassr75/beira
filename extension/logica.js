@@ -35,3 +35,10 @@ export function textoSobre(escolhida) {
     const [r, g, b] = rgb(escolhida);
     return (r * 299 + g * 587 + b * 114) / 1000 > 140 ? 'escuro' : 'claro';
 }
+
+export function emLinhas(itens, colunas) {
+    const linhas = [];
+    for (let i = 0; i < itens.length; i += colunas)
+        linhas.push(itens.slice(i, i + colunas));
+    return linhas;
+}

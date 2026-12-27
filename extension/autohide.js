@@ -134,6 +134,12 @@ export class AutoHide {
             this._agendarSaida();
     }
 
+    // Mostra a barra já, para abrir algo a partir dela.
+    revelar() {
+        if (this._ligado)
+            this._revelar(false);
+    }
+
     _revelar(animar) {
         this._revelada = true;
         this._atualizar(animar);

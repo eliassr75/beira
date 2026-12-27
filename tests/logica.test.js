@@ -1,4 +1,4 @@
-import {acaoDoClique, corDaBarra, tamanhoDoIcone, textoSobre} from '../extension/logica.js';
+import {acaoDoClique, corDaBarra, tamanhoDoIcone, textoSobre, emLinhas} from '../extension/logica.js';
 let falhas = 0;
 function igual(nome, obtido, esperado) {
     const ok = obtido === esperado;
@@ -21,4 +21,6 @@ igual('cor invalida usa a do tema', corDaBarra('red; x', [1, 2, 3], 80), 'rgba(1
 igual('texto sobre branco', textoSobre('#ffffff'), 'escuro');
 igual('texto sobre azul escuro', textoSobre('#102040'), 'claro');
 igual('texto sem cor escolhida', textoSobre(''), null);
+igual('grade em linhas', JSON.stringify(emLinhas([1, 2, 3, 4, 5], 2)), '[[1,2],[3,4],[5]]');
+igual('grade vazia', emLinhas([], 6).length, 0);
 if (falhas) imports.system.exit(1);

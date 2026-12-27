@@ -15,10 +15,6 @@ afirma 'bandeja nova abre para cima' "$P.statusArea.teste?.menu._boxPointer._use
 js "$P.statusArea.teste?.destroy()" >/dev/null
 
 APPS="$EXT._apps"; ITENS="$APPS._box.get_children().filter(c=>c.child?.app)"
-js "$EXT._launcher.emit('clicked',1)" >/dev/null; sleep 1; foto grade
-afirma 'launcher abre a grade' "[Main.overview.visible,Main.overview.dash.showAppsButton.checked,Main.overview.dash.visible].join()" true,true,false
-js "$EXT._launcher.emit('clicked',1)" >/dev/null; sleep 1
-afirma 'launcher fecha a grade' "Main.overview.visible" false
 js "$P.toggleQuickSettings()" >/dev/null; sleep .7; foto status; js "$P.closeQuickSettings()" >/dev/null; sleep .4
 js "$P.toggleCalendar()" >/dev/null; sleep .7; foto calendario; js "$P.closeCalendar()" >/dev/null; sleep .4
 gdbus call --session --dest org.freedesktop.Notifications --object-path /org/freedesktop/Notifications --method org.freedesktop.Notifications.Notify Teste 0 '' 'Notificação de teste' 'Corpo da mensagem' '[]' '{"urgency": <byte 2>}' 5000 >/dev/null; sleep 1; foto notificacao

@@ -10,6 +10,7 @@ import {Icones} from './icones.js';
 import {Launcher} from './launcher.js';
 import {MenuDaBarra} from './menu.js';
 import {Shelf} from './shelf.js';
+import {TeclaSuper} from './teclasuper.js';
 
 export default class ChromeosShelfExtension extends Extension {
     enable() {
@@ -37,6 +38,8 @@ export default class ChromeosShelfExtension extends Extension {
             () => this.openPreferences());
         this._autohide = new AutoHide(this._settings);
         this._autohide.enable();
+        this._teclaSuper = new TeclaSuper(this._settings, this._launcher, this._autohide);
+        this._teclaSuper.enable();
 
         // A barra já mostra os apps: a dash do overview seria repetida.
         const {dash} = Main.overview;
@@ -58,6 +61,8 @@ export default class ChromeosShelfExtension extends Extension {
 
     disable() {
         this._settings.disconnectObject(this);
+        this._teclaSuper.disable();
+        this._teclaSuper = null;
         this._autohide.disable();
         this._autohide = null;
         this._menu.destroy();

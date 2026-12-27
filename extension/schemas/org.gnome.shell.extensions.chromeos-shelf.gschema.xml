@@ -41,5 +41,9 @@
       <default>''</default>
       <summary>Tema de ícones a manter nas trocas de estilo; vazio não interfere</summary>
     </key>
+    <key name="super-launcher" type="b">
+      <default>false</default>
+      <summary>A tecla Super abre o launcher em vez da visão geral</summary>
+    </key>
   </schema>
 </schemalist>

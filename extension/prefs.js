@@ -39,6 +39,13 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
         settings.bind('autohide', ocultar, 'active', LIGADO);
         group.add(ocultar);
 
+        const teclaSuper = new Adw.SwitchRow({
+            title: 'Tecla Super abre o launcher',
+            subtitle: 'Desligada, a tecla abre a visão geral das janelas.',
+        });
+        settings.bind('super-launcher', teclaSuper, 'active', LIGADO);
+        group.add(teclaSuper);
+
         const posicao = new Adw.ComboRow({
             title: 'Posição dos apps',
             model: Gtk.StringList.new(['Centro', 'Esquerda']),
@@ -118,9 +125,33 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
         });
         settings.connect('changed::bar-color', mostrar);
         group.add(linha);
+        group.add(this._fonte());
         group.add(this._numero(settings, 'opacity', 'Opacidade',
             'Em porcentagem. 100 é sólida; valores menores deixam a barra transparente.', 20, 100, 5));
         return group;
+    }
+
+    // A fonte em uso é a do sistema: a chave mostra e muda essa configuração.
+    _fonte() {
+        const sistema = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+        const ligada = () => sistema.get_string('font-name').startsWith('Google Sans Flex ');
+        const explicacao = 'Usa a Google Sans Flex no sistema. Na primeira vez, baixa 4 MB do Google Fonts.';
+        const linha = new Adw.SwitchRow({
+            title: 'Fonte do ChromeOS', subtitle: explicacao, active: ligada(),
+        });
+        const mostrar = () => (linha.active = ligada());
+        sistema.connect('changed::font-name', mostrar);
+        linha.connect('notify::active', () => {
+            if (linha.active === ligada())
+                return;
+            linha.sensitive = false;
+            this._ferramenta(['visual.sh', linha.active ? 'fonte' : 'sem-fonte'], erro => {
+                linha.sensitive = true;
+                linha.subtitle = erro === null ? explicacao : `Não foi possível trocar a fonte: ${erro}`;
+                mostrar();
+            });
+        });
+        return linha;
     }
 
     _restaurar(window) {
@@ -155,20 +186,26 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
     }
 
     _executar(window) {
-        const falhou = texto => window.add_toast(new Adw.Toast({title: `Não foi possível restaurar: ${texto}`}));
+        this._ferramenta(['restaurar.sh'], erro => {
+            if (erro === null)
+                window.close();
+            else
+                window.add_toast(new Adw.Toast({title: `Não foi possível restaurar: ${erro}`}));
+        });
+    }
+
+    // Roda um script da barra; ao terminar, passa null ou a mensagem de erro.
+    _ferramenta([script, ...argumentos], pronto) {
         try {
-            const processo = Gio.Subprocess.new(
-                [this.dir.get_child('ferramentas').get_child('restaurar.sh').get_path()],
+            const caminho = this.dir.get_child('ferramentas').get_child(script).get_path();
+            const processo = Gio.Subprocess.new([caminho, ...argumentos],
                 Gio.SubprocessFlags.STDOUT_SILENCE | Gio.SubprocessFlags.STDERR_PIPE);
             processo.communicate_utf8_async(null, null, (p, res) => {
                 const [, , erro] = p.communicate_utf8_finish(res);
-                if (p.get_successful())
-                    window.close();
-                else
-                    falhou(erro.trim().split('\n').at(-1));
+                pronto(p.get_successful() ? null : erro.trim().split('\n').at(-1) || 'erro desconhecido');
             });
         } catch (e) {
-            falhou(e.message);
+            pronto(e.message);
         }
     }
 
