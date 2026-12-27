@@ -1,0 +1,9 @@
+{
+  "uuid": "chromeos-shelf@local",
+  "name": "Barra ChromeOS",
+  "description": "Barra única inferior no estilo do ChromeOS, leve e sem blur.",
+  "shell-version": ["50"],
+  "session-modes": ["user"],
+  "settings-schema": "org.gnome.shell.extensions.chromeos-shelf",
+  "version-name": "1.0"
+}

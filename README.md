@@ -1,0 +1,57 @@
+# Barra ChromeOS para GNOME
+
+Uma barra única na parte de baixo da tela, no estilo do ChromeOS, para o Ubuntu 26.04 (GNOME 50). Leve, sem blur e com uma única extensão.
+
+*A lightweight ChromeOS-style bottom shelf for GNOME 50 / Ubuntu 26.04. The interface is in Brazilian Portuguese.*
+
+![Barra no modo escuro](capturas/escuro.png)
+
+![Barra no modo claro](capturas/claro.png)
+
+## O que ela faz
+
+- Junta a dock e a barra superior em uma só: launcher à esquerda, apps no centro, data e status à direita.
+- Clique no app abre, foca ou minimiza; com várias janelas, alterna entre elas.
+- Acompanha o modo claro e o escuro.
+- Usa os componentes do próprio GNOME para calendário, notificações e configurações rápidas, movidos para baixo.
+- Não pesa mais que a dock do Ubuntu: nas medições, a interface ficou em 286–287 MB, contra 288–292 MB com a dock.
+
+## Instalar
+
+```bash
+git clone https://github.com/eliassr75/chromeos-shelf.git
+```
+
+```bash
+./chromeos-shelf/instalar.sh
+```
+
+Depois, saia da sessão e entre de novo. Não precisa de `sudo`: tudo fica na sua pasta de usuário.
+
+O instalador desliga a dock do Ubuntu, permite extensões de usuário no GNOME e adiciona dois pequenos ajustes ao systemd do usuário. Eles evitam que o `xdg-desktop-portal` trave entre o logout e o login, o que deixa os apps sem modo escuro.
+
+## Personalizar
+
+Clique com o botão direito numa área vazia da barra e escolha **Configurações da barra**: altura, tamanho dos ícones, ocultar automaticamente, posição dos apps, cor e opacidade.
+
+![Preferências](capturas/preferencias.png)
+
+## Remover
+
+Em **Configurações da barra**, use **Restaurar visual original**. Se a tela ficar inutilizável, abra um terminal com `Ctrl+Alt+F3` e rode `./chromeos-shelf/restaurar.sh`.
+
+## Limitações
+
+- Só foi testada no Ubuntu 26.04 com GNOME 50.1 e Wayland.
+- Aparece apenas no monitor principal.
+- As notificações continuam no topo, à direita.
+
+## Testes
+
+`tests/tudo.sh` roda a barra num GNOME invisível, com configuração isolada, sem tocar na sua sessão. O teste do portal cria serviços temporários no systemd do usuário e os remove ao terminar.
+
+## Licença
+
+GPL-2.0-or-later. Parte do código deriva do [GNOME Shell](https://gitlab.gnome.org/GNOME/gnome-shell).
+
+Projeto independente, sem vínculo com o Google. ChromeOS é marca do Google LLC.

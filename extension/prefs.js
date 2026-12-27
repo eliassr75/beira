@@ -1,0 +1,145 @@
+import Adw from 'gi://Adw';
+import Gdk from 'gi://Gdk';
+import Gio from 'gi://Gio';
+import Gtk from 'gi://Gtk';
+
+import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
+
+const LIGADO = Gio.SettingsBindFlags.DEFAULT;
+
+export default class ChromeosShelfPreferences extends ExtensionPreferences {
+    fillPreferencesWindow(window) {
+        const settings = this.getSettings();
+        window._settings = settings;
+        window.set_default_size(640, 720);
+
+        const page = new Adw.PreferencesPage();
+        page.add(this._tamanho(settings));
+        page.add(this._comportamento(settings));
+        page.add(this._aparencia(settings));
+        page.add(this._restaurar(window));
+        window.add(page);
+    }
+
+    _tamanho(settings) {
+        const group = new Adw.PreferencesGroup({title: 'Tamanho'});
+        group.add(this._numero(settings, 'shelf-height', 'Altura da barra', 'Em pixels', 36, 72, 2));
+        group.add(this._numero(settings, 'icon-size', 'Tamanho dos ícones', 'Em pixels', 20, 48, 2));
+        return group;
+    }
+
+    _comportamento(settings) {
+        const group = new Adw.PreferencesGroup({title: 'Comportamento'});
+        const ocultar = new Adw.SwitchRow({
+            title: 'Ocultar automaticamente',
+            subtitle: 'Some quando uma janela passa por cima. Encoste o mouse na borda de baixo para ver a barra.',
+        });
+        settings.bind('autohide', ocultar, 'active', LIGADO);
+        group.add(ocultar);
+
+        const posicao = new Adw.ComboRow({
+            title: 'Posição dos apps',
+            model: Gtk.StringList.new(['Centro', 'Esquerda']),
+            selected: settings.get_enum('apps-position'),
+        });
+        posicao.connect('notify::selected', () => settings.set_enum('apps-position', posicao.selected));
+        settings.connect('changed::apps-position',
+            () => (posicao.selected = settings.get_enum('apps-position')));
+        group.add(posicao);
+        return group;
+    }
+
+    _aparencia(settings) {
+        const group = new Adw.PreferencesGroup({title: 'Aparência'});
+        const linha = new Adw.ActionRow({title: 'Cor da barra'});
+        const botao = new Gtk.ColorDialogButton({
+            dialog: new Gtk.ColorDialog({title: 'Cor da barra', with_alpha: false}),
+            valign: Gtk.Align.CENTER,
+        });
+        const tema = new Gtk.Button({label: 'Usar a do tema', valign: Gtk.Align.CENTER});
+        tema.connect('clicked', () => settings.reset('bar-color'));
+        linha.add_suffix(tema);
+        linha.add_suffix(botao);
+
+        const mostrar = () => {
+            const cor = settings.get_string('bar-color');
+            const rgba = new Gdk.RGBA();
+            rgba.parse(cor || (Adw.StyleManager.get_default().dark ? '#1b1b1f' : '#e9edf6'));
+            if (!botao.rgba?.equal(rgba))
+                botao.rgba = rgba;
+            tema.visible = cor !== '';
+            linha.subtitle = cor || 'Acompanha o tema claro ou escuro';
+        };
+        mostrar();
+        botao.connect('notify::rgba', () => {
+            const {red, green, blue} = botao.rgba;
+            const hex = `#${[red, green, blue]
+                .map(c => Math.round(c * 255).toString(16).padStart(2, '0')).join('')}`;
+            const doTema = Adw.StyleManager.get_default().dark ? '#1b1b1f' : '#e9edf6';
+            if (settings.get_string('bar-color') || hex !== doTema)
+                settings.set_string('bar-color', hex);
+        });
+        settings.connect('changed::bar-color', mostrar);
+        group.add(linha);
+        group.add(this._numero(settings, 'opacity', 'Opacidade',
+            'Em porcentagem. 100 é sólida; valores menores deixam a barra transparente.', 20, 100, 5));
+        return group;
+    }
+
+    _restaurar(window) {
+        const group = new Adw.PreferencesGroup();
+        const linha = new Adw.ActionRow({
+            title: 'Restaurar visual original',
+            subtitle: 'Remove esta barra e devolve a dock e a barra superior do Ubuntu.',
+        });
+        const botao = new Gtk.Button({
+            label: 'Restaurar…', valign: Gtk.Align.CENTER, css_classes: ['destructive-action'],
+        });
+        botao.connect('clicked', () => this._confirmar(window));
+        linha.add_suffix(botao);
+        group.add(linha);
+        return group;
+    }
+
+    _confirmar(window) {
+        const dialogo = new Adw.AlertDialog({
+            heading: 'Restaurar o visual original?',
+            body: 'A Barra ChromeOS será removida e a dock do Ubuntu voltará. Seus apps e arquivos não são afetados.',
+            close_response: 'cancelar',
+        });
+        dialogo.add_response('cancelar', 'Cancelar');
+        dialogo.add_response('restaurar', 'Restaurar');
+        dialogo.set_response_appearance('restaurar', Adw.ResponseAppearance.DESTRUCTIVE);
+        dialogo.connect('response', (_d, resposta) => {
+            if (resposta === 'restaurar')
+                this._executar(window);
+        });
+        dialogo.present(window);
+    }
+
+    _executar(window) {
+        const falhou = texto => window.add_toast(new Adw.Toast({title: `Não foi possível restaurar: ${texto}`}));
+        try {
+            const processo = Gio.Subprocess.new(
+                [this.dir.get_child('ferramentas').get_child('restaurar.sh').get_path()],
+                Gio.SubprocessFlags.STDOUT_SILENCE | Gio.SubprocessFlags.STDERR_PIPE);
+            processo.communicate_utf8_async(null, null, (p, res) => {
+                const [, , erro] = p.communicate_utf8_finish(res);
+                if (p.get_successful())
+                    window.close();
+                else
+                    falhou(erro.trim().split('\n').at(-1));
+            });
+        } catch (e) {
+            falhou(e.message);
+        }
+    }
+
+    _numero(settings, chave, titulo, subtitulo, minimo, maximo, passo) {
+        const linha = Adw.SpinRow.new_with_range(minimo, maximo, passo);
+        linha.title = titulo;
+        linha.subtitle = subtitulo;
+        settings.bind(chave, linha, 'value', LIGADO);
+        return linha;
+    }
+}

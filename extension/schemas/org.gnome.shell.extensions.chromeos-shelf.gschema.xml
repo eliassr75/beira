@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <enum id="org.gnome.shell.extensions.chromeos-shelf.position">
+    <value nick="center" value="0"/>
+    <value nick="left" value="1"/>
+  </enum>
+  <schema id="org.gnome.shell.extensions.chromeos-shelf" path="/org/gnome/shell/extensions/chromeos-shelf/">
+    <key name="shelf-height" type="i">
+      <range min="36" max="72"/>
+      <default>48</default>
+      <summary>Altura da barra, em pixels</summary>
+    </key>
+    <key name="icon-size" type="i">
+      <range min="20" max="48"/>
+      <default>32</default>
+      <summary>Tamanho dos ícones, em pixels</summary>
+    </key>
+    <key name="autohide" type="b">
+      <default>false</default>
+      <summary>Ocultar a barra quando uma janela passa por cima</summary>
+    </key>
+    <key name="apps-position" enum="org.gnome.shell.extensions.chromeos-shelf.position">
+      <default>'center'</default>
+      <summary>Posição dos apps na barra</summary>
+    </key>
+    <key name="bar-color" type="s">
+      <default>''</default>
+      <summary>Cor da barra em #rrggbb; vazio usa a cor do tema</summary>
+    </key>
+    <key name="opacity" type="i">
+      <range min="20" max="100"/>
+      <default>100</default>
+      <summary>Opacidade da barra, em porcentagem</summary>
+    </key>
+  </schema>
+</schemalist>
