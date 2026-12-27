@@ -32,5 +32,14 @@
       <default>100</default>
       <summary>Opacidade da barra, em porcentagem</summary>
     </key>
+    <key name="notification-size" type="i">
+      <range min="70" max="150"/>
+      <default>100</default>
+      <summary>Tamanho das notificações, em porcentagem</summary>
+    </key>
+    <key name="icon-theme" type="s">
+      <default>''</default>
+      <summary>Tema de ícones a manter nas trocas de estilo; vazio não interfere</summary>
+    </key>
   </schema>
 </schemalist>

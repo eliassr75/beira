@@ -4,7 +4,9 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {AppList} from './apps.js';
 import {AutoHide} from './autohide.js';
 import {Avisos} from './avisos.js';
+import {Destinos} from './destinos.js';
 import {Fundo} from './fundo.js';
+import {Icones} from './icones.js';
 import {Launcher} from './launcher.js';
 import {MenuDaBarra} from './menu.js';
 import {Shelf} from './shelf.js';
@@ -23,8 +25,12 @@ export default class ChromeosShelfExtension extends Extension {
             () => this._posicionarApps(), this);
         this._posicionarApps();
 
+        this._destinos = new Destinos(this._apps);
+        this._destinos.enable();
         this._avisos = new Avisos(this._settings);
         this._avisos.enable();
+        this._icones = new Icones(this._settings);
+        this._icones.enable();
         this._fundo = new Fundo(this._settings);
         this._fundo.enable();
         this._menu = new MenuDaBarra(this._settings, this._launcher,
@@ -56,8 +62,12 @@ export default class ChromeosShelfExtension extends Extension {
         this._autohide = null;
         this._menu.destroy();
         this._menu = null;
+        this._destinos.disable();
+        this._destinos = null;
         this._avisos.disable();
         this._avisos = null;
+        this._icones.disable();
+        this._icones = null;
         this._fundo.disable();
         this._fundo = null;
 

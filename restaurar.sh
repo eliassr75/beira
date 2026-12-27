@@ -5,6 +5,7 @@ if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then exec dbus-run-session -- "$0" "$
 RAIZ=$(cd "$(dirname "$0")" && pwd); UUID=chromeos-shelf@local
 DESTINO=${XDG_DATA_HOME:-$HOME/.local/share}/gnome-shell/extensions/$UUID
 BACKUP=${XDG_STATE_HOME:-$HOME/.local/state}/chromeos-shelf
+"$RAIZ/visual.sh" desfazer
 "$RAIZ/lista.py" enabled-extensions remover "$UUID"
 if ! grep -qs ubuntu-dock "$BACKUP/disabled-extensions"; then
     "$RAIZ/lista.py" disabled-extensions remover ubuntu-dock@ubuntu.com

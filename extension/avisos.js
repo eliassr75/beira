@@ -23,6 +23,12 @@ export class Avisos {
             () => this._afastar(), this);
         this._afastar();
 
+        Main.messageTray._bannerBin.connectObject('child-added',
+            (_bin, aviso) => this._dimensionar(aviso), this);
+        this._settings.connectObject('changed::notification-size',
+            () => this._dimensionar(Main.messageTray._banner), this);
+        this._dimensionar(Main.messageTray._banner);
+
         // O Shell adia o fechamento quando o mouse sobe em direção ao aviso;
         // embaixo, o caminho até ele é descendo.
         this._injections.overrideMethod(MessageTray.MessageTray.prototype, '_notificationTimeout',
@@ -43,11 +49,30 @@ export class Avisos {
     disable() {
         this._injections.clear();
         this._settings.disconnectObject(this);
+        Main.messageTray._bannerBin.disconnectObject(this);
+        this._dimensionar(Main.messageTray._banner, 100);
         St.ThemeContext.get_for_stage(global.stage).disconnectObject(this);
         Main.messageTray._bannerBin.set({
             y_align: Clutter.ActorAlign.START,
             margin_bottom: 0,
         });
+    }
+
+    // No tema, a largura do aviso é proporcional à fonte: basta mudar a fonte.
+    _dimensionar(aviso, tamanho = this._settings.get_int('notification-size')) {
+        if (!aviso)
+            return;
+        const escala = tamanho / 100;
+        const imagem = Math.round(48 * escala);
+        aviso.style = escala === 1 ? null : `font-size: ${escala}em;`;
+        if (!aviso._icon)
+            return;
+        if (escala === 1)
+            aviso._icon.style = null;
+        else if (aviso._icon.is_symbolic)
+            aviso._icon.style = `min-width: ${imagem}px; min-height: ${imagem}px;`;
+        else
+            aviso._icon.style = `icon-size: ${imagem}px;`;
     }
 
     // Com a barra em modo ocultar, a área útil vai até a borda da tela.

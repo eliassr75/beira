@@ -12,6 +12,7 @@ Uma barra única na parte de baixo da tela, no estilo do ChromeOS, para o Ubuntu
 
 - Junta a dock e a barra superior em uma só: launcher à esquerda, apps no centro, data e status à direita.
 - Clique no app abre, foca ou minimiza; com várias janelas, alterna entre elas.
+- Minimiza e restaura cada janela na direção do seu ícone na barra.
 - Mostra as notificações no canto inferior direito, logo acima da barra.
 - Acompanha o modo claro e o escuro.
 - Usa os componentes do próprio GNOME para calendário, notificações e configurações rápidas, movidos para baixo.
@@ -33,9 +34,17 @@ O instalador desliga a dock do Ubuntu, permite extensões de usuário no GNOME e
 
 ## Personalizar
 
-Clique com o botão direito numa área vazia da barra e escolha **Configurações da barra**: altura, tamanho dos ícones, ocultar automaticamente, posição dos apps, cor e opacidade.
+Clique com o botão direito numa área vazia da barra e escolha **Configurações da barra**: altura, tamanho dos ícones, ocultar automaticamente, posição dos apps, tamanho das notificações, cor e opacidade.
 
 ![Preferências](capturas/preferencias.png)
+
+### Fonte e ícones (opcional)
+
+```bash
+./chromeos-shelf/visual.sh aplicar
+```
+
+Baixa e aplica a fonte [Google Sans Flex](https://github.com/google/fonts/tree/main/ofl/googlesansflex) (licença OFL) e os ícones [Tela Circle](https://github.com/vinceliuice/Tela-circle-icon-theme), direto dos repositórios dos autores. Eles não fazem parte deste projeto. Para voltar aos anteriores, use `visual.sh desfazer`; restaurar o visual original também os devolve.
 
 ## Remover
 

@@ -12,7 +12,7 @@ if [ ! -f "$BACKUP/disable-user-extensions" ]; then
     gsettings get org.gnome.shell disable-user-extensions > "$BACKUP/disable-user-extensions"
 fi
 cp -r "$RAIZ/extension/." "$DESTINO/"
-install -Dm755 -t "$DESTINO/ferramentas" "$RAIZ/restaurar.sh" "$RAIZ/lista.py"
+install -Dm755 -t "$DESTINO/ferramentas" "$RAIZ/restaurar.sh" "$RAIZ/visual.sh" "$RAIZ/lista.py"
 glib-compile-schemas --strict "$DESTINO/schemas"
 "$RAIZ/lista.py" enabled-extensions adicionar "$UUID"
 "$RAIZ/lista.py" disabled-extensions remover "$UUID"

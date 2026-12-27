@@ -1,6 +1,7 @@
 import Adw from 'gi://Adw';
 import Gdk from 'gi://Gdk';
 import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
 
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
@@ -16,6 +17,7 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
         const page = new Adw.PreferencesPage();
         page.add(this._tamanho(settings));
         page.add(this._comportamento(settings));
+        page.add(this._notificacoes(settings));
         page.add(this._aparencia(settings));
         page.add(this._restaurar(window));
         window.add(page);
@@ -47,6 +49,41 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
             () => (posicao.selected = settings.get_enum('apps-position')));
         group.add(posicao);
         return group;
+    }
+
+    _notificacoes(settings) {
+        const group = new Adw.PreferencesGroup({title: 'Notificações'});
+        group.add(this._numero(settings, 'notification-size', 'Tamanho das notificações',
+            'Em porcentagem. 100 é o tamanho original.', 70, 150, 10));
+
+        const linha = new Adw.ActionRow({
+            title: 'Ver um exemplo',
+            subtitle: 'Mostra uma notificação de teste. Mude o tamanho com ela aberta para comparar.',
+        });
+        const botao = new Gtk.Button({label: 'Mostrar', valign: Gtk.Align.CENTER});
+        botao.connect('clicked', () => this._exemplo());
+        linha.add_suffix(botao);
+        group.add(linha);
+        return group;
+    }
+
+    _exemplo() {
+        const dicas = {
+            urgency: new GLib.Variant('y', 1),
+            transient: new GLib.Variant('b', true),
+        };
+        Gio.DBus.session.call('org.freedesktop.Notifications', '/org/freedesktop/Notifications',
+            'org.freedesktop.Notifications', 'Notify',
+            new GLib.Variant('(susssasa{sv}i)', ['Barra ChromeOS', this._idExemplo ?? 0,
+                'preferences-system-notifications-symbolic', 'Notificação de exemplo',
+                'É assim que os avisos vão aparecer.', [], dicas, -1]),
+            null, Gio.DBusCallFlags.NONE, -1, null, (con, res) => {
+                try {
+                    [this._idExemplo] = con.call_finish(res).deepUnpack();
+                } catch (e) {
+                    console.error(e);
+                }
+            });
     }
 
     _aparencia(settings) {

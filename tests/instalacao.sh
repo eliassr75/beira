@@ -20,4 +20,17 @@ ver "configuracao igual a inicial" "[ \"\$A\" = \"\$(estado)\" ]"
 ver "arquivos removidos" "[ ! -e $E ]"
 "$RAIZ/instalar.sh" >/dev/null; "$E/ferramentas/restaurar.sh" >/dev/null
 ver "restaurar pela tela de preferencias" "[ \"\$A\" = \"\$(estado)\" ] && [ ! -e $E ]"
+# fonte e icones, com arquivos falsos no lugar dos downloads
+I="org.gnome.desktop.interface"; C="$T/cache"; mkdir -p "$C/icones"; echo falsa >"$C/GoogleSansFlex.ttf"; echo lic >"$C/OFL.txt"
+printf "%s\n" "#!/bin/bash" "for v in \"\" -dark -light; do mkdir -p \"\$2/Tela-circle\$v\"; echo t >\"\$2/Tela-circle\$v/index.theme\"; done" >"$C/icones/install.sh"; chmod +x "$C/icones/install.sh"
+gsettings set $I color-scheme prefer-dark; gsettings set $I icon-theme Yaru-blue-dark; gsettings set $I font-name "Ubuntu Sans 11"
+"$RAIZ/instalar.sh" >/dev/null; VISUAL_CACHE="$C" "$RAIZ/visual.sh" aplicar >/dev/null; VISUAL_CACHE="$C" "$RAIZ/visual.sh" aplicar >/dev/null
+ver "fonte e icones aplicados" "[ \"\$(gsettings get $I font-name | tr -d \\\\047)|\$(gsettings get $I icon-theme | tr -d \\\\047)\" = \"Google Sans Flex 11|Tela-circle-dark\" ]"
+"$E/ferramentas/restaurar.sh" >/dev/null
+ver "restaurar devolve fonte e icones" "[ \"\$(gsettings get $I font-name | tr -d \\\\047)|\$(gsettings get $I icon-theme | tr -d \\\\047)\" = \"Ubuntu Sans 11|Yaru-blue-dark\" ]"
+ver "arquivos visuais removidos" "[ -z \"\$(find $T/d/icons $T/d/fonts -mindepth 1 2>/dev/null)\" ]"
+mkdir -p "$T/d/icons/Tela-circle-dark"; echo meu >"$T/d/icons/Tela-circle-dark/meu"
+"$RAIZ/instalar.sh" >/dev/null; VISUAL_CACHE="$C" "$RAIZ/visual.sh" aplicar >/dev/null; gsettings set $I font-name "Outra 12"; "$RAIZ/restaurar.sh" >/dev/null
+ver "preserva tema que ja existia" "[ -f $T/d/icons/Tela-circle-dark/meu ]"
+ver "nao desfaz fonte trocada depois" "gsettings get $I font-name | grep -q Outra"
 exit $F'
