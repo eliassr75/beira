@@ -17,6 +17,8 @@ Uma barra única na parte de baixo da tela, no estilo do ChromeOS, para o Ubuntu
 - Mostra prévias das janelas ao passar o mouse no ícone: clique para abrir ou feche pelo X.
 - Reúne downloads e capturas de tela recentes num botão ao lado da data, para abrir ou copiar.
 - Guarda um histórico do que foi copiado (opcional, `Super+V`): textos, imagens e arquivos, só na memória. O que os gerenciadores de senha marcam como secreto fica de fora.
+- Fixa textos e arquivos que você cola sempre. Só eles são gravados em disco, sem criptografia, em `~/.local/share/chromeos-shelf/fixados.json`: não fixe senhas.
+- Tem uma aba de emojis no mesmo `Super+V`, com busca em português.
 - Minimiza e restaura cada janela na direção do seu ícone na barra.
 - Mostra as notificações no canto inferior direito, logo acima da barra.
 - Acompanha o modo claro e o escuro.
@@ -27,9 +29,13 @@ Uma barra única na parte de baixo da tela, no estilo do ChromeOS, para o Ubuntu
 | --- | --- |
 | ![Launcher com busca e apps](capturas/launcher.png) | ![Prévias das janelas de um app](capturas/previas.png) |
 
-| Arquivos recentes | Histórico de cópias |
+| Histórico de cópias | Emojis |
 | --- | --- |
-| ![Downloads e capturas recentes](capturas/arquivos.png) | ![Histórico de cópias](capturas/copias.png) |
+| ![Histórico de cópias com itens fixados](capturas/copias.png) | ![Aba de emojis](capturas/emojis.png) |
+
+| Arquivos recentes |
+| --- |
+| ![Downloads e capturas recentes](capturas/arquivos.png) |
 
 ## Instalar
 
@@ -77,5 +83,7 @@ Em **Configurações da barra**, use **Restaurar visual original**. Se a tela fi
 ## Licença
 
 GPL-2.0-or-later. Parte do código deriva do [GNOME Shell](https://gitlab.gnome.org/GNOME/gnome-shell).
+
+Os nomes dos emojis em `extension/emojis.json` vêm do [Unicode CLDR](https://cldr.unicode.org), sob a licença em `LICENSE-UNICODE`.
 
 Projeto independente, sem vínculo com o Google. ChromeOS é marca do Google LLC.

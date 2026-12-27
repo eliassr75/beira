@@ -68,8 +68,8 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
         group.add(tote);
 
         const historico = new Adw.SwitchRow({
-            title: 'Histórico de cópias',
-            subtitle: 'Super+V mostra os últimos 20 itens copiados. Fica só na memória e some ao sair da sessão.',
+            title: 'Histórico de cópias e emojis',
+            subtitle: 'Super+V mostra os últimos 20 itens copiados e os emojis. Só os itens fixados são gravados em disco.',
         });
         settings.bind('clipboard-history', historico, 'active', LIGADO);
         group.add(historico);

@@ -103,3 +103,29 @@ export function arquivosQueInteressam(uris, maximo) {
     return uris.filter(uri => uri.startsWith('file://') && !/\/(\.|node_modules\/)/.test(uri.slice(7)))
         .slice(0, maximo);
 }
+
+const semAcentos = texto => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+// Cada palavra digitada precisa ser o começo de alguma palavra do emoji. Vêm
+// antes os que têm a busca no nome, e não só nas palavras relacionadas.
+export function buscarEmojis(emojis, texto, maximo) {
+    const palavras = semAcentos(texto).split(/\s+/).filter(p => p);
+    if (!palavras.length)
+        return [];
+    const casa = alvo => palavras.every(p => ` ${alvo}`.includes(` ${p}`));
+    const achados = emojis.filter(([, , termos]) => casa(termos));
+    const noNome = new Set(achados.filter(([, nome]) => casa(semAcentos(nome))));
+    return [...noNome, ...achados.filter(e => !noNome.has(e))].slice(0, maximo);
+}
+
+export function comRecente(recentes, novo, maximo) {
+    return [novo, ...recentes.filter(r => r !== novo)].slice(0, maximo);
+}
+
+// Lança um erro se o arquivo não for legível; itens desconhecidos são ignorados.
+export function lerFixados(json) {
+    return JSON.parse(json)
+        .filter(i => typeof i?.texto === 'string' &&
+            (i.tipo === 'texto' || i.tipo === 'arquivo' && typeof i.chave === 'string'))
+        .map(({tipo, texto, chave}) => ({tipo, texto, chave: tipo === 'texto' ? texto : chave}));
+}

@@ -10,6 +10,8 @@ import {ensureActorVisibleInScrollView} from 'resource:///org/gnome/shell/misc/a
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 
+import {Emojis} from './emojis.js';
+import {Fixados} from './fixados.js';
 import {comNovoItem, resumoDoTexto} from './logica.js';
 import {desenhar} from './miniatura.js';
 
@@ -31,7 +33,7 @@ let guardados = [];
 
 const decodificar = bytes => new TextDecoder().decode(bytes.toArray());
 
-// Histórico da área de transferência. Nunca é gravado em disco.
+// Histórico da área de transferência. Só o que for fixado é gravado em disco.
 export class Historico {
     constructor(settings, {aoMudar, aoAbrir}) {
         this._settings = settings;
@@ -39,6 +41,7 @@ export class Historico {
         this._aoAbrir = aoAbrir;
         this._botao = null;
         this._itens = [];
+        this._fixados = new Fixados();
         this._linhas = [];
         this._colarId = 0;
     }
@@ -64,6 +67,11 @@ export class Historico {
     _ligar() {
         this._itens = guardados;
         guardados = [];
+        const fixados = this._fixados = new Fixados();
+        fixados.carregar().then(() => {
+            if (this._fixados === fixados && this._botao?.menu.isOpen)
+                this._mostrar();
+        }).catch(e => console.warn(`Itens fixados: ${e.message}`));
         this._leitura = new Gio.Cancellable();
         this._imagens = new Gio.Cancellable();
         this._criarBotao();
@@ -88,8 +96,10 @@ export class Historico {
         this._botao.menu.close(false);
         // Conclui o layout pendente antes de destruir o menu.
         this._botao.menu.actor.get_allocation_box();
+        this._emojis.fechar();
         this._botao.destroy();
         this._botao = null;
+        this._emojis = null;
         this._itens = [];
         this._linhas = [];
     }
@@ -128,7 +138,9 @@ export class Historico {
             return;
         try {
             const item = await this._lerItem(tipos, leitura);
-            if (item && !leitura.is_cancelled())
+            // Um emoji recém-colado só passa pela área de transferência.
+            const emoji = item?.tipo === 'texto' && item.texto === this._emojiColado;
+            if (item && !emoji && !leitura.is_cancelled())
                 this._acrescentar(item);
         } catch (e) {
             if (!leitura.is_cancelled())
@@ -185,6 +197,8 @@ export class Historico {
     }
 
     _acrescentar(item) {
+        if (this._fixados.tem(item))
+            return;
         this._itens = comNovoItem(this._itens, item, MAXIMO, MAXIMO_IMAGENS);
         if (this._botao?.menu.isOpen)
             this._mostrar();
@@ -197,11 +211,17 @@ export class Historico {
         }));
 
         const topo = new St.BoxLayout({style_class: 'chromeos-tote-titulo', x_expand: true});
-        topo.add_child(new St.Label({
-            text: 'Copiados recentemente', x_expand: true, y_align: Clutter.ActorAlign.CENTER,
-        }));
+        this._abas = ['Copiados', 'Emojis'].map((label, i) => {
+            const aba = new St.Button({
+                style_class: 'chromeos-tote-pasta chromeos-aba', label, can_focus: true, toggle_mode: true,
+            });
+            aba.connect('clicked', () => this._irPara(i));
+            topo.add_child(aba);
+            return aba;
+        });
+        topo.add_child(new St.Widget({x_expand: true}));
         this._limparBotao = new St.Button({
-            style_class: 'chromeos-tote-pasta', label: 'Limpar tudo', can_focus: true,
+            style_class: 'chromeos-tote-pasta', label: 'Limpar', can_focus: true,
         });
         this._limparBotao.connect('clicked', () => {
             this._itens = [];
@@ -222,28 +242,57 @@ export class Historico {
         conteudo.add_child(topo);
         conteudo.add_child(this._vazio);
         conteudo.add_child(this._rolagem);
+        this._emojis = new Emojis(this._settings, emoji => {
+            this._emojiColado = emoji;
+            this._usar({tipo: 'texto', texto: emoji});
+        });
+        conteudo.add_child(this._emojis.ator);
 
         const {menu} = this._botao;
         menu.box.add_child(conteudo);
         menu.actor.connect('captured-event', (_a, evento) => this._aoTeclar(evento));
         Main.panel.addToStatusArea(PAPEL, this._botao, 0, 'right');
         menu.connect('open-state-changed', (_menu, aberto) => {
-            if (!aberto)
+            if (!aberto) {
+                this._emojis.fechar();
                 return;
-            this._mostrar();
+            }
+            this._irPara(0);
             this._rolagem.vadjustment.value = 0;
         });
         this._aoMudar();
     }
 
+    _irPara(aba) {
+        this._aba = aba;
+        this._abas.forEach((botao, i) => (botao.checked = i === aba));
+        if (aba === 0) {
+            this._emojis.fechar();
+            this._mostrar();
+        } else {
+            this._vazio.hide();
+            this._rolagem.hide();
+            this._limparBotao.hide();
+            this._emojis.abrir();
+        }
+    }
+
     _mostrar(selecionado = 0) {
+        if (this._aba !== 0)
+            return;
         this._lista.destroy_all_children();
-        this._linhas = this._itens.map(item => this._linha(item));
-        this._linhas.forEach(({ator}) => this._lista.add_child(ator));
-        const vazio = this._itens.length === 0;
+        const fixados = this._fixados.itens;
+        this._linhas = [...fixados, ...this._itens].map(item => this._linha(item));
+        this._linhas.forEach(({ator}, i) => {
+            const titulo = fixados.length ? {0: 'Fixados', [fixados.length]: 'Recentes'}[i] : null;
+            if (titulo)
+                this._lista.add_child(new St.Label({style_class: 'chromeos-tote-titulo', text: titulo}));
+            this._lista.add_child(ator);
+        });
+        const vazio = this._linhas.length === 0;
         this._vazio.visible = vazio;
         this._rolagem.visible = !vazio;
-        this._limparBotao.visible = !vazio;
+        this._limparBotao.visible = this._itens.length > 0;
         const linha = this._linhas[Math.min(selecionado, this._linhas.length - 1)];
         (linha?.abrir ?? this._botao.menu.actor).grab_key_focus();
     }
@@ -288,18 +337,57 @@ export class Historico {
         remover.connect('clicked', () => this._remover(item));
         const ator = new St.BoxLayout({x_expand: true});
         ator.add_child(abrir);
+        const fixar = item.tipo === 'imagem' ? null : this._botaoFixar(item);
+        if (fixar)
+            ator.add_child(fixar);
         ator.add_child(remover);
-        return {ator, abrir, remover, item};
+        return {ator, abrir, fixar, remover, item};
+    }
+
+    _botaoFixar(item) {
+        const fixado = this._fixados.itens.includes(item);
+        const botao = new St.Button({
+            style_class: 'chromeos-tote-acao', accessible_name: fixado ? 'Desafixar' : 'Fixar',
+            y_align: Clutter.ActorAlign.CENTER,
+            child: new St.Icon({icon_name: 'view-pin-symbolic', icon_size: 14}),
+        });
+        if (fixado)
+            botao.add_style_class_name('fixado');
+        botao.connect('clicked', () => this._fixar(item));
+        return botao;
+    }
+
+    _fixar(item) {
+        if (item.tipo === 'imagem')
+            return;
+        if (this._fixados.itens.includes(item)) {
+            this._fixados.remover(item);
+            this._itens = comNovoItem(this._itens, item, MAXIMO, MAXIMO_IMAGENS);
+        } else {
+            this._itens = this._itens.filter(i => i !== item);
+            this._fixados.adicionar(item);
+        }
+        if (this._botao.menu.isOpen) {
+            const linhas = [...this._fixados.itens, ...this._itens];
+            this._mostrar(linhas.findIndex(i => i.tipo === item.tipo && i.chave === item.chave));
+        }
     }
 
     _remover(item) {
-        const posicao = this._itens.indexOf(item);
-        this._itens = this._itens.filter(i => i !== item);
+        const posicao = [...this._fixados.itens, ...this._itens].indexOf(item);
+        if (this._fixados.itens.includes(item))
+            this._fixados.remover(item);
+        else
+            this._itens = this._itens.filter(i => i !== item);
         this._mostrar(posicao);
     }
 
     _aoTeclar(evento) {
-        if (evento.type() !== Clutter.EventType.KEY_PRESS || !this._linhas.length)
+        if (evento.type() !== Clutter.EventType.KEY_PRESS)
+            return Clutter.EVENT_PROPAGATE;
+        if (this._aba === 1)
+            return this._emojis.aoTeclar(evento);
+        if (!this._linhas.length)
             return Clutter.EVENT_PROPAGATE;
         const foco = global.stage.get_key_focus();
         const atual = this._linhas.findIndex(l => l.abrir === foco);
@@ -314,6 +402,11 @@ export class Historico {
             if (atual >= 0)
                 this._remover(this._linhas[atual].item);
             return Clutter.EVENT_STOP;
+        case Clutter.KEY_p:
+        case Clutter.KEY_P:
+            if (atual >= 0)
+                this._fixar(this._linhas[atual].item);
+            return Clutter.EVENT_STOP;
         default:
             return Clutter.EVENT_PROPAGATE;
         }
@@ -324,7 +417,8 @@ export class Historico {
         if (item.tipo === 'texto')
             area.set_text(CLIPBOARD, item.texto);
         else
-            area.set_content(CLIPBOARD, item.mime, item.bytes);
+            area.set_content(CLIPBOARD, item.mime ?? 'text/uri-list',
+                item.bytes ?? new GLib.Bytes(new TextEncoder().encode(item.chave)));
         this._botao.menu.close();
 
         // Espera o foco voltar ao app para colar nele.

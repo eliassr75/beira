@@ -1,4 +1,4 @@
-import {comNovoItem, resumoDoTexto, acaoDoClique, corDaBarra, tamanhoDoIcone, textoSobre, emLinhas, haQuanto, miniatura, previasQueCabem} from '../extension/logica.js';
+import {buscarEmojis, comRecente, lerFixados, comNovoItem, resumoDoTexto, acaoDoClique, corDaBarra, tamanhoDoIcone, textoSobre, emLinhas, haQuanto, miniatura, previasQueCabem} from '../extension/logica.js';
 let falhas = 0;
 function igual(nome, obtido, esperado) {
     const ok = obtido === esperado;
@@ -40,4 +40,24 @@ igual('historico: repetido sobe', nomes(comNovoItem([it('texto', 'a'), it('texto
 igual('historico: limite geral', nomes(comNovoItem([it('texto', 'a'), it('texto', 'b')], it('texto', 'c'), 2, 2)), 'ca');
 igual('historico: limite de imagens', nomes(comNovoItem([it('imagem', 'a'), it('texto', 'b'), it('imagem', 'c')], it('imagem', 'd'), 9, 2)), 'dab');
 igual('historico: resumo em uma linha', resumoDoTexto('  um\n\n  dois\ttres '), 'um dois tres');
+const EMOJIS = [
+    ['😂', 'rosto chorando de rir', 'rosto chorando de rir com lagrimas kkk'],
+    ['❤️', 'coração vermelho', 'coracao vermelho amor'],
+    ['💙', 'coração azul', 'coracao azul'],
+    ['🃏', 'curinga', 'curinga carta coracao'],
+];
+const achar = (t, n = 9) => buscarEmojis(EMOJIS, t, n).map(e => e[0]).join('');
+igual('emoji sem acento e maiusculo', achar('CORACAO'), '❤️💙🃏');
+igual('emoji com acento', achar('coração az'), '💙');
+igual('emoji pelo comeco da palavra', achar('kk'), '😂');
+igual('emoji nao casa no meio da palavra', achar('acao'), '');
+igual('emoji respeita o maximo', achar('coracao', 1), '❤️');
+igual('emoji com busca vazia', achar('  '), '');
+igual('emoji recente sobe sem repetir', comRecente(['a', 'b', 'c'], 'b', 3).join(), 'b,a,c');
+igual('emoji recente respeita o maximo', comRecente(['a', 'b', 'c'], 'd', 3).join(), 'd,a,b');
+igual('fixados: ignora o que nao reconhece', JSON.stringify(lerFixados('[{"tipo":"texto","texto":"oi"},{"tipo":"arquivo","texto":"a","chave":"file:///a"},{"tipo":"x"},null,{"tipo":"texto","texto":5}]')),
+    '[{"tipo":"texto","texto":"oi","chave":"oi"},{"tipo":"arquivo","texto":"a","chave":"file:///a"}]');
+let recusou = false;
+try { lerFixados('{estragado'); } catch { recusou = true; }
+igual('fixados: arquivo estragado e recusado', recusou, true);
 if (falhas) imports.system.exit(1);

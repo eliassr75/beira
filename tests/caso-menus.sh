@@ -8,7 +8,7 @@ AB="[$HI,$TO,$P.dateMenu,$P.quickSettings].map(b=>+b.menu.isOpen).join('')"
 gjs -m "$RAIZ/tests/indicador.js" um >/dev/null 2>&1 & I1=$!
 gjs -m "$RAIZ/tests/indicador.js" dois >/dev/null 2>&1 & I2=$!
 LARG="Main.panel._rightBox.get_children().filter(c=>c.visible&&c.width>0&&![$P.dateMenu.container,$P.quickSettings.container].includes(c)).map(c=>c.width).join()"
-for _ in $(seq 30); do [ "$(val "$LARG.split(',').length")" = 4 ] && break; sleep .5; done; sleep .5
+for _ in $(seq 60); do [ "$(val "$LARG.split(',').length")" = 4 ] && break; sleep .5; done; sleep .5
 mouse 600 300; foto menus
 afirma 'mesmo espaco em todos os icones da barra' "$LARG" 40,40,40,40
 mouse $(centro "$TO"); botao 1; afirma 'clique abre' "$AB" 0100

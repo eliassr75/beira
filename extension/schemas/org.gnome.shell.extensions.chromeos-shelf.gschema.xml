@@ -61,5 +61,9 @@
       <default>true</default>
       <summary>Mostrar arquivos na busca do launcher</summary>
     </key>
+    <key name="recent-emojis" type="as">
+      <default>[]</default>
+      <summary>Emojis usados recentemente</summary>
+    </key>
   </schema>
 </schemalist>

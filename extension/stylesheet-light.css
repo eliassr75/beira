@@ -120,6 +120,15 @@
 .chromeos-historico-rolagem .chromeos-tote-arquivo { padding: 9px; }
 .chromeos-historico-rolagem .chromeos-tote-arquivo StLabel { max-height: 2.8em; }
 
+.chromeos-aba:checked { background-color: #dfe6f3; }
+.chromeos-tote-acao.fixado { color: -st-accent-color; }
+.chromeos-emojis-grupos { padding: 8px 0 2px 0; }
+.chromeos-emojis-rolagem { height: 320px; }
+.chromeos-emoji { width: 40px; height: 40px; border-radius: 12px; font-size: 22px; }
+.chromeos-emojis-grupos .chromeos-emoji { font-size: 18px; height: 34px; }
+.chromeos-emoji:hover, .chromeos-emoji:focus, .chromeos-emoji:checked { background-color: #dfe6f3; }
+.chromeos-emojis-nome { padding: 6px 6px 0 6px; height: 1.4em; color: #5b5e66; }
+
 /* Contraste sobre uma cor escolhida pelo usuário */
 #panel.chromeos-shelf.texto-claro .panel-button, #panel.chromeos-shelf.texto-claro:overview .panel-button, #panel.chromeos-shelf.texto-claro .panel-button.clock-display .clock { color: #e3e2e6; }
 #panel.chromeos-shelf.texto-claro .system-status-icon { color: #e3e2e6 !important; }
