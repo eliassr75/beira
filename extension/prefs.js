@@ -17,6 +17,7 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
         const page = new Adw.PreferencesPage();
         page.add(this._tamanho(settings));
         page.add(this._comportamento(settings));
+        page.add(this._janelas(settings));
         page.add(this._notificacoes(settings));
         page.add(this._aparencia(settings));
         page.add(this._restaurar(window));
@@ -97,6 +98,25 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
         settings.connect('changed::apps-position',
             () => (posicao.selected = settings.get_enum('apps-position')));
         group.add(posicao);
+        return group;
+    }
+
+    _janelas(settings) {
+        const group = new Adw.PreferencesGroup({title: 'Encaixe de janelas'});
+        const formatos = new Adw.SwitchRow({
+            title: 'Formatos de encaixe',
+            subtitle: 'Arraste uma janela até perto do topo, ou use Super+Z, para escolher onde ela fica.',
+        });
+        settings.bind('snap-layouts', formatos, 'active', LIGADO);
+        group.add(formatos);
+
+        const sugestoes = new Adw.SwitchRow({
+            title: 'Sugerir o par',
+            subtitle: 'Depois de encaixar, mostra as outras janelas para ocupar o espaço que sobrou.',
+        });
+        settings.bind('snap-suggestions', sugestoes, 'active', LIGADO);
+        settings.bind('snap-layouts', sugestoes, 'sensitive', Gio.SettingsBindFlags.GET);
+        group.add(sugestoes);
         return group;
     }
 

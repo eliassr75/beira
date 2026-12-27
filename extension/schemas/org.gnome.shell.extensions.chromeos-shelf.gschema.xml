@@ -81,5 +81,17 @@
       <default>true</default>
       <summary>Mostrar a barra também nos outros monitores</summary>
     </key>
+    <key name="snap-layouts" type="b">
+      <default>true</default>
+      <summary>Mostrar os formatos de encaixe ao arrastar uma janela para o topo</summary>
+    </key>
+    <key name="snap-suggestions" type="b">
+      <default>true</default>
+      <summary>Sugerir outra janela para o espaço que sobra ao encaixar</summary>
+    </key>
+    <key name="snap-shortcut" type="as">
+      <default><![CDATA[['<Super>z']]]></default>
+      <summary>Atalho que abre os formatos de encaixe para a janela atual</summary>
+    </key>
   </schema>
 </schemalist>

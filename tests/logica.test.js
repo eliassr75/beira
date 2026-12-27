@@ -1,4 +1,4 @@
-import {minutosRestantes, textoDoContador, buscarEmojis, comRecente, lerFixados, comNovoItem, resumoDoTexto, acaoDoClique, corDaBarra, tamanhoDoIcone, textoSobre, emLinhas, haQuanto, miniatura, previasQueCabem} from '../extension/logica.js';
+import {formatos, retanguloDaCelula, celulaLivre, minutosRestantes, textoDoContador, buscarEmojis, comRecente, lerFixados, comNovoItem, resumoDoTexto, acaoDoClique, corDaBarra, tamanhoDoIcone, textoSobre, emLinhas, haQuanto, miniatura, previasQueCabem} from '../extension/logica.js';
 let falhas = 0;
 function igual(nome, obtido, esperado) {
     const ok = obtido === esperado;
@@ -62,4 +62,21 @@ try { lerFixados('{estragado'); } catch { recusou = true; }
 igual('fixados: arquivo estragado e recusado', recusou, true);
 igual('foco: minutos arredondam para cima', [1500, 1499, 1441, 1440, 5].map(minutosRestantes).join(), '25,25,25,24,1');
 igual('contador: texto', [0, -1, 1, 99, 100, NaN].map(textoDoContador).join(), ',,1,99,99+,');
+const area = {x: 0, y: 0, width: 1367, height: 733};
+const emTexto = r => [r.x, r.y, r.width, r.height].join();
+for (const [nome, emPe] of [['deitado', false], ['em pe', true]]) {
+    igual(`monitor ${nome}: cada formato cobre a tela sem sobra`, formatos(emPe).map(f => f
+        .map(c => retanguloDaCelula(c.parte, area)).reduce((t, r) => t + r.width * r.height, 0))
+        .every(t => t === area.width * area.height), true);
+    igual(`monitor ${nome}: toda parte tem nome`, formatos(emPe).flat().every(c => c.nome), true);
+}
+igual('metades encostam uma na outra', formatos(false)[0].map(c => emTexto(retanguloDaCelula(c.parte, area))).join(';'), '0,0,684,733;684,0,683,733');
+igual('em pe, divide na altura', formatos(true)[0].map(c => emTexto(retanguloDaCelula(c.parte, area))).join(';'), '0,0,1367,367;0,367,1367,366');
+igual('respeita a posicao do monitor', emTexto(retanguloDaCelula([0.5, 0, 0.5, 1], {x: 1920, y: 100, width: 1000, height: 800})), '2420,100,500,800');
+const lado = {x: 500, y: 0, width: 500, height: 800};
+igual('sem janelas, a parte esta livre', celulaLivre(lado, []), true);
+igual('janela ja encaixada ali ocupa', celulaLivre(lado, [{x: 502, y: 0, width: 498, height: 790}]), false);
+igual('janela solta por cima nao ocupa', celulaLivre(lado, [{x: 400, y: 100, width: 400, height: 500}, lado]), true);
+igual('janela longe nao interfere', celulaLivre(lado, [{x: 0, y: 0, width: 510, height: 800}, lado]), false);
+
 if (falhas) imports.system.exit(1);

@@ -4,6 +4,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Avisos} from './avisos.js';
 import {Barras} from './barras.js';
 import {Contadores} from './contadores.js';
+import {Encaixes} from './encaixes.js';
 import {Foco} from './foco.js';
 import {Historico} from './historico.js';
 import {Icones} from './icones.js';
@@ -46,6 +47,8 @@ export default class ChromeosShelfExtension extends Extension {
         this._historico.enable();
         this._foco = new Foco(this._settings, () => this._shelf.organizar());
         this._foco.enable();
+        this._encaixes = new Encaixes(this._settings);
+        this._encaixes.enable();
 
         // A barra já mostra os apps: a dash do overview seria repetida.
         const {dash} = Main.overview;
@@ -56,6 +59,8 @@ export default class ChromeosShelfExtension extends Extension {
     }
 
     disable() {
+        this._encaixes.disable();
+        this._encaixes = null;
         this._foco.disable();
         this._foco = null;
         this._historico.disable();

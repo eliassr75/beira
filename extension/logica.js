@@ -139,3 +139,56 @@ export function textoDoContador(quantidade) {
         return '';
     return quantidade > 99 ? '99+' : String(Math.floor(quantidade));
 }
+
+const METADES = [
+    {parte: [0, 0, 1 / 2, 1], nome: 'Metade esquerda', emPe: 'Metade de cima'},
+    {parte: [1 / 2, 0, 1 / 2, 1], nome: 'Metade direita', emPe: 'Metade de baixo'},
+];
+const MAIOR_ANTES = [
+    {parte: [0, 0, 2 / 3, 1], nome: 'Dois terços à esquerda', emPe: 'Dois terços em cima'},
+    {parte: [2 / 3, 0, 1 / 3, 1], nome: 'Um terço à direita', emPe: 'Um terço embaixo'},
+];
+const MAIOR_DEPOIS = [
+    {parte: [0, 0, 1 / 3, 1], nome: 'Um terço à esquerda', emPe: 'Um terço em cima'},
+    {parte: [1 / 3, 0, 2 / 3, 1], nome: 'Dois terços à direita', emPe: 'Dois terços embaixo'},
+];
+const CANTOS = [
+    {parte: [0, 0, 1 / 2, 1 / 2], nome: 'Canto superior esquerdo'},
+    {parte: [1 / 2, 0, 1 / 2, 1 / 2], nome: 'Canto superior direito'},
+    {parte: [0, 1 / 2, 1 / 2, 1 / 2], nome: 'Canto inferior esquerdo'},
+    {parte: [1 / 2, 1 / 2, 1 / 2, 1 / 2], nome: 'Canto inferior direito'},
+];
+
+// Os formatos de encaixe, em frações [x, y, largura, altura] da área livre. Num
+// monitor em pé, as divisões são uma sobre a outra.
+export function formatos(emPe) {
+    const virar = ({parte: [x, y, l, a], emPe: nome}) => ({parte: [y, x, a, l], nome});
+    const divisoes = [METADES, MAIOR_ANTES, MAIOR_DEPOIS];
+    return [...emPe ? divisoes.map(f => f.map(virar)) : divisoes, CANTOS];
+}
+
+// Arredonda as bordas, e não os tamanhos, para as partes vizinhas encostarem.
+export function retanguloDaCelula([x, y, largura, altura], area) {
+    const borda = (inicio, total, fracao) => inicio + Math.round(total * fracao);
+    const x1 = borda(area.x, area.width, x);
+    const y1 = borda(area.y, area.height, y);
+    return {
+        x: x1, y: y1,
+        width: borda(area.x, area.width, x + largura) - x1,
+        height: borda(area.y, area.height, y + altura) - y1,
+    };
+}
+
+const areaComum = (a, b) =>
+    Math.max(0, Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x)) *
+    Math.max(0, Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y));
+
+// `janelas` vem da mais alta para a mais baixa. A primeira que cobre um pedaço
+// razoável da parte decide: se ela está encaixada ali, a parte está ocupada.
+export function celulaLivre(celula, janelas) {
+    const tamanho = r => r.width * r.height;
+    const janela = janelas.find(j => areaComum(j, celula) > tamanho(celula) * 0.1);
+    if (!janela)
+        return true;
+    return areaComum(janela, celula) < Math.max(tamanho(janela), tamanho(celula)) * 0.85;
+}

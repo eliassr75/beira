@@ -10,6 +10,7 @@ $G org.gnome.desktop.interface accent-color blue
 $G org.gnome.desktop.search-providers disabled "['org.gnome.Nautilus.desktop']"
 $G org.gnome.desktop.interface color-scheme "${ESQUEMA:-prefer-dark}"
 [ "$(basename "$CASOS")" = caso-monitores.sh ] && MONITORES="--virtual-monitor 1920x1080 --virtual-monitor 1280x800"
+[ "$(basename "$CASOS")" = caso-encaixes-monitores.sh ] && MONITORES="--virtual-monitor 1920x1080 --virtual-monitor 800x1280"
 gnome-shell --headless --no-x11 --unsafe-mode --wayland-display=cros-test ${MONITORES:---virtual-monitor 1920x1080} >"$SAIDA/shell.log" 2>&1 &
 PID=$!
 js(){ gdbus call --session --timeout 20 --dest org.gnome.Shell --object-path /org/gnome/Shell --method org.gnome.Shell.Eval "$1" 2>&1; }

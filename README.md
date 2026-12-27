@@ -22,6 +22,7 @@ Uma barra única na parte de baixo da tela, no estilo do ChromeOS, para o Ubuntu
 - Tem um modo foco nas configurações rápidas: silencia as notificações por 25 ou 50 minutos e mostra o tempo na barra.
 - Mostra o número de mensagens não lidas no ícone dos apps que o informam (opcional).
 - Aparece em todos os monitores (opcional). Nos secundários, mostra o launcher, os apps e a hora.
+- Encaixa janelas: arraste até perto do topo, ou use `Super+Z`, e escolha metade, dois terços, canto ou janela flutuante. Depois, sugere outra janela para o espaço que sobrou (opcional).
 - Minimiza e restaura cada janela na direção do seu ícone na barra.
 - Mostra as notificações no canto inferior direito, logo acima da barra.
 - Acompanha o modo claro e o escuro.
@@ -36,9 +37,9 @@ Uma barra única na parte de baixo da tela, no estilo do ChromeOS, para o Ubuntu
 | --- | --- |
 | ![Histórico de cópias com itens fixados](capturas/copias.png) | ![Aba de emojis](capturas/emojis.png) |
 
-| Arquivos recentes |
-| --- |
-| ![Downloads e capturas recentes](capturas/arquivos.png) |
+| Arquivos recentes | Encaixe de janelas |
+| --- | --- |
+| ![Downloads e capturas recentes](capturas/arquivos.png) | ![Formatos de encaixe ao arrastar uma janela](capturas/encaixes.png) |
 
 ## Instalar
 
@@ -56,7 +57,7 @@ O instalador desliga a dock do Ubuntu, permite extensões de usuário no GNOME e
 
 ## Personalizar
 
-Clique com o botão direito numa área vazia da barra e escolha **Configurações da barra**: altura, tamanho dos ícones, ocultar automaticamente, tecla Super, prévias das janelas, arquivos recentes, histórico de cópias, posição dos apps, tamanho das notificações, cor e opacidade.
+Clique com o botão direito numa área vazia da barra e escolha **Configurações da barra**: altura, tamanho dos ícones, ocultar automaticamente, tecla Super, prévias das janelas, encaixe de janelas, arquivos recentes, histórico de cópias, posição dos apps, tamanho das notificações, cor e opacidade.
 
 ![Preferências](capturas/preferencias.png)
 
@@ -79,6 +80,7 @@ Em **Configurações da barra**, use **Restaurar visual original**. Se a tela fi
 - Só foi testada no Ubuntu 26.04 com GNOME 50.1 e Wayland.
 - A bandeja, as configurações rápidas e o calendário ficam só na barra do monitor principal.
 - O uso em vários monitores foi testado apenas com monitores virtuais.
+- O encaixe por arraste foi feito para mouse e touchpad; na tela sensível ao toque, use `Super+Z`.
 
 ## Testes
 

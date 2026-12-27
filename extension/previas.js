@@ -5,7 +5,8 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {miniatura, previasQueCabem} from './logica.js';
+import {previasQueCabem} from './logica.js';
+import {reflexo} from './miniatura.js';
 
 const ESPERA_ABRIR = 400;
 const ESPERA_FECHAR = 250;
@@ -193,7 +194,7 @@ export class Previas {
         topo.add_child(fechar);
         topo.width = largura;
         conteudo.add_child(topo);
-        conteudo.add_child(this._imagem(janela, largura));
+        conteudo.add_child(reflexo(janela, largura));
         cartao.child = conteudo;
         cartao.label_actor = titulo;
         cartao._titulo = titulo;
@@ -208,26 +209,6 @@ export class Previas {
             'notify::title', () => (titulo.text = janela.title ?? ''),
             'unmanaging', () => this._retirar(cartao), cartao);
         return cartao;
-    }
-
-    // Um reflexo da janela que o compositor já mantém: não gera cópia da imagem.
-    _imagem(janela, largura) {
-        const moldura = janela.get_frame_rect();
-        const total = janela.get_buffer_rect();
-        const altura = Math.round(largura * 0.625);
-        const m = miniatura(moldura, total, largura, altura);
-        const recorte = new Clutter.Actor({
-            clip_to_allocation: true, x: m.x, y: m.y, width: m.largura, height: m.altura,
-        });
-        recorte.add_child(new Clutter.Clone({
-            source: janela.get_compositor_private(),
-            x: m.cloneX, y: m.cloneY, width: m.cloneLargura, height: m.cloneAltura,
-        }));
-        const area = new St.Widget({
-            style_class: 'chromeos-previa-imagem', width: largura, height: altura,
-        });
-        area.add_child(recorte);
-        return area;
     }
 
     _retirar(cartao) {
