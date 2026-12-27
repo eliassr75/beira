@@ -1,4 +1,4 @@
-import {lerMemoria, apertoDeMemoria, passoDoAviso, unidadeDoProcesso, somarPorApp, tamanhoLegivel, formatos, retanguloDaCelula, celulaLivre, minutosRestantes, textoDoContador, buscarEmojis, comRecente, lerFixados, comNovoItem, resumoDoTexto, acaoDoClique, corDaBarra, tamanhoDoIcone, textoSobre, emLinhas, haQuanto, miniatura, previasQueCabem} from '../extension/logica.js';
+import {lerSessao, emFracao, deFracao, appsParaReabrir, tomarVaga, listaDeNomes, nomeDaMesa, mudarNomeDaMesa, nomeDeMesaNova, lerMemoria, apertoDeMemoria, passoDoAviso, unidadeDoProcesso, somarPorApp, tamanhoLegivel, formatos, retanguloDaCelula, celulaLivre, minutosRestantes, textoDoContador, buscarEmojis, comRecente, lerFixados, comNovoItem, resumoDoTexto, acaoDoClique, corDaBarra, tamanhoDoIcone, textoSobre, emLinhas, haQuanto, miniatura, previasQueCabem} from '../extension/logica.js';
 let falhas = 0;
 function igual(nome, obtido, esperado) {
     const ok = obtido === esperado;
@@ -118,5 +118,22 @@ const soma = somarPorApp([
     {nome: 'imagens.service', ram: 1, troca: 90}]);
 igual('partes do mesmo app se somam', [soma.get('77').ram, soma.get('77').troca, soma.get('imagens.service').troca].join(), '7,2,90');
 igual('tamanhos legiveis', [0.4 * GIB, 1.54 * GIB, 18.5 * GIB].map(tamanhoLegivel).join(' '), '410 MB 1,5 GB 18,5 GB');
+
+const tela = {x: 0, y: 0, width: 1920, height: 1032}, menor = {x: 100, y: 50, width: 1280, height: 720};
+const jan = (app, mesa, mais = {}) => ({app, mesa, monitor: 0, x: 0, y: 0, largura: .5, altura: 1, ...mais});
+const rJ = r => [r.x, r.y, r.width, r.height].join();
+igual('sessao: ida e volta', rJ(deFracao(emFracao({x: 960, y: 0, width: 960, height: 1032}, tela), tela)), '960,0,960,1032');
+igual('sessao: tela menor mantem a proporcao', rJ(deFracao(emFracao({x: 960, y: 0, width: 960, height: 1032}, tela), menor)), '740,50,640,720');
+igual('sessao: janela meio fora volta para dentro', rJ(deFracao({x: .9, y: -.5, largura: .5, altura: .5}, tela)), '960,0,960,516');
+igual('sessao: arquivo estragado', [lerSessao('{"jan'), lerSessao('null'), lerSessao('{"janelas":3}')].map(l => l.length).join(), '0,0,0');
+igual('sessao: descarta so o que nao faz sentido', lerSessao(JSON.stringify({janelas: [jan('a', 0), jan('b', -1), jan('c', 0, {largura: 0}), jan('d', 0, {x: 'z'}), null, jan('', 0)]})).map(j => j.app).join(), 'a');
+igual('sessao: um app por vez, por mesa, sem os abertos', appsParaReabrir([jan('c', 1), jan('a', 0), jan('a', 0), jan('b', 0)], ['b']).join(), 'a,c');
+const vagas = [jan('a', 0), jan('b', 1), jan('a', 2)];
+igual('sessao: cada janela toma um lugar', [tomarVaga(vagas, 'a')?.mesa, tomarVaga(vagas, 'a')?.mesa, tomarVaga(vagas, 'a'), vagas.length].join(), '0,2,,1');
+igual('lista de nomes', [listaDeNomes(['A']), listaDeNomes(['A', 'B', 'C']), listaDeNomes(['A', 'B', 'C', 'D', 'E'])].join(' / '), 'A / A, B e C / A, B, C e mais 2');
+igual('mesa sem nome', [nomeDaMesa(['Trabalho', ' '], 0), nomeDaMesa(['Trabalho', ' '], 1)].join(), 'Trabalho,Mesa 2');
+igual('mudar nome completa as outras', mudarNomeDaMesa([], 3, 1, ' Estudo ').join(), 'Mesa 1,Estudo,Mesa 3');
+igual('nome vazio mantem o antigo', mudarNomeDaMesa(['A'], 1, 0, '  ').join(), 'A');
+igual('mesa nova nao repete nome', nomeDeMesaNova(['Mesa 2']), 'Mesa 3');
 
 if (falhas) imports.system.exit(1);

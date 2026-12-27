@@ -5,7 +5,7 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {cinzasDoGnome, tingirCss, tomDosPixels} from './cores.js';
+import {cinzasDoGnome, destaqueDoTom, tingirCss, tomDosPixels} from './cores.js';
 
 const LADO = 64;
 const ESPERA = 300;
@@ -52,11 +52,14 @@ export class Papel {
 
     enable() {
         this._papel = new Gio.Settings({schema_id: 'org.gnome.desktop.background'});
+        this._interface = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+        this._interface.connectObject('changed::accent-color', () => this._aoMudarDestaque(), this);
         this._papel.connectObject('changed', () => this._agendar(), this);
         St.Settings.get().connectObject(
             'notify::color-scheme', () => this._agendar(),
             'notify::high-contrast', () => this._agendar(), this);
-        this._settings.connectObject('changed::wallpaper-colors', () => this._agendar(), this);
+        this._settings.connectObject('changed::wallpaper-colors', () => this._agendar(),
+            'changed::wallpaper-accent', () => this._agendar(), this);
         this._atualizar();
     }
 
@@ -69,6 +72,11 @@ export class Papel {
         this._papel = null;
         St.Settings.get().disconnectObject(this);
         this._settings.disconnectObject(this);
+        // O bloqueio de tela também desativa a extensão: a cor continua.
+        if (!Main.sessionMode.isLocked)
+            this._destacar(null);
+        this._interface.disconnectObject(this);
+        this._interface = null;
         this._vigiar(null);
         this._trocar(null);
     }
@@ -125,6 +133,7 @@ export class Papel {
         const vez = ++this._vez;
         if (!this._settings.get_boolean('wallpaper-colors') || St.Settings.get().high_contrast) {
             this._vigiar(null);
+            this._destacar(null);
             this._trocar(null);
             return;
         }
@@ -132,6 +141,7 @@ export class Papel {
         const tom = await this._tom(variante);
         if (vez !== this._vez)
             return;
+        this._destacar(tom);
         if (tom === null) {
             this._trocar(null);
             return;
@@ -150,6 +160,30 @@ export class Papel {
             console.warn(`Cores do papel de parede: ${e.message}`);
             this._trocar(null);
         }
+    }
+
+    // A cor de destaque é do sistema: vale também nos apps. A de antes fica guardada.
+    _destacar(tom) {
+        const antes = this._settings.get_string('accent-before');
+        if (tom !== null && this._settings.get_boolean('wallpaper-accent')) {
+            if (!antes)
+                this._settings.set_string('accent-before', this._interface.get_string('accent-color'));
+            this._destaque = destaqueDoTom(tom);
+            this._interface.set_string('accent-color', this._destaque);
+        } else if (antes) {
+            this._destaque = antes;
+            this._interface.set_string('accent-color', antes);
+            this._settings.reset('accent-before');
+        }
+    }
+
+    // Se a pessoa escolher outra cor nas Configurações, a escolha dela vale.
+    _aoMudarDestaque() {
+        if (!this._settings.get_string('accent-before') || !this._destaque ||
+            this._interface.get_string('accent-color') === this._destaque)
+            return;
+        this._settings.reset('accent-before');
+        this._settings.set_boolean('wallpaper-accent', false);
     }
 
     _trocar(folha) {

@@ -20,6 +20,9 @@ const PAPEL = 'chromeos-tote';
 const MAXIMO_DOWNLOADS = 5;
 const MAXIMO_CAPTURAS = 3;
 const LOTE = 200;
+// Os modos da tela de captura do GNOME.
+const FOTO = 0;
+const VIDEO = 1;
 const MINIATURA = {largura: 104, altura: 64};
 const ATRIBUTOS = [
     'standard::name', 'standard::display-name', 'standard::type', 'standard::is-hidden',
@@ -27,7 +30,7 @@ const ATRIBUTOS = [
 ].join();
 const INCOMPLETO = /\.(crdownload|part|partial|download|tmp)$/i;
 
-// Downloads e capturas recentes, num botão ao lado da data. As pastas só são
+// Downloads, capturas e gravações recentes, num botão ao lado da data. As pastas só são
 // lidas quando o menu abre.
 export class Tote {
     constructor(settings, aoMudar) {
@@ -68,11 +71,14 @@ export class Tote {
             visible: false,
         });
         this._secoes = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, x_expand: true});
+        this._conteudo.add_child(this._botoesDeCaptura());
         this._conteudo.add_child(this._vazio);
         this._conteudo.add_child(this._secoes);
         this._botao.menu.box.add_child(this._conteudo);
         this._botao.menu.connect('open-state-changed', (_menu, aberto) => {
             this._leitura?.cancel();
+            // O GNOME só sabe se dá para gravar algum tempo depois de iniciar.
+            this._novas[VIDEO].visible = Main.screenshotUI._screencastSupported;
             if (aberto)
                 this._carregar().catch(logError);
         });
@@ -80,7 +86,40 @@ export class Tote {
         this._aoMudar();
     }
 
+    // A tela de captura é a do GNOME, já no modo escolhido. Durante a gravação,
+    // o próprio GNOME mostra na barra o botão de parar.
+    _botoesDeCaptura() {
+        const fila = new St.BoxLayout({style_class: 'chromeos-tote-novas', x_expand: true});
+        fila.layout_manager.homogeneous = true;
+        this._novas = [['Capturar tela', 'camera-photo-symbolic', FOTO],
+            ['Gravar tela', 'camera-video-symbolic', VIDEO]].map(([texto, icone, modo]) => {
+            const caixa = new St.BoxLayout({style_class: 'chromeos-tote-linha', x_align: Clutter.ActorAlign.CENTER});
+            caixa.add_child(new St.Icon({icon_name: icone, icon_size: 16}));
+            caixa.add_child(new St.Label({text: texto, y_align: Clutter.ActorAlign.CENTER}));
+            const botao = new St.Button({
+                style_class: 'chromeos-tote-nova', child: caixa, can_focus: true, x_expand: true, accessible_name: texto,
+            });
+            botao.connect('clicked', () => this._capturar(modo));
+            fila.add_child(botao);
+            return botao;
+        });
+        return fila;
+    }
+
+    _capturar(modo) {
+        // Sem animação, e só depois de redesenhar: o menu não pode sair na foto.
+        this._botao.menu.close(false);
+        this._capturarId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 100, () => {
+            this._capturarId = 0;
+            Main.screenshotUI.open(modo).catch(logError);
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
     _remover() {
+        if (this._capturarId)
+            GLib.source_remove(this._capturarId);
+        this._capturarId = 0;
         this._leitura?.cancel();
         this._leitura = null;
         if (this._botao) {
@@ -97,12 +136,15 @@ export class Tote {
 
     _pastas() {
         const pasta = qual => GLib.get_user_special_dir(qual);
-        const imagens = pasta(GLib.UserDirectory.DIRECTORY_PICTURES);
-        // O GNOME cria a pasta de capturas no idioma da sessão.
-        const nomes = new Set([Gettext.dgettext('gnome-shell', 'Screenshots'), 'Screenshots']);
+        // O GNOME cria as pastas de capturas no idioma da sessão.
+        const dentro = (base, nome) => base
+            ? [...new Set([Gettext.dgettext('gnome-shell', nome), nome])].map(n => GLib.build_filenamev([base, n])) : [];
         return {
             downloads: pasta(GLib.UserDirectory.DIRECTORY_DOWNLOAD),
-            capturas: imagens ? [...nomes].map(n => GLib.build_filenamev([imagens, n])) : [],
+            capturas: [
+                ...dentro(pasta(GLib.UserDirectory.DIRECTORY_PICTURES), 'Screenshots'),
+                ...dentro(pasta(GLib.UserDirectory.DIRECTORY_VIDEOS), 'Screencasts'),
+            ],
         };
     }
 
@@ -113,7 +155,7 @@ export class Tote {
         const [downloads, ...capturas] = await Promise.all([
             this._recentes(pastas.downloads, () => true, MAXIMO_DOWNLOADS, leitura),
             ...pastas.capturas.map(p => this._recentes(p,
-                info => info.get_content_type()?.startsWith('image/'), MAXIMO_CAPTURAS, leitura)),
+                info => /^(image|video)\//.test(info.get_content_type() ?? ''), MAXIMO_CAPTURAS, leitura)),
         ]);
         if (leitura.is_cancelled())
             return;
@@ -155,7 +197,7 @@ export class Tote {
         this._downloads = downloads.map(item => this._download(item));
 
         if (capturas.length) {
-            this._titulo('Capturas de tela', capturas[0].arquivo.get_parent());
+            this._titulo('Capturas e gravações', capturas[0].arquivo.get_parent());
             const fila = new St.BoxLayout({style_class: 'chromeos-tote-capturas'});
             this._capturas.forEach(({ator}) => fila.add_child(ator));
             this._secoes.add_child(fila);
@@ -179,20 +221,25 @@ export class Tote {
 
     _captura({info, arquivo}) {
         const nome = info.get_display_name();
+        const video = info.get_content_type().startsWith('video/');
         const imagem = new Clutter.Actor({
             x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER,
         });
         const abrir = new St.Button({
-            style_class: 'chromeos-tote-imagem', can_focus: true, accessible_name: nome, child: imagem,
+            style_class: 'chromeos-tote-imagem', can_focus: true, accessible_name: nome,
+            child: video ? new St.Icon({icon_name: 'video-x-generic-symbolic', icon_size: 32}) : imagem,
         });
-        this._desenhar(imagem, arquivo).catch(e => {
-            if (!e.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
-                console.warn(`Miniatura de captura indisponível: ${e.message}`);
-        });
+        if (!video) {
+            this._desenhar(imagem, arquivo).catch(e => {
+                if (!e.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
+                    console.warn(`Miniatura de captura indisponível: ${e.message}`);
+            });
+        }
         abrir.connect('clicked', () => this._fecharE(() => this._abrir(arquivo)));
         const ator = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL});
         const acoes = new St.BoxLayout({x_align: Clutter.ActorAlign.CENTER});
-        const copiar = this._botaoCopiar(botao => this._copiarImagem(arquivo, botao));
+        const copiar = this._botaoCopiar(botao => video
+            ? this._copiarArquivo(arquivo, botao) : this._copiarImagem(arquivo, botao));
         acoes.add_child(copiar);
         acoes.add_child(this._botaoMostrar(arquivo));
         ator.add_child(abrir);

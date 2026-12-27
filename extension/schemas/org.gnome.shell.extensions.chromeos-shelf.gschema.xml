@@ -4,6 +4,11 @@
     <value nick="center" value="0"/>
     <value nick="left" value="1"/>
   </enum>
+  <enum id="org.gnome.shell.extensions.chromeos-shelf.resume">
+    <value nick="ask" value="0"/>
+    <value nick="always" value="1"/>
+    <value nick="never" value="2"/>
+  </enum>
   <schema id="org.gnome.shell.extensions.chromeos-shelf" path="/org/gnome/shell/extensions/chromeos-shelf/">
     <key name="shelf-height" type="i">
       <range min="36" max="72"/>
@@ -104,6 +109,30 @@
     <key name="wallpaper-colors" type="b">
       <default>true</default>
       <summary>Dar à barra e aos menus o tom do papel de parede</summary>
+    </key>
+    <key name="resume-apps" enum="org.gnome.shell.extensions.chromeos-shelf.resume">
+      <default>'ask'</default>
+      <summary>Reabrir, ao entrar, os apps que estavam abertos</summary>
+    </key>
+    <key name="named-desks" type="b">
+      <default>false</default>
+      <summary>Mostrar as áreas de trabalho com nome na barra</summary>
+    </key>
+    <key name="desks-before" type="s">
+      <default>''</default>
+      <summary>Como eram as áreas de trabalho antes de ligar as mesas</summary>
+    </key>
+    <key name="wallpaper-accent" type="b">
+      <default>false</default>
+      <summary>Escolher a cor de destaque do sistema pelo papel de parede</summary>
+    </key>
+    <key name="accent-before" type="s">
+      <default>''</default>
+      <summary>A cor de destaque de antes</summary>
+    </key>
+    <key name="phone" type="b">
+      <default>true</default>
+      <summary>Mostrar na barra o celular conectado pelo GSConnect</summary>
     </key>
   </schema>
 </schemalist>

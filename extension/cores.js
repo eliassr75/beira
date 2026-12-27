@@ -146,3 +146,15 @@ export function cinzasDoGnome(variante) {
         regra('.background-apps-quick-toggle, .background-apps-quick-toggle:hover', 'transparent'),
     ].join('\n');
 }
+
+// As cores de destaque como o Ubuntu as desenha, diferentes das do GNOME puro.
+// As quase cinzas (slate e brown) ficam de fora.
+const DESTAQUES = {
+    blue: '#0073e5', teal: '#308280', green: '#4b8501', yellow: '#9f6c00',
+    orange: '#d34615', red: '#da3450', pink: '#b34cb3', purple: '#7764d8',
+};
+
+export function destaqueDoTom(tom) {
+    const distancia = hex => Math.abs((paraOklch(canaisDoHex(hex)).tom - tom + 540) % 360 - 180);
+    return Object.keys(DESTAQUES).reduce((a, b) => distancia(DESTAQUES[b]) < distancia(DESTAQUES[a]) ? b : a);
+}

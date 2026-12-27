@@ -1,5 +1,5 @@
 import GLib from 'gi://GLib';
-import {tomDosPixels, tingir, tingirCss} from '../extension/cores.js';
+import {destaqueDoTom, tomDosPixels, tingir, tingirCss} from '../extension/cores.js';
 let falhas = 0;
 function igual(nome, obtido, esperado) {
     const ok = obtido === esperado;
@@ -45,4 +45,6 @@ for (const tema of ['dark', 'light']) {
     const accent = t => t.match(/-st-accent-color/g).length;
     igual(`css ${tema}: nada se perde`, accent(tingirCss(original, azul)), accent(original));
 }
+igual('destaque mais proximo', [azul, laranja, tom([VERDE, 1]), tom([[200, 25, 60], 1])].map(destaqueDoTom).join(), 'blue,orange,green,red');
+igual('destaque: verde-agua nao vira verde-limao', destaqueDoTom(177), 'teal');
 if (falhas) imports.system.exit(1);

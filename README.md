@@ -15,7 +15,10 @@ Uma barra única na parte de baixo da tela, no estilo do ChromeOS, para o Ubuntu
 - A busca do launcher também acha arquivos pelo nome (opcional), faz contas (`15% de 200`) e converte unidades (`10 km em milhas`). `Enter` copia o resultado.
 - Clique no app abre, foca ou minimiza; com várias janelas, alterna entre elas.
 - Mostra prévias das janelas ao passar o mouse no ícone: clique para abrir ou feche pelo X.
-- Reúne downloads e capturas de tela recentes num botão ao lado da data, para abrir ou copiar.
+- Captura ou grava a tela por um botão ao lado da data, que também reúne downloads, capturas e gravações recentes, para abrir ou copiar.
+- Continua de onde parou: ao entrar na sessão, oferece reabrir os apps que estavam abertos, no mesmo lugar (opcional). Só o nome do app e a posição da janela são gravados, em `~/.local/state/chromeos-shelf/sessao.json`. O que volta dentro de cada app depende dele.
+- Dá nome às áreas de trabalho e mostra a atual ao lado do launcher (opcional). Ligada, a opção torna as áreas fixas; ao desligar, volta a configuração anterior.
+- Mostra a bateria do celular e envia arquivos para ele (opcional), com o [GSConnect](https://github.com/GSConnect/gnome-shell-extension-gsconnect) no computador e o KDE Connect no Android.
 - Guarda um histórico do que foi copiado (opcional, `Super+V`): textos, imagens e arquivos, só na memória. O que os gerenciadores de senha marcam como secreto fica de fora.
 - Fixa textos e arquivos que você cola sempre. Só eles são gravados em disco, sem criptografia, em `~/.local/share/chromeos-shelf/fixados.json`: não fixe senhas.
 - Tem uma aba de emojis no mesmo `Super+V`, com busca em português.
@@ -27,7 +30,7 @@ Uma barra única na parte de baixo da tela, no estilo do ChromeOS, para o Ubuntu
 - Avisa quando a memória está acabando, antes de o computador travar, e oferece fechar o que mais pesa (opcional). Nada é fechado sem o seu clique.
 - Minimiza e restaura cada janela na direção do seu ícone na barra.
 - Mostra as notificações no canto inferior direito, logo acima da barra.
-- Acompanha o modo claro e o escuro, e pega o tom do papel de parede (opcional).
+- Acompanha o modo claro e o escuro, e pega o tom do papel de parede (opcional). A cor de destaque do sistema também pode acompanhar a imagem.
 - Usa os componentes do próprio GNOME para calendário, notificações e configurações rápidas, movidos para baixo.
 - Não pesa mais que a dock do Ubuntu: nas medições, a interface ficou em 286–287 MB, contra 288–292 MB com a dock.
 
@@ -59,7 +62,7 @@ O instalador desliga a dock do Ubuntu, permite extensões de usuário no GNOME e
 
 ## Personalizar
 
-Clique com o botão direito numa área vazia da barra e escolha **Configurações da barra**: altura, tamanho dos ícones, ocultar automaticamente, tecla Super, prévias das janelas, encaixe de janelas, aviso de memória, programas em segundo plano, arquivos recentes, histórico de cópias, posição dos apps, tamanho das notificações, cores do papel de parede, cor e opacidade.
+Clique com o botão direito numa área vazia da barra e escolha **Configurações da barra**: altura, tamanho dos ícones, ocultar automaticamente, tecla Super, prévias das janelas, encaixe de janelas, aviso de memória, programas em segundo plano, capturas e arquivos recentes, continuar de onde parou, mesas com nome, celular, histórico de cópias, posição dos apps, tamanho das notificações, cores do papel de parede, cor e opacidade.
 
 ![Preferências](capturas/preferencias.png)
 
@@ -82,6 +85,7 @@ Em **Configurações da barra**, use **Restaurar visual original**. Se a tela fi
 - Só foi testada no Ubuntu 26.04 com GNOME 50.1 e Wayland.
 - A bandeja, as configurações rápidas e o calendário ficam só na barra do monitor principal.
 - O uso em vários monitores foi testado apenas com monitores virtuais.
+- O celular foi testado apenas com um GSConnect simulado.
 - O encaixe por arraste foi feito para mouse e touchpad; na tela sensível ao toque, use `Super+Z`.
 
 ## Testes

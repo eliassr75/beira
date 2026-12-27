@@ -169,3 +169,10 @@
 #panel.chromeos-shelf.texto-escuro #chromeosShelfApps .dash-item-container .overview-tile:hover { background-color: rgba(0,0,0,0.08); }
 #panel.chromeos-shelf.texto-escuro .chromeos-launcher-anel { border-color: #1b1b1f; }
 #panel.chromeos-shelf.texto-escuro #chromeosShelfApps .app-grid-running-dot { background-color: #1b1b1f; }
+.chromeos-tote-novas { spacing: 8px; padding: 4px 6px 8px 6px; }
+.chromeos-tote-nova { padding: 8px 12px; border-radius: 999px; font-weight: 500; color: #e3e2e6; background-color: #3a3b41; }
+.chromeos-tote-nova:hover, .chromeos-tote-nova:focus { background-color: #4a4c54; }
+.chromeos-mesas { width: 300px; padding: 6px 10px 10px 10px; color: #e3e2e6; }
+.chromeos-mesas .chromeos-tote-arquivo { padding: 10px; }
+.chromeos-mesa-ativa { font-weight: bold; }
+.chromeos-mesa-atual { max-width: 160px; }

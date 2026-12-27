@@ -121,12 +121,18 @@ export class Shelf {
         const direita = Main.panel._rightBox;
         dateMenu.container.get_parent()?.remove_child(dateMenu.container);
         direita.insert_child_below(dateMenu.container, quickSettings.container);
-        for (const papel of ['chromeos-foco', 'chromeos-historico', 'chromeos-tote']) {
+        for (const papel of ['chromeos-celular', 'chromeos-foco', 'chromeos-historico', 'chromeos-tote']) {
             const botao = Main.panel.statusArea[papel];
             if (!botao)
                 continue;
             botao.container.get_parent()?.remove_child(botao.container);
             direita.insert_child_below(botao.container, dateMenu.container);
+        }
+        const mesas = Main.panel.statusArea['chromeos-mesas'];
+        if (mesas) {
+            mesas.container.get_parent()?.remove_child(mesas.container);
+            // Logo depois do launcher, que é sempre o primeiro.
+            Main.panel._leftBox.insert_child_at_index(mesas.container, 1);
         }
         quickSettings.add_style_class_name('chromeos-pilula');
         Main.messageTray.bannerAlignment = Clutter.ActorAlign.END;

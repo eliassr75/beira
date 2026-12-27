@@ -15,6 +15,7 @@ afirma 'menu acima da barra' "let a=$N.menu.actor; let [x,y]=a.get_transformed_p
 afirma 'downloads recentes, do mais novo' "$T._downloads.map(i=>i.nome).join('|')" 'arquivo 7.txt|arquivo 6.txt|arquivo 5.txt|arquivo 4.txt|arquivo 3.txt'
 afirma 'so imagens nas capturas' "$T._capturas.map(i=>i.nome).join('|')" 'Captura 4.png|Captura 3.png|Captura 2.png'
 afirma 'miniatura na proporcao da tela' "let i=$T._capturas[0].imagem; [!!i.content,Math.abs(i.width/i.height-16/9)<.05,i.width<=104].join()" true,true,true
+afirma 'botoes de capturar no alto do menu' "$T._novas.map(b=>b.accessible_name).join('|')" 'Capturar tela|Gravar tela'
 js "$T._downloads[0].copiar.emit('clicked',1)" >/dev/null; sleep .4
 js "global.r=null; imports.gi.St.Clipboard.get_default().get_content(imports.gi.St.ClipboardType.CLIPBOARD,'text/uri-list',(c,b)=>{global.r=new TextDecoder().decode(b.toArray()).trim()}); 1" >/dev/null; sleep .4
 afirma 'copiar download serve para colar como arquivo' "global.r" "file://$F/baixados/arquivo%207.txt"
@@ -23,6 +24,17 @@ js "global.r=null; imports.gi.St.Clipboard.get_default().get_content(imports.gi.
 afirma 'copiar captura serve para colar como imagem' "global.r" "$(stat -c %s "$F/capturas/Captura 4.png")"
 js "global.ab=null; $T._abrir=f=>{global.ab=f.get_basename()}; $T._downloads[1].abrir.emit('clicked',1)" >/dev/null; sleep .6
 afirma 'clicar abre o arquivo e fecha o menu' "[global.ab,$N.menu.isOpen].join()" 'arquivo 6.txt,false'
+js "$N.menu.open()" >/dev/null; sleep .6; js "$T._novas[0].emit('clicked',1)" >/dev/null; sleep 1.5
+afirma 'capturar abre a tela do GNOME, sem o menu' "[Main.screenshotUI.visible,Main.screenshotUI._castButton.checked,$N.menu.isOpen].join()" true,false,false
+js "Main.screenshotUI.close(true)" >/dev/null; sleep .6; afirma 'gravacao so aparece se o GNOME puder gravar' "$N.menu.open(); $T._novas[1].visible===Main.screenshotUI._screencastSupported" true
+js "global.sup=Main.screenshotUI._screencastSupported; Main.screenshotUI._screencastSupported=true; $T._novas[1].emit('clicked',1)" >/dev/null; sleep 1.5
+afirma 'gravar abre no modo de video' "[Main.screenshotUI.visible,Main.screenshotUI._castButton.checked].join()" true,true
+js "Main.screenshotUI.close(true); Main.screenshotUI._screencastSupported=global.sup; 1" >/dev/null; sleep .5
+printf '\x1a\x45\xdf\xa3' >"$F/capturas/Gravacao.webm"; js "$N.menu.open()" >/dev/null; sleep .8; foto tote-video
+afirma 'gravacao aparece com as capturas' "$T._capturas[0].nome" Gravacao.webm
+js "$T._capturas[0].copiar.emit('clicked',1)" >/dev/null; sleep .4
+js "global.r=null; imports.gi.St.Clipboard.get_default().get_content(imports.gi.St.ClipboardType.CLIPBOARD,'text/uri-list',(c,b)=>{global.r=new TextDecoder().decode(b.toArray()).trim()}); $N.menu.close(); 1" >/dev/null; sleep .5
+afirma 'copiar gravacao serve para colar como arquivo' "global.r" "file://$F/capturas/Gravacao.webm"
 echo novo >"$F/baixados/recem.pdf"; js "$N.menu.open()" >/dev/null; sleep .8
 afirma 'arquivo novo aparece ao reabrir' "$T._downloads[0].nome" recem.pdf
 js "$N.menu.close(); $T._pastas=()=>({downloads:'/nao-existe',capturas:[]}); 1" >/dev/null; sleep .5; js "$N.menu.open()" >/dev/null; sleep .8; foto tote-vazio

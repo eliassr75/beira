@@ -18,7 +18,14 @@ ver "ajustes do portal instalados" "[ $(find $T/c/systemd -name chromeos-shelf.c
 ver "ajustes do portal removidos" "[ -z \"\$(find $T/c/systemd/user -mindepth 1)\" ]"
 ver "configuracao igual a inicial" "[ \"\$A\" = \"\$(estado)\" ]"
 ver "arquivos removidos" "[ ! -e $E ]"
-"$RAIZ/instalar.sh" >/dev/null; "$E/ferramentas/restaurar.sh" >/dev/null
+"$RAIZ/instalar.sh" >/dev/null
+# como se a barra estivesse com as mesas e a cor de destaque ligadas, e a restauracao fosse por TTY
+S="gsettings --schemadir $E/schemas set org.gnome.shell.extensions.chromeos-shelf"
+$S accent-before teal; $S desks-before "{\"dinamicas\":true,\"quantas\":3,\"nomes\":[\"Joana d\u0027Arc\"]}"
+gsettings set org.gnome.mutter dynamic-workspaces false; gsettings set org.gnome.desktop.wm.preferences num-workspaces 7
+"$E/ferramentas/restaurar.sh" >/dev/null
+ver "restaurar devolve destaque e areas de trabalho" "[ \"\$(gsettings get org.gnome.desktop.interface accent-color; gsettings get org.gnome.mutter dynamic-workspaces; gsettings get org.gnome.desktop.wm.preferences num-workspaces)\" = \"\$(printf \"\\047teal\\047\\ntrue\\n3\")\" ]"
+ver "e os nomes delas" "gsettings get org.gnome.desktop.wm.preferences workspace-names | grep -q Arc"
 ver "restaurar pela tela de preferencias" "[ \"\$A\" = \"\$(estado)\" ] && [ ! -e $E ]"
 # fonte e icones, com arquivos falsos no lugar dos downloads
 I="org.gnome.desktop.interface"; C="$T/cache"; mkdir -p "$C/icones"; echo falsa >"$C/GoogleSansFlex.ttf"; echo lic >"$C/OFL.txt"

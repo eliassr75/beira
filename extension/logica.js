@@ -260,3 +260,74 @@ export function tamanhoLegivel(bytes) {
     const mega = bytes / 1024 ** 2;
     return mega < 1000 ? `${Math.round(mega)} MB` : `${(mega / 1024).toFixed(1).replace('.', ',')} GB`;
 }
+
+// ---- Continuar de onde parou ----
+
+const FRACAO = v => Number.isFinite(v) && v >= -1 && v <= 2;
+
+// O arquivo pode estar cortado ou ter sido mexido: o que não faz sentido sai.
+export function lerSessao(texto) {
+    let dados;
+    try {
+        dados = JSON.parse(texto);
+    } catch {
+        return [];
+    }
+    if (!Array.isArray(dados?.janelas))
+        return [];
+    return dados.janelas.filter(j => typeof j?.app === 'string' && j.app &&
+        [j.mesa, j.monitor].every(n => Number.isInteger(n) && n >= 0) &&
+        [j.x, j.y, j.largura, j.altura].every(FRACAO) && j.largura > 0 && j.altura > 0);
+}
+
+// Em frações da área livre, a posição vale também se a tela mudar.
+export const emFracao = (r, area) => ({
+    x: (r.x - area.x) / area.width, y: (r.y - area.y) / area.height,
+    largura: r.width / area.width, altura: r.height / area.height,
+});
+
+export function deFracao(f, area) {
+    const width = Math.min(area.width, Math.round(f.largura * area.width));
+    const height = Math.min(area.height, Math.round(f.altura * area.height));
+    const caber = (v, inicio, sobra) => Math.max(inicio, Math.min(inicio + sobra, v));
+    return {
+        x: caber(area.x + Math.round(f.x * area.width), area.x, area.width - width),
+        y: caber(area.y + Math.round(f.y * area.height), area.y, area.height - height),
+        width, height,
+    };
+}
+
+// Um app por vez, das primeiras mesas para as últimas, sem os já abertos.
+export const appsParaReabrir = (janelas, abertos) =>
+    [...new Set([...janelas].sort((a, b) => a.mesa - b.mesa).map(j => j.app))]
+        .filter(app => !abertos.includes(app));
+
+// Tira da lista, e devolve, o lugar da próxima janela do app.
+export function tomarVaga(vagas, app) {
+    const i = vagas.findIndex(v => v.app === app);
+    return i < 0 ? null : vagas.splice(i, 1)[0];
+}
+
+export function listaDeNomes(nomes, maximo = 3) {
+    const sobra = nomes.length - maximo;
+    if (sobra > 0)
+        return `${nomes.slice(0, maximo).join(', ')} e mais ${sobra}`;
+    return nomes.length > 1 ? `${nomes.slice(0, -1).join(', ')} e ${nomes.at(-1)}` : nomes[0] ?? '';
+}
+
+// ---- Mesas ----
+
+export const nomeDaMesa = (nomes, i) => nomes[i]?.trim() || `Mesa ${i + 1}`;
+
+export function mudarNomeDaMesa(nomes, quantas, i, novo) {
+    const todos = Array.from({length: quantas}, (_v, n) => nomeDaMesa(nomes, n));
+    todos[i] = novo.trim().slice(0, 40) || todos[i];
+    return todos;
+}
+
+export function nomeDeMesaNova(nomes) {
+    let n = nomes.length + 1;
+    while (nomes.includes(`Mesa ${n}`))
+        n++;
+    return `Mesa ${n}`;
+}

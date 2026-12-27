@@ -3,14 +3,17 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {Avisos} from './avisos.js';
 import {Barras} from './barras.js';
+import {Celular} from './celular.js';
 import {Contadores} from './contadores.js';
 import {Encaixes} from './encaixes.js';
 import {Foco} from './foco.js';
 import {Historico} from './historico.js';
 import {Icones} from './icones.js';
 import {Memoria} from './memoria.js';
+import {Mesas} from './mesas.js';
 import {Papel} from './papel.js';
 import {Previas} from './previas.js';
+import {Retomar} from './retomar.js';
 import {Servicos} from './servicos.js';
 import {Shelf} from './shelf.js';
 import {TeclaSuper} from './teclasuper.js';
@@ -58,6 +61,13 @@ export default class ChromeosShelfExtension extends Extension {
         this._servicos.enable();
         this._papel = new Papel(this._settings, this.dir);
         this._papel.enable();
+        this._mesas = new Mesas(this._settings, () => this._shelf.organizar());
+        this._mesas.enable();
+        this._celular = new Celular(this._settings, () => this._shelf.organizar());
+        this._celular.enable();
+        // Depois das mesas, para cada janela voltar à sua.
+        this._retomar = new Retomar(this._settings);
+        this._retomar.enable();
 
         // A barra já mostra os apps: a dash do overview seria repetida.
         const {dash} = Main.overview;
@@ -68,6 +78,12 @@ export default class ChromeosShelfExtension extends Extension {
     }
 
     disable() {
+        this._retomar.disable();
+        this._retomar = null;
+        this._celular.disable();
+        this._celular = null;
+        this._mesas.disable();
+        this._mesas = null;
         this._papel.disable();
         this._papel = null;
         this._servicos.disable();

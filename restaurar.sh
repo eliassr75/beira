@@ -6,6 +6,24 @@ RAIZ=$(cd "$(dirname "$0")" && pwd); UUID=chromeos-shelf@local
 DESTINO=${XDG_DATA_HOME:-$HOME/.local/share}/gnome-shell/extensions/$UUID
 BACKUP=${XDG_STATE_HOME:-$HOME/.local/state}/chromeos-shelf
 "$RAIZ/visual.sh" desfazer
+# Com a barra em uso, ela mesma devolve isto ao ser desativada; por TTY, não.
+E=org.gnome.shell.extensions.chromeos-shelf
+if [ -d "$DESTINO/schemas" ]; then
+    antes=$(gsettings --schemadir "$DESTINO/schemas" get $E accent-before 2>/dev/null | tr -d "'") || true
+    [ -z "$antes" ] || gsettings set org.gnome.desktop.interface accent-color "$antes"
+    antes=$(gsettings --schemadir "$DESTINO/schemas" get $E desks-before 2>/dev/null) || true
+    case "$antes" in *dinamicas*) python3 -I - "$antes" <<'PY'
+import ast, json, subprocess, sys
+antes = json.loads(ast.literal_eval(sys.argv[1]))
+WM = 'org.gnome.desktop.wm.preferences'
+for esquema, chave, valor in (
+        ('org.gnome.mutter', 'dynamic-workspaces', json.dumps(antes['dinamicas'])),
+        (WM, 'num-workspaces', str(antes['quantas'])),
+        (WM, 'workspace-names', json.dumps(antes['nomes'], ensure_ascii=False))):
+    subprocess.run(['gsettings', 'set', esquema, chave, valor], check=True)
+PY
+    esac
+fi
 "$RAIZ/lista.py" enabled-extensions remover "$UUID"
 if ! grep -qs ubuntu-dock "$BACKUP/disabled-extensions"; then
     "$RAIZ/lista.py" disabled-extensions remover ubuntu-dock@ubuntu.com

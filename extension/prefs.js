@@ -7,6 +7,7 @@ import Gtk from 'gi://Gtk';
 
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
+const GSCONNECT = 'gsconnect@andyholmes.github.io';
 const LIGADO = Gio.SettingsBindFlags.DEFAULT;
 
 export default class ChromeosShelfPreferences extends ExtensionPreferences {
@@ -22,6 +23,7 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
         const servicos = this._servicos(settings);
         if (servicos)
             page.add(servicos);
+        page.add(this._celular(settings));
         page.add(this._notificacoes(settings));
         page.add(this._aparencia(settings));
         page.add(this._restaurar(window));
@@ -87,8 +89,8 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
         group.add(memoria);
 
         const tote = new Adw.SwitchRow({
-            title: 'Downloads e capturas recentes',
-            subtitle: 'Mostra um botão ao lado da data para abrir ou copiar arquivos recentes.',
+            title: 'Downloads e capturas',
+            subtitle: 'Mostra um botão ao lado da data para capturar ou gravar a tela e achar os arquivos recentes.',
         });
         settings.bind('tote', tote, 'active', LIGADO);
         group.add(tote);
@@ -100,15 +102,61 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
         settings.bind('clipboard-history', historico, 'active', LIGADO);
         group.add(historico);
 
-        const posicao = new Adw.ComboRow({
-            title: 'Posição dos apps',
-            model: Gtk.StringList.new(['Centro', 'Esquerda']),
-            selected: settings.get_enum('apps-position'),
+        const mesas = new Adw.SwitchRow({
+            title: 'Mesas com nome',
+            subtitle: 'Mostra ao lado do launcher a área de trabalho atual, para trocar, criar e dar nome. As mesas vazias deixam de sumir sozinhas.',
         });
-        posicao.connect('notify::selected', () => settings.set_enum('apps-position', posicao.selected));
-        settings.connect('changed::apps-position',
-            () => (posicao.selected = settings.get_enum('apps-position')));
-        group.add(posicao);
+        settings.bind('named-desks', mesas, 'active', LIGADO);
+        group.add(mesas);
+
+        const retomar = this._escolha(settings, 'resume-apps', 'Continuar de onde parou',
+            ['Perguntar ao entrar', 'Reabrir sempre', 'Não reabrir']);
+        retomar.subtitle = 'Reabre os apps que estavam abertos, no mesmo lugar.';
+        group.add(retomar);
+        group.add(this._escolha(settings, 'apps-position', 'Posição dos apps', ['Centro', 'Esquerda']));
+        return group;
+    }
+
+    _escolha(settings, chave, titulo, opcoes) {
+        const linha = new Adw.ComboRow({
+            title: titulo, model: Gtk.StringList.new(opcoes), selected: settings.get_enum(chave),
+        });
+        linha.connect('notify::selected', () => settings.set_enum(chave, linha.selected));
+        settings.connect(`changed::${chave}`, () => (linha.selected = settings.get_enum(chave)));
+        return linha;
+    }
+
+    _celular(settings) {
+        const group = new Adw.PreferencesGroup({title: 'Celular'});
+        const mostrar = new Adw.SwitchRow({
+            title: 'Celular na barra',
+            subtitle: 'Mostra a bateria e envia arquivos quando o celular está conectado.',
+        });
+        settings.bind('phone', mostrar, 'active', LIGADO);
+        group.add(mostrar);
+
+        const instalado = [GLib.get_user_data_dir(), ...GLib.get_system_data_dirs()].some(pasta =>
+            GLib.file_test(GLib.build_filenamev([pasta, 'gnome-shell', 'extensions', GSCONNECT]), GLib.FileTest.IS_DIR));
+        if (instalado)
+            return group;
+        const linha = new Adw.ActionRow({
+            title: 'Conectar um Android',
+            subtitle: 'Instala o GSConnect neste computador. No celular, instale o app KDE Connect.',
+        });
+        const botao = new Gtk.Button({label: 'Instalar', valign: Gtk.Align.CENTER});
+        botao.connect('clicked', () => {
+            botao.sensitive = false;
+            linha.subtitle = 'Instalando…';
+            this._ferramenta(['celular.sh'], erro => {
+                botao.sensitive = erro !== null;
+                botao.visible = erro !== null;
+                linha.subtitle = erro === null
+                    ? 'Pronto. Saia da sessão e entre de novo; depois, pareie pelo app KDE Connect no celular.'
+                    : `Não foi possível instalar: ${GLib.markup_escape_text(erro, -1)}`;
+            });
+        });
+        linha.add_suffix(botao);
+        group.add(linha);
         return group;
     }
 
@@ -210,6 +258,13 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
         });
         settings.bind('wallpaper-colors', papel, 'active', LIGADO);
         group.add(papel);
+        const destaque = new Adw.SwitchRow({
+            title: 'Cor de destaque do papel de parede',
+            subtitle: 'Botões ligados e seleções, também nos apps, usam a cor do GNOME mais parecida com a imagem.',
+        });
+        settings.bind('wallpaper-accent', destaque, 'active', LIGADO);
+        settings.bind('wallpaper-colors', destaque, 'sensitive', Gio.SettingsBindFlags.GET);
+        group.add(destaque);
         const linha = new Adw.ActionRow({title: 'Cor da barra'});
         const botao = new Gtk.ColorDialogButton({
             dialog: new Gtk.ColorDialog({title: 'Cor da barra', with_alpha: false}),
