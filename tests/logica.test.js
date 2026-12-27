@@ -1,4 +1,4 @@
-import {acaoDoClique, corDaBarra, tamanhoDoIcone, textoSobre, emLinhas, miniatura, previasQueCabem} from '../extension/logica.js';
+import {comNovoItem, resumoDoTexto, acaoDoClique, corDaBarra, tamanhoDoIcone, textoSobre, emLinhas, haQuanto, miniatura, previasQueCabem} from '../extension/logica.js';
 let falhas = 0;
 function igual(nome, obtido, esperado) {
     const ok = obtido === esperado;
@@ -31,4 +31,13 @@ const mini = miniatura({x: 100, y: 100, width: 800, height: 400}, {x: 80, y: 90,
 igualJson('miniatura centralizada', [mini.x, mini.y, mini.largura, mini.altura], [0, 13, 200, 100]);
 igualJson('sombra fora do recorte', [mini.cloneX, mini.cloneY, mini.cloneLargura], [-5, -2.5, 210]);
 igual('janela pequena nao amplia', miniatura({x: 0, y: 0, width: 50, height: 40}, {x: 0, y: 0, width: 50, height: 40}, 200, 125).largura, 50);
+igual('tempo: agora', [haQuanto(-5), haQuanto(59)].join(), 'agora,agora');
+igual('tempo: minutos e horas', [haQuanto(60), haQuanto(3599), haQuanto(3600)].join(), 'há 1 min,há 59 min,há 1 h');
+igual('tempo: dias', [haQuanto(86400), haQuanto(200000)].join(), 'há 1 dia,há 2 dias');
+const it = (tipo, chave) => ({tipo, chave});
+const nomes = l => l.map(i => i.chave).join('');
+igual('historico: repetido sobe', nomes(comNovoItem([it('texto', 'a'), it('texto', 'b')], it('texto', 'b'), 5, 2)), 'ba');
+igual('historico: limite geral', nomes(comNovoItem([it('texto', 'a'), it('texto', 'b')], it('texto', 'c'), 2, 2)), 'ca');
+igual('historico: limite de imagens', nomes(comNovoItem([it('imagem', 'a'), it('texto', 'b'), it('imagem', 'c')], it('imagem', 'd'), 9, 2)), 'dab');
+igual('historico: resumo em uma linha', resumoDoTexto('  um\n\n  dois\ttres '), 'um dois tres');
 if (falhas) imports.system.exit(1);

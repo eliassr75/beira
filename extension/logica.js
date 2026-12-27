@@ -71,3 +71,29 @@ export function miniatura(moldura, total, largura, altura) {
         cloneAltura: total.height * escala,
     };
 }
+
+export function haQuanto(segundos) {
+    const minutos = Math.floor(segundos / 60);
+    if (minutos < 1)
+        return 'agora';
+    if (minutos < 60)
+        return `há ${minutos} min`;
+    const horas = Math.floor(minutos / 60);
+    if (horas < 24)
+        return `há ${horas} h`;
+    const dias = Math.floor(horas / 24);
+    return dias === 1 ? 'há 1 dia' : `há ${dias} dias`;
+}
+
+// O item novo vai para o topo; um igual sai de onde estava. Imagens têm um
+// limite próprio, porque ocupam mais memória.
+export function comNovoItem(itens, novo, maximo, maximoImagens) {
+    let imagens = 0;
+    return [novo, ...itens.filter(i => i.tipo !== novo.tipo || i.chave !== novo.chave)]
+        .filter(i => i.tipo !== 'imagem' || ++imagens <= maximoImagens)
+        .slice(0, maximo);
+}
+
+export function resumoDoTexto(texto) {
+    return texto.slice(0, 400).trim().replace(/\s+/g, ' ').slice(0, 200);
+}

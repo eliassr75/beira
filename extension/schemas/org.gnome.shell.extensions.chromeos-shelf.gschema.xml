@@ -49,5 +49,13 @@
       <default>true</default>
       <summary>Mostrar prévias das janelas ao passar o mouse nos ícones</summary>
     </key>
+    <key name="tote" type="b">
+      <default>true</default>
+      <summary>Mostrar o botão de downloads e capturas recentes</summary>
+    </key>
+    <key name="clipboard-history" type="b">
+      <default>false</default>
+      <summary>Guardar na memória o histórico da área de transferência</summary>
+    </key>
   </schema>
 </schemalist>

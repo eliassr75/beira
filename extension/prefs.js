@@ -53,6 +53,20 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
         settings.bind('window-previews', previas, 'active', LIGADO);
         group.add(previas);
 
+        const tote = new Adw.SwitchRow({
+            title: 'Downloads e capturas recentes',
+            subtitle: 'Mostra um botão ao lado da data para abrir ou copiar arquivos recentes.',
+        });
+        settings.bind('tote', tote, 'active', LIGADO);
+        group.add(tote);
+
+        const historico = new Adw.SwitchRow({
+            title: 'Histórico de cópias',
+            subtitle: 'Super+V mostra os últimos 20 itens copiados. Fica só na memória e some ao sair da sessão.',
+        });
+        settings.bind('clipboard-history', historico, 'active', LIGADO);
+        group.add(historico);
+
         const posicao = new Adw.ComboRow({
             title: 'Posição dos apps',
             model: Gtk.StringList.new(['Centro', 'Esquerda']),

@@ -14,11 +14,21 @@ Uma barra única na parte de baixo da tela, no estilo do ChromeOS, para o Ubuntu
 - O launcher abre um painel com busca, apps mais usados e todos os apps. O botão direito num app fixa ou abre outra janela.
 - Clique no app abre, foca ou minimiza; com várias janelas, alterna entre elas.
 - Mostra prévias das janelas ao passar o mouse no ícone: clique para abrir ou feche pelo X.
+- Reúne downloads e capturas de tela recentes num botão ao lado da data, para abrir ou copiar.
+- Guarda um histórico do que foi copiado (opcional, `Super+V`): textos, imagens e arquivos, só na memória. O que os gerenciadores de senha marcam como secreto fica de fora.
 - Minimiza e restaura cada janela na direção do seu ícone na barra.
 - Mostra as notificações no canto inferior direito, logo acima da barra.
 - Acompanha o modo claro e o escuro.
 - Usa os componentes do próprio GNOME para calendário, notificações e configurações rápidas, movidos para baixo.
 - Não pesa mais que a dock do Ubuntu: nas medições, a interface ficou em 286–287 MB, contra 288–292 MB com a dock.
+
+| Launcher | Prévias das janelas |
+| --- | --- |
+| ![Launcher com busca e apps](capturas/launcher.png) | ![Prévias das janelas de um app](capturas/previas.png) |
+
+| Arquivos recentes | Histórico de cópias |
+| --- | --- |
+| ![Downloads e capturas recentes](capturas/arquivos.png) | ![Histórico de cópias](capturas/copias.png) |
 
 ## Instalar
 
@@ -36,7 +46,7 @@ O instalador desliga a dock do Ubuntu, permite extensões de usuário no GNOME e
 
 ## Personalizar
 
-Clique com o botão direito numa área vazia da barra e escolha **Configurações da barra**: altura, tamanho dos ícones, ocultar automaticamente, tecla Super, prévias das janelas, posição dos apps, tamanho das notificações, cor e opacidade.
+Clique com o botão direito numa área vazia da barra e escolha **Configurações da barra**: altura, tamanho dos ícones, ocultar automaticamente, tecla Super, prévias das janelas, arquivos recentes, histórico de cópias, posição dos apps, tamanho das notificações, cor e opacidade.
 
 ![Preferências](capturas/preferencias.png)
 

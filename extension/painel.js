@@ -63,6 +63,9 @@ export class Painel {
         this._menuDoApp?.destroy();
         this._menuDoApp = null;
         this.menu.close(false);
+        // Conclui o layout pendente: recém-aberto, o painel ainda seria
+        // desenhado depois de destruído.
+        this.menu.actor.get_allocation_box();
         this.menu.destroy();
         this.menu = null;
     }

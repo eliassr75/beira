@@ -6,12 +6,14 @@ import {AutoHide} from './autohide.js';
 import {Avisos} from './avisos.js';
 import {Destinos} from './destinos.js';
 import {Fundo} from './fundo.js';
+import {Historico} from './historico.js';
 import {Icones} from './icones.js';
 import {Launcher} from './launcher.js';
 import {MenuDaBarra} from './menu.js';
 import {Previas} from './previas.js';
 import {Shelf} from './shelf.js';
 import {TeclaSuper} from './teclasuper.js';
+import {Tote} from './tote.js';
 
 export default class ChromeosShelfExtension extends Extension {
     enable() {
@@ -19,6 +21,8 @@ export default class ChromeosShelfExtension extends Extension {
 
         this._shelf = new Shelf(this._settings);
         this._shelf.enable();
+        this._tote = new Tote(this._settings, () => this._shelf.organizar());
+        this._tote.enable();
 
         this._launcher = new Launcher();
         Main.panel._leftBox.insert_child_at_index(this._launcher, 0);
@@ -43,6 +47,11 @@ export default class ChromeosShelfExtension extends Extension {
         this._autohide.enable();
         this._teclaSuper = new TeclaSuper(this._settings, this._launcher, this._autohide);
         this._teclaSuper.enable();
+        this._historico = new Historico(this._settings, {
+            aoMudar: () => this._shelf.organizar(),
+            aoAbrir: () => this._autohide.revelar(),
+        });
+        this._historico.enable();
 
         // A barra já mostra os apps: a dash do overview seria repetida.
         const {dash} = Main.overview;
@@ -64,6 +73,8 @@ export default class ChromeosShelfExtension extends Extension {
 
     disable() {
         this._settings.disconnectObject(this);
+        this._historico.disable();
+        this._historico = null;
         this._teclaSuper.disable();
         this._teclaSuper = null;
         this._autohide.disable();
@@ -92,6 +103,8 @@ export default class ChromeosShelfExtension extends Extension {
         this._previas = null;
         this._launcher.destroy();
         this._launcher = null;
+        this._tote.disable();
+        this._tote = null;
         this._shelf.disable();
         this._shelf = null;
         this._settings = null;

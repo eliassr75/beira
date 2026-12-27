@@ -109,6 +109,10 @@ export class Shelf {
         Main.layoutManager.panelBox.set_position(m.x, m.y + m.height - altura);
     }
 
+    organizar() {
+        this._organizar();
+    }
+
     _organizar() {
         const {activities, dateMenu, quickSettings} = Main.panel.statusArea;
         activities?.container.hide();
@@ -117,6 +121,13 @@ export class Shelf {
         const direita = Main.panel._rightBox;
         dateMenu.container.get_parent()?.remove_child(dateMenu.container);
         direita.insert_child_below(dateMenu.container, quickSettings.container);
+        for (const papel of ['chromeos-historico', 'chromeos-tote']) {
+            const botao = Main.panel.statusArea[papel];
+            if (!botao)
+                continue;
+            botao.container.get_parent()?.remove_child(botao.container);
+            direita.insert_child_below(botao.container, dateMenu.container);
+        }
         quickSettings.add_style_class_name('chromeos-pilula');
         Main.messageTray.bannerAlignment = Clutter.ActorAlign.END;
     }

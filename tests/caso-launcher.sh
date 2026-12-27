@@ -56,4 +56,7 @@ js "$S.reset('autohide')" >/dev/null; sleep .5
 js "$L.emit('clicked',1)" >/dev/null; sleep .6
 js "Main.extensionManager.disableExtension('$UUID')" >/dev/null; sleep .8
 afirma 'desativar com o painel aberto limpa tudo' "Main.modalCount" 0
-if grep -nE "$UUID" "$SAIDA/shell.log" | head -8 | grep .; then echo 'FALHA erros no log'; FALHAS=$((FALHAS+1)); else echo 'ok    log sem erros da extensao'; fi
+js "Main.extensionManager.enableExtension('$UUID')" >/dev/null; sleep 1.2
+js "$L.emit('clicked',1); Main.extensionManager.disableExtension('$UUID')" >/dev/null; sleep .8
+afirma 'desativar no instante em que abre' "Main.modalCount" 0
+if grep -nE "$UUID|this.bin is undefined" "$SAIDA/shell.log" | head -8 | grep .; then echo 'FALHA erros no log'; FALHAS=$((FALHAS+1)); else echo 'ok    log sem erros da extensao'; fi

@@ -96,6 +96,25 @@
 .chromeos-previa-fechar:hover { background-color: rgba(128, 128, 128, 0.35); }
 .chromeos-previa-imagem { background-color: #e9edf6; border-radius: 8px; }
 
+/* Downloads e capturas recentes */
+.chromeos-tote { width: 380px; padding: 6px 10px 10px 10px; color: #1b1b1f; }
+.chromeos-tote-vazio { padding: 16px 6px; color: #5b5e66; text-align: center; }
+.chromeos-tote-titulo { padding: 6px; font-weight: 500; color: #5b5e66; }
+.chromeos-tote-pasta { padding: 4px 10px; border-radius: 999px; color: #1b1b1f; }
+.chromeos-tote-capturas { spacing: 12px; padding: 0 6px 6px 6px; }
+.chromeos-tote-imagem { width: 104px; height: 68px; padding: 4px; border-radius: 12px; background-color: #e9edf6; }
+.chromeos-tote-arquivo { padding: 6px; border-radius: 12px; }
+.chromeos-tote-linha { spacing: 10px; }
+.chromeos-tote-detalhe { color: #5b5e66; font-size: 0.9em; }
+.chromeos-tote-acao { padding: 7px; border-radius: 999px; color: #5b5e66; }
+.chromeos-tote-pasta:hover, .chromeos-tote-pasta:focus, .chromeos-tote-imagem:hover, .chromeos-tote-imagem:focus,
+.chromeos-tote-arquivo:hover, .chromeos-tote-arquivo:focus, .chromeos-tote-acao:hover, .chromeos-tote-acao:focus { background-color: #dfe6f3; }
+
+/* Histórico de cópias */
+.chromeos-historico-rolagem { max-height: 420px; }
+.chromeos-historico-rolagem .chromeos-tote-arquivo { padding: 9px; }
+.chromeos-historico-rolagem .chromeos-tote-arquivo StLabel { max-height: 2.8em; }
+
 /* Contraste sobre uma cor escolhida pelo usuário */
 #panel.chromeos-shelf.texto-claro .panel-button, #panel.chromeos-shelf.texto-claro:overview .panel-button, #panel.chromeos-shelf.texto-claro .panel-button.clock-display .clock { color: #e3e2e6; }
 #panel.chromeos-shelf.texto-claro .system-status-icon { color: #e3e2e6 !important; }
