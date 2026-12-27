@@ -1,4 +1,4 @@
-import {segundosDeCpu, passoDaOciosidade, tempoLegivel, horaLegivel, temperaturaDaLuz, intensidadeDaLuz, pesquisaNaWeb, enderecoDeSite, proximosEventos, quandoComeca, lerSessao, emFracao, deFracao, appsParaReabrir, tomarVaga, listaDeNomes, nomeDaMesa, mudarNomeDaMesa, nomeDeMesaNova, lerMemoria, apertoDeMemoria, passoDoAviso, unidadeDoProcesso, somarPorApp, tamanhoLegivel, formatos, retanguloDaCelula, celulaLivre, minutosRestantes, textoDoContador, buscarEmojis, comRecente, lerFixados, comNovoItem, resumoDoTexto, acaoDoClique, corDaBarra, tamanhoDoIcone, textoSobre, emLinhas, haQuanto, miniatura, previasQueCabem} from '../extension/logica.js';
+import {dentroDoHorario, segundosDeCpu, passoDaOciosidade, tempoLegivel, horaLegivel, temperaturaDaLuz, intensidadeDaLuz, pesquisaNaWeb, enderecoDeSite, proximosEventos, quandoComeca, lerSessao, emFracao, deFracao, appsParaReabrir, tomarVaga, listaDeNomes, nomeDaMesa, mudarNomeDaMesa, nomeDeMesaNova, lerMemoria, apertoDeMemoria, passoDoAviso, unidadeDoProcesso, somarPorApp, tamanhoLegivel, formatos, retanguloDaCelula, celulaLivre, minutosRestantes, textoDoContador, buscarEmojis, comRecente, lerFixados, comNovoItem, resumoDoTexto, acaoDoClique, corDaBarra, tamanhoDoIcone, textoSobre, emLinhas, haQuanto, miniatura, previasQueCabem} from '../extension/logica.js';
 let falhas = 0;
 function igual(nome, obtido, esperado) {
     const ok = obtido === esperado;
@@ -157,6 +157,8 @@ igual('cpu do servico', [segundosDeCpu('usage_usec 2500000\nuser_usec 1'), segun
 igual('tempo legivel', [59, 1800, 3600, 5400].map(tempoLegivel).join(), '1 min,30 min,1 h,1 h 30 min');
 igual('hora legivel', [20, 6.5, 0, 23.9999].map(horaLegivel).join(), '20h,6h30,0h,0h');
 igual('luz: ida e volta', [0, 0.5, 1].map(v => intensidadeDaLuz(temperaturaDaLuz(v))).join(), '0,0.5,1');
+igual('horario que passa da meia-noite', [19, 20, 23, 0, 5.9, 6, 12].map(h => +dentroDoHorario(h, 20, 6)).join(''), '0111100');
+igual('horario no mesmo dia', [8, 9, 11, 12].map(h => +dentroDoHorario(h, 9, 12)).join(''), '0110');
 igual('luz fora da faixa', [intensidadeDaLuz(9000), intensidadeDaLuz(1000)].join(), '0,1');
 igual('pesquisa escapa o texto', pesquisaNaWeb('google', 'c++ & café?').uri, 'https://www.google.com/search?q=c%2B%2B%20%26%20caf%C3%A9%3F');
 igual('pesquisa desligada', pesquisaNaWeb('none', 'a'), null);

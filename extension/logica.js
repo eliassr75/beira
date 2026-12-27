@@ -375,6 +375,10 @@ export function horaLegivel(hora) {
     return `${Math.floor(minutos / 60)}h${resto ? String(resto).padStart(2, '0') : ''}`;
 }
 
+// Um horário que pode passar da meia-noite, como das 20h às 6h.
+export const dentroDoHorario = (hora, de, ate) =>
+    de < ate ? hora >= de && hora < ate : hora >= de || hora < ate;
+
 // A mesma faixa das Configurações do GNOME, em Kelvin: menos é mais quente.
 const FRACA = 4700;
 const FORTE = 1700;

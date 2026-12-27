@@ -26,7 +26,7 @@ Uma barra única na parte de baixo da tela, no estilo do ChromeOS, para o Ubuntu
 - Tem um modo foco nas configurações rápidas: silencia as notificações por 25 ou 50 minutos e mostra o tempo na barra.
 - Põe um botão de ligar e desligar nas configurações rápidas para os programas em segundo plano que você criou no systemd do usuário (opcional). Se houver um atalho de app com o mesmo nome, usa o nome, o ícone e o comando dele.
 - Percebe quando um desses programas fica ligado sem trabalhar e ocupa muita memória: avisa, ou desliga sozinho, como você preferir.
-- Tem um botão "Não dormir", que impede a tela de apagar por um tempo ou até você desligar, e a intensidade da luz noturna no botão dela.
+- Tem um botão "Não dormir", que impede a tela de apagar por um tempo ou até você desligar, e a intensidade da luz noturna no botão dela. Ligada de dia, a luz noturna vale na hora, sem esperar anoitecer.
 - Mostra no menu da data os compromissos dos próximos dias, vindos das contas on-line do sistema, e o clima (opcional). O clima só é consultado depois que você escolhe a cidade; quem busca a previsão é o próprio GNOME.
 - Dá uma ação a cada canto da tela principal: ver as janelas, mostrar a área de trabalho ou abrir o launcher (opcional).
 - Mostra o número de mensagens não lidas no ícone dos apps que o informam (opcional).
