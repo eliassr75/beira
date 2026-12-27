@@ -1,6 +1,7 @@
 import Adw from 'gi://Adw';
 import Gdk from 'gi://Gdk';
 import Gio from 'gi://Gio';
+import GioUnix from 'gi://GioUnix';
 import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
 
@@ -18,6 +19,9 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
         page.add(this._tamanho(settings));
         page.add(this._comportamento(settings));
         page.add(this._janelas(settings));
+        const servicos = this._servicos(settings);
+        if (servicos)
+            page.add(servicos);
         page.add(this._notificacoes(settings));
         page.add(this._aparencia(settings));
         page.add(this._restaurar(window));
@@ -75,6 +79,13 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
         settings.bind('unread-badges', selos, 'active', LIGADO);
         group.add(selos);
 
+        const memoria = new Adw.SwitchRow({
+            title: 'Aviso de memória',
+            subtitle: 'Avisa antes de o computador travar e oferece fechar o app que mais pesa.',
+        });
+        settings.bind('memory-warning', memoria, 'active', LIGADO);
+        group.add(memoria);
+
         const tote = new Adw.SwitchRow({
             title: 'Downloads e capturas recentes',
             subtitle: 'Mostra um botão ao lado da data para abrir ou copiar arquivos recentes.',
@@ -120,6 +131,42 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
         return group;
     }
 
+    // Os serviços que a própria pessoa criou; sem nenhum, o grupo não aparece.
+    _servicos(settings) {
+        const nomes = [];
+        try {
+            const pasta = Gio.File.new_for_path(
+                GLib.build_filenamev([GLib.get_user_config_dir(), 'systemd', 'user']));
+            for (const info of pasta.enumerate_children('standard::name', Gio.FileQueryInfoFlags.NONE, null)) {
+                const nome = info.get_name();
+                // Os que têm @ são modelos, e não um serviço que se liga.
+                if (nome.endsWith('.service') && !nome.includes('@'))
+                    nomes.push(nome);
+            }
+        } catch {
+            return null;
+        }
+        if (!nomes.length)
+            return null;
+        const group = new Adw.PreferencesGroup({
+            title: 'Programas em segundo plano',
+            description: 'Os escolhidos ganham um botão de ligar e desligar nas configurações rápidas.',
+        });
+        for (const nome of nomes.sort()) {
+            const base = nome.replace(/\.service$/, '');
+            const linha = new Adw.SwitchRow({
+                title: GLib.markup_escape_text(GioUnix.DesktopAppInfo.new(`${base}.desktop`)?.get_name() ?? base, -1),
+                active: settings.get_strv('service-toggles').includes(nome),
+            });
+            linha.connect('notify::active', () => {
+                const outros = settings.get_strv('service-toggles').filter(n => n !== nome);
+                settings.set_strv('service-toggles', linha.active ? [...outros, nome] : outros);
+            });
+            group.add(linha);
+        }
+        return group;
+    }
+
     _notificacoes(settings) {
         const group = new Adw.PreferencesGroup({title: 'Notificações'});
         group.add(this._numero(settings, 'notification-size', 'Tamanho das notificações',
@@ -157,6 +204,12 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
 
     _aparencia(settings) {
         const group = new Adw.PreferencesGroup({title: 'Aparência'});
+        const papel = new Adw.SwitchRow({
+            title: 'Cores do papel de parede',
+            subtitle: 'A barra e os menus pegam o tom da imagem de fundo.',
+        });
+        settings.bind('wallpaper-colors', papel, 'active', LIGADO);
+        group.add(papel);
         const linha = new Adw.ActionRow({title: 'Cor da barra'});
         const botao = new Gtk.ColorDialogButton({
             dialog: new Gtk.ColorDialog({title: 'Cor da barra', with_alpha: false}),
@@ -174,7 +227,7 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
             if (!botao.rgba?.equal(rgba))
                 botao.rgba = rgba;
             tema.visible = cor !== '';
-            linha.subtitle = cor || 'Acompanha o tema claro ou escuro';
+            linha.subtitle = cor || 'Acompanha o tema e o papel de parede';
         };
         mostrar();
         botao.connect('notify::rgba', () => {

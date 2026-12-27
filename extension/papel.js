@@ -1,0 +1,175 @@
+import GdkPixbuf from 'gi://GdkPixbuf';
+import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
+import St from 'gi://St';
+
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+
+import {cinzasDoGnome, tingirCss, tomDosPixels} from './cores.js';
+
+const LADO = 64;
+const ESPERA = 300;
+
+const lerImagem = arquivo => new Promise((resolver, falhar) => {
+    arquivo.read_async(GLib.PRIORITY_LOW, null, (_a, res) => {
+        try {
+            const fluxo = arquivo.read_finish(res);
+            GdkPixbuf.Pixbuf.new_from_stream_at_scale_async(fluxo, LADO, LADO, true, null, (_p, pronto) => {
+                try {
+                    resolver(GdkPixbuf.Pixbuf.new_from_stream_finish(pronto));
+                } catch (e) {
+                    falhar(e);
+                }
+            });
+        } catch (e) {
+            falhar(e);
+        }
+    });
+});
+
+function tomDaImagem(imagem) {
+    const {width, height, rowstride} = imagem;
+    const canais = imagem.n_channels;
+    const bytes = imagem.read_pixel_bytes().toArray();
+    // As linhas podem ter sobra no fim.
+    const pixels = [];
+    for (let y = 0; y < height; y++)
+        pixels.push(...bytes.subarray(y * rowstride, y * rowstride + width * canais));
+    return tomDosPixels(pixels, canais);
+}
+
+// Dá à barra e aos menus o tom do papel de parede, com uma folha de estilo
+// gerada a partir da original.
+export class Papel {
+    constructor(settings, pasta) {
+        this._settings = settings;
+        this._pasta = pasta;
+        this._folha = null;
+        this._vez = 0;
+        this._esperaId = 0;
+        this._vigia = null;
+    }
+
+    enable() {
+        this._papel = new Gio.Settings({schema_id: 'org.gnome.desktop.background'});
+        this._papel.connectObject('changed', () => this._agendar(), this);
+        St.Settings.get().connectObject(
+            'notify::color-scheme', () => this._agendar(),
+            'notify::high-contrast', () => this._agendar(), this);
+        this._settings.connectObject('changed::wallpaper-colors', () => this._agendar(), this);
+        this._atualizar();
+    }
+
+    disable() {
+        this._vez++;
+        if (this._esperaId)
+            GLib.source_remove(this._esperaId);
+        this._esperaId = 0;
+        this._papel.disconnectObject(this);
+        this._papel = null;
+        St.Settings.get().disconnectObject(this);
+        this._settings.disconnectObject(this);
+        this._vigiar(null);
+        this._trocar(null);
+    }
+
+    // Trocar o papel muda várias chaves de uma vez.
+    _agendar() {
+        if (this._esperaId)
+            GLib.source_remove(this._esperaId);
+        this._esperaId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, ESPERA, () => {
+            this._esperaId = 0;
+            this._atualizar();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    // Alguns programas trocam a imagem sem mudar o nome do arquivo.
+    _vigiar(arquivo) {
+        this._vigia?.disconnectObject(this);
+        this._vigia?.cancel();
+        this._vigia = null;
+        if (!arquivo)
+            return;
+        try {
+            this._vigia = arquivo.monitor_file(Gio.FileMonitorFlags.WATCH_MOVES, null);
+            this._vigia.connectObject('changed', () => this._agendar(), this);
+        } catch (e) {
+            console.debug(`Papel de parede sem acompanhamento: ${e.message}`);
+        }
+    }
+
+    async _tom(variante) {
+        const solida = this._papel.get_string('picture-options') === 'none';
+        const uri = this._papel.get_string(variante === 'dark' ? 'picture-uri-dark' : 'picture-uri');
+        if (solida || !uri) {
+            this._vigiar(null);
+            const cor = this._papel.get_string('primary-color');
+            // O GNOME também aceita #rrrrggggbbbb.
+            const digitos = cor.length === 13 ? 4 : 2;
+            const canais = [0, 1, 2].map(i => parseInt(cor.slice(1 + i * digitos, 3 + i * digitos), 16));
+            return canais.some(Number.isNaN) ? null : tomDosPixels(canais, 3);
+        }
+        const arquivo = Gio.File.new_for_uri(uri);
+        this._vigiar(arquivo);
+        try {
+            return tomDaImagem(await lerImagem(arquivo));
+        } catch (e) {
+            // Sem a imagem, ficam as cores de sempre.
+            console.debug(`Tom do papel de parede indisponível: ${e.message}`);
+            return null;
+        }
+    }
+
+    async _atualizar() {
+        const vez = ++this._vez;
+        if (!this._settings.get_boolean('wallpaper-colors') || St.Settings.get().high_contrast) {
+            this._vigiar(null);
+            this._trocar(null);
+            return;
+        }
+        const variante = Main.getStyleVariant();
+        const tom = await this._tom(variante);
+        if (vez !== this._vez)
+            return;
+        if (tom === null) {
+            this._trocar(null);
+            return;
+        }
+        try {
+            const original = this._pasta.get_child(`stylesheet-${variante}.css`);
+            const css = tingirCss(
+                new TextDecoder().decode(original.load_contents(null)[1]) + cinzasDoGnome(variante), tom);
+            // O Shell só relê uma folha se o arquivo for outro.
+            const pasta = GLib.build_filenamev([GLib.get_user_cache_dir(), 'chromeos-shelf']);
+            GLib.mkdir_with_parents(pasta, 0o700);
+            const folha = Gio.File.new_for_path(`${pasta}/cores-${variante}-${Math.round(tom)}.css`);
+            GLib.file_set_contents(folha.get_path(), css);
+            this._trocar(folha);
+        } catch (e) {
+            console.warn(`Cores do papel de parede: ${e.message}`);
+            this._trocar(null);
+        }
+    }
+
+    _trocar(folha) {
+        const antiga = this._folha;
+        if (antiga === folha || folha && antiga?.equal(folha))
+            return;
+        const tema = St.ThemeContext.get_for_stage(global.stage).get_theme();
+        // Põe a nova antes de tirar a antiga, para não piscar.
+        if (folha)
+            tema.load_stylesheet(folha);
+        if (antiga) {
+            tema.unload_stylesheet(antiga);
+            antiga.delete_async(GLib.PRIORITY_LOW, null, (a, res) => {
+                try {
+                    a.delete_finish(res);
+                } catch {
+                    // Já não estava lá.
+                }
+            });
+        }
+        this._folha = folha;
+    }
+}

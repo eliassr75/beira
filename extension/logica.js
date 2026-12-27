@@ -192,3 +192,71 @@ export function celulaLivre(celula, janelas) {
         return true;
     return areaComum(janela, celula) < Math.max(tamanho(janela), tamanho(celula)) * 0.85;
 }
+
+// `espera` é a parte do tempo em que todos os programas ficaram parados
+// esperando memória nos últimos 10 s, em porcentagem.
+export function lerMemoria(meminfo, pressao) {
+    const campo = nome => Number(meminfo.match(new RegExp(`^${nome}:\\s+(\\d+)`, 'm'))?.[1] ?? 0) * 1024;
+    return {
+        total: campo('MemTotal'),
+        livre: campo('MemAvailable'),
+        trocaTotal: campo('SwapTotal'),
+        trocaLivre: campo('SwapFree'),
+        espera: Number(pressao.match(/^full avg10=([\d.]+)/m)?.[1] ?? 0),
+    };
+}
+
+export function apertoDeMemoria({total, livre, trocaTotal, trocaLivre, espera}) {
+    const folga = livre / total;
+    if (folga < 0.08 || folga < 0.15 && espera >= 10)
+        return 'ram';
+    // Com o swap no fim, o sistema começa a encerrar programas por conta própria.
+    if (trocaTotal > 0 && trocaLivre / trocaTotal < 0.1 && folga < 0.2)
+        return 'troca';
+    return null;
+}
+
+const LEITURAS_SEGUIDAS = 2;
+const ENTRE_AVISOS = 600;
+
+// Decide o que fazer a cada leitura. Um pico rápido não conta, e o aviso não
+// se repete antes de 10 minutos.
+export function passoDoAviso({seguidas = 0, ultimo = null, ativo = false}, {aperto, folgado, agora}) {
+    if (!aperto) {
+        return ativo && folgado
+            ? {ultimo, ativo: false, acao: 'retirar'}
+            : {ultimo, ativo};
+    }
+    seguidas++;
+    if (seguidas < LEITURAS_SEGUIDAS || ultimo !== null && agora - ultimo < ENTRE_AVISOS)
+        return {seguidas, ultimo, ativo};
+    return {seguidas, ultimo: agora, ativo: true, acao: 'avisar'};
+}
+
+// O systemd separa cada app numa unidade. Devolve a do processo, a partir de
+// /proc/PID/cgroup, ou null se ele não for de um app.
+export function unidadeDoProcesso(cgroup) {
+    const [primeira, segunda] = cgroup.match(/\/app\.slice\/(\S+)/)?.[1].split('/') ?? [];
+    if (!primeira)
+        return null;
+    // Estas agrupam apps diferentes, abertos pelo D-Bus.
+    return primeira.startsWith('app-dbus') && segunda ? `${primeira}/${segunda}` : primeira;
+}
+
+// Um app pode ocupar várias unidades, com o mesmo número no fim do nome.
+export const chaveDaUnidade = nome => nome.match(/-(\d+)\.scope$/)?.[1] ?? nome;
+
+export function somarPorApp(unidades) {
+    const soma = new Map();
+    for (const {nome, ram, troca} of unidades) {
+        const chave = chaveDaUnidade(nome);
+        const antes = soma.get(chave) ?? {ram: 0, troca: 0};
+        soma.set(chave, {ram: antes.ram + ram, troca: antes.troca + troca});
+    }
+    return soma;
+}
+
+export function tamanhoLegivel(bytes) {
+    const mega = bytes / 1024 ** 2;
+    return mega < 1000 ? `${Math.round(mega)} MB` : `${(mega / 1024).toFixed(1).replace('.', ',')} GB`;
+}

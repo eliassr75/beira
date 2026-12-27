@@ -8,7 +8,10 @@ import {Encaixes} from './encaixes.js';
 import {Foco} from './foco.js';
 import {Historico} from './historico.js';
 import {Icones} from './icones.js';
+import {Memoria} from './memoria.js';
+import {Papel} from './papel.js';
 import {Previas} from './previas.js';
+import {Servicos} from './servicos.js';
 import {Shelf} from './shelf.js';
 import {TeclaSuper} from './teclasuper.js';
 import {Tote} from './tote.js';
@@ -49,6 +52,12 @@ export default class ChromeosShelfExtension extends Extension {
         this._foco.enable();
         this._encaixes = new Encaixes(this._settings);
         this._encaixes.enable();
+        this._memoria = new Memoria(this._settings);
+        this._memoria.enable();
+        this._servicos = new Servicos(this._settings);
+        this._servicos.enable();
+        this._papel = new Papel(this._settings, this.dir);
+        this._papel.enable();
 
         // A barra já mostra os apps: a dash do overview seria repetida.
         const {dash} = Main.overview;
@@ -59,6 +68,12 @@ export default class ChromeosShelfExtension extends Extension {
     }
 
     disable() {
+        this._papel.disable();
+        this._papel = null;
+        this._servicos.disable();
+        this._servicos = null;
+        this._memoria.disable();
+        this._memoria = null;
         this._encaixes.disable();
         this._encaixes = null;
         this._foco.disable();

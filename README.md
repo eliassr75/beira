@@ -20,12 +20,14 @@ Uma barra única na parte de baixo da tela, no estilo do ChromeOS, para o Ubuntu
 - Fixa textos e arquivos que você cola sempre. Só eles são gravados em disco, sem criptografia, em `~/.local/share/chromeos-shelf/fixados.json`: não fixe senhas.
 - Tem uma aba de emojis no mesmo `Super+V`, com busca em português.
 - Tem um modo foco nas configurações rápidas: silencia as notificações por 25 ou 50 minutos e mostra o tempo na barra.
+- Põe um botão de ligar e desligar nas configurações rápidas para os programas em segundo plano que você criou no systemd do usuário (opcional). Se houver um atalho de app com o mesmo nome, usa o nome, o ícone e o comando dele.
 - Mostra o número de mensagens não lidas no ícone dos apps que o informam (opcional).
 - Aparece em todos os monitores (opcional). Nos secundários, mostra o launcher, os apps e a hora.
 - Encaixa janelas: arraste até perto do topo, ou use `Super+Z`, e escolha metade, dois terços, canto ou janela flutuante. Depois, sugere outra janela para o espaço que sobrou (opcional).
+- Avisa quando a memória está acabando, antes de o computador travar, e oferece fechar o que mais pesa (opcional). Nada é fechado sem o seu clique.
 - Minimiza e restaura cada janela na direção do seu ícone na barra.
 - Mostra as notificações no canto inferior direito, logo acima da barra.
-- Acompanha o modo claro e o escuro.
+- Acompanha o modo claro e o escuro, e pega o tom do papel de parede (opcional).
 - Usa os componentes do próprio GNOME para calendário, notificações e configurações rápidas, movidos para baixo.
 - Não pesa mais que a dock do Ubuntu: nas medições, a interface ficou em 286–287 MB, contra 288–292 MB com a dock.
 
@@ -57,7 +59,7 @@ O instalador desliga a dock do Ubuntu, permite extensões de usuário no GNOME e
 
 ## Personalizar
 
-Clique com o botão direito numa área vazia da barra e escolha **Configurações da barra**: altura, tamanho dos ícones, ocultar automaticamente, tecla Super, prévias das janelas, encaixe de janelas, arquivos recentes, histórico de cópias, posição dos apps, tamanho das notificações, cor e opacidade.
+Clique com o botão direito numa área vazia da barra e escolha **Configurações da barra**: altura, tamanho dos ícones, ocultar automaticamente, tecla Super, prévias das janelas, encaixe de janelas, aviso de memória, programas em segundo plano, arquivos recentes, histórico de cópias, posição dos apps, tamanho das notificações, cores do papel de parede, cor e opacidade.
 
 ![Preferências](capturas/preferencias.png)
 

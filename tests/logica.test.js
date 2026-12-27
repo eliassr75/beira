@@ -1,4 +1,4 @@
-import {formatos, retanguloDaCelula, celulaLivre, minutosRestantes, textoDoContador, buscarEmojis, comRecente, lerFixados, comNovoItem, resumoDoTexto, acaoDoClique, corDaBarra, tamanhoDoIcone, textoSobre, emLinhas, haQuanto, miniatura, previasQueCabem} from '../extension/logica.js';
+import {lerMemoria, apertoDeMemoria, passoDoAviso, unidadeDoProcesso, somarPorApp, tamanhoLegivel, formatos, retanguloDaCelula, celulaLivre, minutosRestantes, textoDoContador, buscarEmojis, comRecente, lerFixados, comNovoItem, resumoDoTexto, acaoDoClique, corDaBarra, tamanhoDoIcone, textoSobre, emLinhas, haQuanto, miniatura, previasQueCabem} from '../extension/logica.js';
 let falhas = 0;
 function igual(nome, obtido, esperado) {
     const ok = obtido === esperado;
@@ -78,5 +78,45 @@ igual('sem janelas, a parte esta livre', celulaLivre(lado, []), true);
 igual('janela ja encaixada ali ocupa', celulaLivre(lado, [{x: 502, y: 0, width: 498, height: 790}]), false);
 igual('janela solta por cima nao ocupa', celulaLivre(lado, [{x: 400, y: 100, width: 400, height: 500}, lado]), true);
 igual('janela longe nao interfere', celulaLivre(lado, [{x: 0, y: 0, width: 510, height: 800}, lado]), false);
+
+const GIB = 1024 ** 3;
+const lida = lerMemoria('MemTotal:       15281028 kB\nMemFree: 1 kB\nMemAvailable:    9522028 kB\nSwapTotal:      33554428 kB\nSwapFree:        9105912 kB\n',
+    'some avg10=1.50 avg60=0.61 avg300=0.58 total=1\nfull avg10=0.25 avg60=0.38 avg300=0.45 total=1\n');
+igual('le a memoria', [lida.total, lida.livre, lida.trocaTotal, lida.trocaLivre, lida.espera].join(), [15281028 * 1024, 9522028 * 1024, 33554428 * 1024, 9105912 * 1024, 0.25].join());
+igual('sem medida de espera, usa zero', lerMemoria('MemTotal: 100 kB\nMemAvailable: 50 kB\n', '').espera, 0);
+const mem = (livre, espera = 0, trocaLivre = 10, trocaTotal = 32) => apertoDeMemoria(
+    {total: 16 * GIB, livre: livre * GIB, espera, trocaLivre: trocaLivre * GIB, trocaTotal: trocaTotal * GIB});
+igual('folga: sem aperto', mem(9), null);
+igual('pouca memoria livre', mem(1), 'ram');
+igual('memoria moderada sem espera: tudo bem', mem(2), null);
+igual('memoria moderada com programas parados esperando', mem(2, 15), 'ram');
+igual('espera alta com muita memoria livre nao e falta dela', mem(9, 40), null);
+igual('swap no fim com pouca folga', mem(2.8, 0, 2), 'troca');
+igual('swap no fim com memoria de sobra', mem(9, 0, 1), null);
+igual('computador sem swap', mem(2.8, 0, 0, 0), null);
+// Uma leitura a cada 5 s: [aperto, folgado] => avisa ou nao.
+function simular(leituras) {
+    let estado = {};
+    return leituras.map(([t, aperto, folgado]) => {
+        estado = passoDoAviso(estado, {aperto, folgado, agora: t});
+        return {avisar: 'A', retirar: 'R'}[estado.acao] ?? '-';
+    }).join('');
+}
+igual('um pico rapido nao avisa', simular([[0, 'ram'], [5, null], [10, 'ram'], [15, null]]), '----');
+igual('duas leituras seguidas avisam, uma vez so', simular([[0, 'ram'], [5, 'ram'], [10, 'ram'], [15, 'ram']]), '-A--');
+igual('quando folga, retira o aviso', simular([[0, 'ram'], [5, 'ram'], [10, null, false], [15, null, true], [20, null, true]]), '-A-R-');
+igual('aperto de novo logo depois nao insiste', simular([[0, 'ram'], [5, 'ram'], [10, null, true], [20, 'ram'], [25, 'ram']]), '-AR--');
+igual('depois de 10 min pode avisar de novo', simular([[0, 'ram'], [5, 'ram'], [10, null, true], [700, 'ram'], [705, 'ram']]), '-AR-A');
+igual('se continua apertado, relembra apos 10 min', simular([[0, 'ram'], [5, 'ram'], [300, 'ram'], [606, 'ram']]), '-A-A');
+const base = '0::/user.slice/user-1000.slice/user@1000.service/';
+igual('unidade: app comum', unidadeDoProcesso(`${base}app.slice/app-gnome-google\\x2dchrome-77.scope\n`), 'app-gnome-google\\x2dchrome-77.scope');
+igual('unidade: terminal conta com o que roda nele', unidadeDoProcesso(`${base}app.slice/app-org.gnome.Terminal.slice/gnome-terminal-server.service`), 'app-org.gnome.Terminal.slice');
+igual('unidade: apps abertos pelo D-Bus sao separados', unidadeDoProcesso(`${base}app.slice/app-dbus\\x2d:1.2\\x2dorg.gnome.Nautilus.slice/dbus-x@0.service`), 'app-dbus\\x2d:1.2\\x2dorg.gnome.Nautilus.slice/dbus-x@0.service');
+igual('unidade: fora dos apps', unidadeDoProcesso(`${base}session.slice/org.gnome.Shell@ubuntu.service`), null);
+const soma = somarPorApp([
+    {nome: 'app-com.google.Chrome-77.scope', ram: 5, troca: 1}, {nome: 'app-gnome-google-chrome-77.scope', ram: 2, troca: 1},
+    {nome: 'imagens.service', ram: 1, troca: 90}]);
+igual('partes do mesmo app se somam', [soma.get('77').ram, soma.get('77').troca, soma.get('imagens.service').troca].join(), '7,2,90');
+igual('tamanhos legiveis', [0.4 * GIB, 1.54 * GIB, 18.5 * GIB].map(tamanhoLegivel).join(' '), '410 MB 1,5 GB 18,5 GB');
 
 if (falhas) imports.system.exit(1);

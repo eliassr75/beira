@@ -3,7 +3,7 @@
 set -u
 RAIZ=$(cd "$(dirname "$0")/.." && pwd); CASOS=$(realpath "$1")
 export RAIZ CASOS SAIDA=${SAIDA:-$(mktemp -d)} UUID=chromeos-shelf@local
-T=$(mktemp -d); mkdir -p "$T"/{config,data/gnome-shell/extensions,cache,state,run} "$SAIDA"; chmod 700 "$T/run"
+T=$(mktemp -d); mkdir -p "$T"/{config,data/applications,data/gnome-shell/extensions,cache,state,run} "$SAIDA"; chmod 700 "$T/run"
 trap 'fusermount3 -uz "$T/run/doc" 2>/dev/null; rm -rf "$T"' EXIT
 if [ "${SEM_EXTENSAO:-0}" = 0 ]; then
     cp -r "$RAIZ/extension" "$T/data/gnome-shell/extensions/$UUID"

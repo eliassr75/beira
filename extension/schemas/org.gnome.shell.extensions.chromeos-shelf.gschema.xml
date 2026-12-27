@@ -93,5 +93,17 @@
       <default><![CDATA[['<Super>z']]]></default>
       <summary>Atalho que abre os formatos de encaixe para a janela atual</summary>
     </key>
+    <key name="memory-warning" type="b">
+      <default>true</default>
+      <summary>Avisar quando a memória estiver acabando</summary>
+    </key>
+    <key name="service-toggles" type="as">
+      <default>[]</default>
+      <summary>Serviços do usuário com um botão nas configurações rápidas</summary>
+    </key>
+    <key name="wallpaper-colors" type="b">
+      <default>true</default>
+      <summary>Dar à barra e aos menus o tom do papel de parede</summary>
+    </key>
   </schema>
 </schemalist>
