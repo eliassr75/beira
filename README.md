@@ -12,6 +12,7 @@ Uma barra única na parte de baixo da tela, no estilo do ChromeOS, para o Ubuntu
 
 - Junta a dock e a barra superior em uma só: launcher à esquerda, apps no centro, data e status à direita.
 - Clique no app abre, foca ou minimiza; com várias janelas, alterna entre elas.
+- Mostra as notificações no canto inferior direito, logo acima da barra.
 - Acompanha o modo claro e o escuro.
 - Usa os componentes do próprio GNOME para calendário, notificações e configurações rápidas, movidos para baixo.
 - Não pesa mais que a dock do Ubuntu: nas medições, a interface ficou em 286–287 MB, contra 288–292 MB com a dock.
@@ -44,7 +45,6 @@ Em **Configurações da barra**, use **Restaurar visual original**. Se a tela fi
 
 - Só foi testada no Ubuntu 26.04 com GNOME 50.1 e Wayland.
 - Aparece apenas no monitor principal.
-- As notificações continuam no topo, à direita.
 
 ## Testes
 
