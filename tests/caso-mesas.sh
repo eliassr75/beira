@@ -13,6 +13,7 @@ js "$M._botao.menu.open(); 1" >/dev/null; sleep .6
 js "$M._lista.get_last_child().emit('clicked',1)" >/dev/null; sleep .5
 afirma 'nova mesa, ja mudando o nome' "[$W.n_workspaces-$N0,$M._editando===$N0,global.stage.key_focus===$L[$N0].clutter_text].join()" 1,true,true
 js "$L[$N0].text='Estudo'; $L[$N0].clutter_text.activate(); 1" >/dev/null; sleep .5; foto mesas
+afirma 'botoes da linha separados' "const f=$L[0].get_children().map(c=>[c.get_transformed_position()[0],c.width]); f.slice(1).every(([x],i)=>x-f[i][0]-f[i][1]>=4)" true
 afirma 'nome gravado onde o GNOME guarda' "imports.gi.Meta.prefs_get_workspace_name($N0)" Estudo
 js "$L[0].get_child_at_index(1).emit('clicked',1)" >/dev/null; sleep .3; js "$L[0].text='  '; $L[0].clutter_text.activate(); 1" >/dev/null; sleep .3
 afirma 'nome vazio mantem o antigo' "$M._nomes[0]" Antiga

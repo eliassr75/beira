@@ -16,6 +16,7 @@ afirma 'downloads recentes, do mais novo' "$T._downloads.map(i=>i.nome).join('|'
 afirma 'so imagens nas capturas' "$T._capturas.map(i=>i.nome).join('|')" 'Captura 4.png|Captura 3.png|Captura 2.png'
 afirma 'miniatura na proporcao da tela' "let i=$T._capturas[0].imagem; [!!i.content,Math.abs(i.width/i.height-16/9)<.05,i.width<=104].join()" true,true,true
 afirma 'botoes de capturar no alto do menu' "$T._novas.map(b=>b.accessible_name).join('|')" 'Capturar tela|Gravar tela'
+afirma 'botoes da linha separados' "const f=$T._downloads[0].ator.get_children().map(c=>[c.get_transformed_position()[0],c.width]); f.slice(1).every(([x],i)=>x-f[i][0]-f[i][1]>=4)" true
 js "$T._downloads[0].copiar.emit('clicked',1)" >/dev/null; sleep .4
 js "global.r=null; imports.gi.St.Clipboard.get_default().get_content(imports.gi.St.ClipboardType.CLIPBOARD,'text/uri-list',(c,b)=>{global.r=new TextDecoder().decode(b.toArray()).trim()}); 1" >/dev/null; sleep .4
 afirma 'copiar download serve para colar como arquivo' "global.r" "file://$F/baixados/arquivo%207.txt"

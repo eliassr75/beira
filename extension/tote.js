@@ -70,7 +70,9 @@ export class Tote {
             style_class: 'chromeos-tote-vazio', text: 'Nenhum download ou captura por aqui ainda.',
             visible: false,
         });
-        this._secoes = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, x_expand: true});
+        this._secoes = new St.BoxLayout({
+            style_class: 'chromeos-tote-lista', orientation: Clutter.Orientation.VERTICAL, x_expand: true,
+        });
         this._conteudo.add_child(this._botoesDeCaptura());
         this._conteudo.add_child(this._vazio);
         this._conteudo.add_child(this._secoes);
@@ -237,7 +239,7 @@ export class Tote {
         }
         abrir.connect('clicked', () => this._fecharE(() => this._abrir(arquivo)));
         const ator = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL});
-        const acoes = new St.BoxLayout({x_align: Clutter.ActorAlign.CENTER});
+        const acoes = new St.BoxLayout({style_class: 'chromeos-tote-item', x_align: Clutter.ActorAlign.CENTER});
         const copiar = this._botaoCopiar(botao => video
             ? this._copiarArquivo(arquivo, botao) : this._copiarImagem(arquivo, botao));
         acoes.add_child(copiar);
@@ -278,7 +280,7 @@ export class Tote {
         });
         abrir.connect('clicked', () => this._fecharE(() => this._abrir(arquivo)));
         const copiar = this._botaoCopiar(botao => this._copiarArquivo(arquivo, botao));
-        const ator = new St.BoxLayout({x_expand: true});
+        const ator = new St.BoxLayout({style_class: 'chromeos-tote-item', x_expand: true});
         ator.add_child(abrir);
         ator.add_child(copiar);
         ator.add_child(this._botaoMostrar(arquivo));

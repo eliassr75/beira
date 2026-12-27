@@ -152,7 +152,7 @@ export class Mesas {
 
     _linha(nome, i) {
         const atual = i === this._atual;
-        const linha = new St.BoxLayout({x_expand: true});
+        const linha = new St.BoxLayout({style_class: 'chromeos-tote-item', x_expand: true});
         const ir = this._opcao(atual ? 'object-select-symbolic' : 'video-display-symbolic', nome);
         if (atual)
             ir.add_style_class_name('chromeos-mesa-ativa');

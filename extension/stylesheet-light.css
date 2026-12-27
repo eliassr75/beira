@@ -104,7 +104,9 @@
 /* Downloads e capturas recentes */
 .chromeos-tote { width: 380px; padding: 6px 10px 10px 10px; color: #1b1b1f; }
 .chromeos-tote-vazio { padding: 16px 6px; color: #5b5e66; text-align: center; }
-.chromeos-tote-titulo { padding: 6px; font-weight: 500; color: #5b5e66; }
+.chromeos-tote-item { spacing: 6px; }
+.chromeos-tote-lista { spacing: 4px; }
+.chromeos-tote-titulo { spacing: 6px; padding: 6px; font-weight: 500; color: #5b5e66; }
 .chromeos-tote-pasta { padding: 4px 10px; border-radius: 999px; color: #1b1b1f; }
 .chromeos-tote-capturas { spacing: 12px; padding: 0 6px 6px 6px; }
 .chromeos-tote-imagem { width: 104px; height: 68px; padding: 4px; border-radius: 12px; background-color: #e9edf6; }
@@ -172,7 +174,7 @@
 .chromeos-tote-novas { spacing: 8px; padding: 4px 6px 8px 6px; }
 .chromeos-tote-nova { padding: 8px 12px; border-radius: 999px; font-weight: 500; color: #1b1b1f; background-color: #dfe6f3; }
 .chromeos-tote-nova:hover, .chromeos-tote-nova:focus { background-color: #d3dcec; }
-.chromeos-mesas { width: 300px; padding: 6px 10px 10px 10px; color: #1b1b1f; }
+.chromeos-mesas { spacing: 4px; width: 300px; padding: 6px 10px 10px 10px; color: #1b1b1f; }
 .chromeos-mesas .chromeos-tote-arquivo { padding: 10px; }
 .chromeos-mesa-ativa { font-weight: bold; }
 .chromeos-mesa-atual { max-width: 160px; }

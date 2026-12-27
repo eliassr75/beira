@@ -19,6 +19,8 @@ TIT="global.display.focus_window?.title"
 super v; foto clipboard
 afirma 'Super+V abre o historico' "[$N.menu.isOpen,$CAL].join()" true,false
 afirma 'menu acima da barra, com o mais novo selecionado' "let a=$N.menu.actor; let [,y]=a.get_transformed_position(); [y+a.height<=1034,global.stage.get_key_focus()===$H._linhas[0].abrir].join()" true,true
+afirma 'botoes da linha separados' "const f=$H._linhas[0].ator.get_children().map(c=>[c.get_transformed_position()[0],c.width]); f.slice(1).every(([x],i)=>x-f[i][0]-f[i][1]>=4)" true
+afirma 'abas separadas' "const f=$H._abas[0].get_parent().get_children().map(c=>[c.get_transformed_position()[0],c.width]); f.slice(1).every(([x],i)=>x-f[i][0]-f[i][1]>=4)" true
 tecla Down Return; sleep .9
 afirma 'Enter cola no app o item escolhido' "$TIT" 'campo:tres'
 afirma 'item colado sobe na lista' "$TXT" 'tres|um|dois'

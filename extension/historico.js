@@ -232,7 +232,9 @@ export class Historico {
         this._vazio = new St.Label({
             style_class: 'chromeos-tote-vazio', text: 'O que você copiar aparece aqui.',
         });
-        this._lista = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, x_expand: true});
+        this._lista = new St.BoxLayout({
+            style_class: 'chromeos-tote-lista', orientation: Clutter.Orientation.VERTICAL, x_expand: true,
+        });
         this._rolagem = new St.ScrollView({
             style_class: 'chromeos-historico-rolagem', overlay_scrollbars: true, child: this._lista,
         });
@@ -335,7 +337,7 @@ export class Historico {
             child: new St.Icon({icon_name: 'window-close-symbolic', icon_size: 14}),
         });
         remover.connect('clicked', () => this._remover(item));
-        const ator = new St.BoxLayout({x_expand: true});
+        const ator = new St.BoxLayout({style_class: 'chromeos-tote-item', x_expand: true});
         ator.add_child(abrir);
         const fixar = item.tipo === 'imagem' ? null : this._botaoFixar(item);
         if (fixar)
