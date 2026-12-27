@@ -14,6 +14,7 @@ import {Previas} from './previas.js';
 import {Shelf} from './shelf.js';
 import {TeclaSuper} from './teclasuper.js';
 import {Tote} from './tote.js';
+import {TrocaDeMenus} from './troca.js';
 
 export default class ChromeosShelfExtension extends Extension {
     enable() {
@@ -21,6 +22,8 @@ export default class ChromeosShelfExtension extends Extension {
 
         this._shelf = new Shelf(this._settings);
         this._shelf.enable();
+        this._troca = new TrocaDeMenus();
+        this._troca.enable();
         this._tote = new Tote(this._settings, () => this._shelf.organizar());
         this._tote.enable();
 
@@ -105,6 +108,8 @@ export default class ChromeosShelfExtension extends Extension {
         this._launcher = null;
         this._tote.disable();
         this._tote = null;
+        this._troca.disable();
+        this._troca = null;
         this._shelf.disable();
         this._shelf = null;
         this._settings = null;

@@ -11,6 +11,10 @@
   margin: 8px 2px;
   border-radius: 999px;
 }
+/* O mesmo espaço dos ícones de apps na bandeja. */
+#panel.chromeos-shelf .panel-button { -natural-hpadding: 10px; }
+#panel.chromeos-shelf .panel-button.clock-display, #panel.chromeos-shelf .panel-button.chromeos-pilula { -natural-hpadding: 12px; }
+#panel.chromeos-shelf .panel-button > .system-status-icon { padding: 0; margin: 0; }
 #panel.chromeos-shelf .system-status-icon { color: #e3e2e6 !important; }
 #panel.chromeos-shelf .panel-button:hover, #panel.chromeos-shelf .panel-button:focus { box-shadow: inset 0 0 0 100px rgba(255,255,255,0.10); }
 #panel.chromeos-shelf .panel-button:active, #panel.chromeos-shelf .panel-button:checked { box-shadow: inset 0 0 0 100px rgba(255,255,255,0.10); }
