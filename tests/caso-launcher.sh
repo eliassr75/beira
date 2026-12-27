@@ -20,10 +20,11 @@ afirma 'Esc limpa a busca primeiro' "[$M.isOpen,$N._busca.text].join()" true,
 tecla Escape; sleep .7
 afirma 'Esc de novo fecha' "$M.isOpen" false
 js "$L.emit('clicked',1)" >/dev/null; sleep .8
+tecla Down; sleep .2; afirma 'seta desce para os grupos' "$N._secaoGrupos.ator.contains(global.stage.get_key_focus())" true
 tecla Down; sleep .2; afirma 'seta desce para os apps' "!!global.stage.get_key_focus().app" true
 PRI=$(val "global.stage.get_key_focus().app.get_id()"); tecla Right Down; sleep .2
 afirma 'setas andam pela grade' "let a=global.stage.get_key_focus().app; !!a && a.get_id()!=='$PRI'" true
-tecla Up Up; sleep .2; afirma 'seta sobe ate a busca' "global.stage.get_key_focus()===$N._busca.clutter_text" true
+tecla Up Up Up; sleep .2; afirma 'seta sobe ate a busca' "global.stage.get_key_focus()===$N._busca.clutter_text" true
 tecla Down; sleep .2
 tecla x; sleep .3; afirma 'digitar na lista volta a busca' "[$N._busca.text,global.stage.get_key_focus()===$N._busca.clutter_text].join()" x,true
 js "$N._busca.set_text('zzqqxx')" >/dev/null; sleep .4; foto nada

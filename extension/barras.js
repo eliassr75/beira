@@ -87,10 +87,10 @@ class BarraExtra {
 
 // Launcher, apps, menu, cor e ocultação automática de uma barra.
 class Conteudo {
-    constructor(barra, {settings, previas, contadores, abrirPreferencias, cuida}) {
+    constructor(barra, {settings, previas, contadores, abrirPreferencias, cuida, grupos, acoes}) {
         this._settings = settings;
         this.barra = barra;
-        this.launcher = new Launcher(settings);
+        this.launcher = new Launcher(settings, {grupos, acoes});
         barra.esquerda.insert_child_at_index(this.launcher, 0);
         this.apps = new AppList(settings, previas, contadores, barra);
         settings.connectObject('changed::apps-position', () => this._posicionarApps(), this);
@@ -100,7 +100,7 @@ class Conteudo {
         this.destinos.enable();
         this._fundo = new Fundo(settings, barra.painel);
         this._fundo.enable();
-        this._menu = new MenuDaBarra(settings, this.launcher, abrirPreferencias, barra);
+        this._menu = new MenuDaBarra(settings, this.launcher, abrirPreferencias, barra, acoes);
         this.autohide = new AutoHide(settings, barra);
         this.autohide.segurar = () => previas.aberta;
         this.autohide.enable();
@@ -133,11 +133,11 @@ class Conteudo {
 
 // A barra principal e, se a opção estiver ligada, uma em cada outro monitor.
 export class Barras {
-    constructor(settings, {previas, contadores, abrirPreferencias}) {
+    constructor(settings, {previas, contadores, abrirPreferencias, grupos, acoes}) {
         this._settings = settings;
         this._previas = previas;
         this._pecas = {
-            settings, previas, contadores, abrirPreferencias,
+            settings, previas, contadores, abrirPreferencias, grupos, acoes,
             cuida: (barra, janela) => this._dona(janela) === barra,
         };
         this._extras = [];

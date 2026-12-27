@@ -22,7 +22,7 @@ relogar; espera 'ao entrar, pergunta' "[$R._aviso?.title,...['App Um','App Dois'
 foto retomar; afirma 'sem o clique, nada abre' "$J.length" 0
 js "$R._aviso.activate(); 1" >/dev/null
 espera 'reabriu tudo no lugar' "$MAPA" "$ESPERADO"; foto retomado
-afirma 'terminou e voltou a acompanhar' "[$R._vagas.length,$R._aviso===null].join()" 0,true
+afirma 'terminou e voltou a acompanhar' "[$R._reabridor.vagas.length,$R._aviso===null].join()" 0,true
 js "$R._gravar(); $S.set_string('resume-apps','always'); 1" >/dev/null; sleep .5
 relogar; espera 'sempre: reabre sem perguntar' "$MAPA" "$ESPERADO"; afirma 'sem aviso' "$R._aviso===null" true
 js "$EXT.disable(); $EXT.enable(); 1" >/dev/null; sleep 1; afirma 'bloquear a tela nao conta como entrar' "[$R._anteriores.length,$J.length].join()" 0,4

@@ -184,5 +184,13 @@
       <default>'none'</default>
       <summary>O que faz o canto inferior direito da tela</summary>
     </key>
+    <key name="text-shortcut" type="as">
+      <default><![CDATA[['<Super><Shift>t']]]></default>
+      <summary>Atalho que copia o texto de um pedaço da tela</summary>
+    </key>
+    <key name="keys-shortcut" type="as">
+      <default><![CDATA[['<Control><Alt>slash']]]></default>
+      <summary>Atalho que mostra todos os atalhos do teclado</summary>
+    </key>
   </schema>
 </schemalist>

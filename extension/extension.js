@@ -2,6 +2,7 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {Acordado} from './acordado.js';
+import {Atalhos} from './atalhos.js';
 import {Avisos} from './avisos.js';
 import {Barras} from './barras.js';
 import {Cantos} from './cantos.js';
@@ -9,6 +10,7 @@ import {Celular} from './celular.js';
 import {Contadores} from './contadores.js';
 import {Encaixes} from './encaixes.js';
 import {Foco} from './foco.js';
+import {Grupos} from './grupos.js';
 import {Historico} from './historico.js';
 import {Icones} from './icones.js';
 import {Luz} from './luz.js';
@@ -17,13 +19,16 @@ import {Mesas} from './mesas.js';
 import {Ociosos} from './ociosos.js';
 import {Papel} from './papel.js';
 import {Previas} from './previas.js';
+import {Reabridor} from './reabrir.js';
 import {Resumo} from './resumo.js';
 import {Retomar} from './retomar.js';
 import {Servicos} from './servicos.js';
 import {Shelf} from './shelf.js';
 import {TeclaSuper} from './teclasuper.js';
+import {Texto} from './texto.js';
 import {Tote} from './tote.js';
 import {TrocaDeMenus} from './troca.js';
+import {Volumes} from './volumes.js';
 
 export default class ChromeosShelfExtension extends Extension {
     enable() {
@@ -33,15 +38,31 @@ export default class ChromeosShelfExtension extends Extension {
         this._shelf.enable();
         this._troca = new TrocaDeMenus();
         this._troca.enable();
-        this._tote = new Tote(this._settings, () => this._shelf.organizar());
+        this._texto = new Texto(this._settings, this.dir, () => this.openPreferences());
+        this._texto.enable();
+        this._atalhos = new Atalhos(this._settings);
+        this._atalhos.enable();
+        this._tote = new Tote(this._settings, () => this._shelf.organizar(), () => this._texto.copiar());
         this._tote.enable();
 
         this._previas = new Previas(this._settings);
         this._contadores = new Contadores(this._settings);
+        this._reabridor = new Reabridor();
+        this._reabridor.enable();
+        this._grupos = new Grupos(this._reabridor);
         this._barras = new Barras(this._settings, {
             previas: this._previas,
             contadores: this._contadores,
             abrirPreferencias: () => this.openPreferences(),
+            grupos: this._grupos,
+            // No menu do botão direito e na busca do launcher.
+            acoes: [{
+                nome: 'Copiar texto da tela', icone: 'insert-text-symbolic', termos: 'ocr ler imagem',
+                acao: () => this._texto.copiar(),
+            }, {
+                nome: 'Atalhos do teclado', icone: 'input-keyboard-symbolic', termos: 'teclas ajuda',
+                acao: () => this._atalhos.abrir(),
+            }],
         });
         this._barras.enable();
 
@@ -70,6 +91,8 @@ export default class ChromeosShelfExtension extends Extension {
         this._acordado.enable();
         this._luz = new Luz();
         this._luz.enable();
+        this._volumes = new Volumes();
+        this._volumes.enable();
         this._cantos = new Cantos(this._settings, {
             abrirLauncher: () => {
                 this._barras.principal.autohide.revelar();
@@ -86,7 +109,7 @@ export default class ChromeosShelfExtension extends Extension {
         this._celular = new Celular(this._settings, () => this._shelf.organizar());
         this._celular.enable();
         // Depois das mesas, para cada janela voltar à sua.
-        this._retomar = new Retomar(this._settings);
+        this._retomar = new Retomar(this._settings, this._reabridor);
         this._retomar.enable();
 
         // A barra já mostra os apps: a dash do overview seria repetida.
@@ -100,6 +123,8 @@ export default class ChromeosShelfExtension extends Extension {
     disable() {
         this._retomar.disable();
         this._retomar = null;
+        this._reabridor.disable();
+        this._reabridor = null;
         this._celular.disable();
         this._celular = null;
         this._mesas.disable();
@@ -110,6 +135,8 @@ export default class ChromeosShelfExtension extends Extension {
         this._resumo = null;
         this._cantos.disable();
         this._cantos = null;
+        this._volumes.disable();
+        this._volumes = null;
         this._luz.disable();
         this._luz = null;
         this._acordado.disable();
@@ -141,12 +168,17 @@ export default class ChromeosShelfExtension extends Extension {
 
         this._barras.disable();
         this._barras = null;
+        this._grupos = null;
         this._previas.destroy();
         this._previas = null;
         this._contadores.destroy();
         this._contadores = null;
         this._tote.disable();
         this._tote = null;
+        this._atalhos.disable();
+        this._atalhos = null;
+        this._texto.disable();
+        this._texto = null;
         this._troca.disable();
         this._troca = null;
         this._shelf.disable();

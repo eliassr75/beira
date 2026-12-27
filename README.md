@@ -18,6 +18,10 @@ Uma barra única na parte de baixo da tela, no estilo do ChromeOS, para o Ubuntu
 - Mostra prévias das janelas ao passar o mouse no ícone: clique para abrir ou feche pelo X.
 - Captura ou grava a tela por um botão ao lado da data, que também reúne downloads, capturas e gravações recentes, para abrir ou copiar.
 - Continua de onde parou: ao entrar na sessão, oferece reabrir os apps que estavam abertos, no mesmo lugar (opcional). Só o nome do app e a posição da janela são gravados, em `~/.local/state/chromeos-shelf/sessao.json`. O que volta dentro de cada app depende dele.
+- Guarda grupos de apps: arrume as janelas, guarde-as como grupo no launcher e abra tudo de novo com um clique, cada uma no seu lugar. Só o nome do app e a posição da janela são gravados, em `~/.local/share/chromeos-shelf/grupos.json`.
+- Copia o texto de um pedaço da tela, mesmo de imagens e vídeos (`Super+Shift+T`). A leitura é feita no seu computador, com o Tesseract, que se instala por um botão nas configurações da barra.
+- Mostra o volume de cada app que está tocando, na seta ao lado do volume geral.
+- Reúne todos os atalhos do teclado numa tela com busca (`Ctrl+Alt+/`), com as combinações que você mudou ou criou.
 - Dá nome às áreas de trabalho e mostra a atual ao lado do launcher (opcional). Ligada, a opção torna as áreas fixas; ao desligar, volta a configuração anterior.
 - Mostra a bateria do celular e envia arquivos para ele (opcional), com o [GSConnect](https://github.com/GSConnect/gnome-shell-extension-gsconnect) no computador e o KDE Connect no Android.
 - Guarda um histórico do que foi copiado (opcional, `Super+V`): textos, imagens e arquivos, só na memória. O que os gerenciadores de senha marcam como secreto fica de fora.
@@ -67,7 +71,7 @@ O instalador desliga a dock do Ubuntu, permite extensões de usuário no GNOME e
 
 ## Personalizar
 
-Clique com o botão direito numa área vazia da barra e escolha **Configurações da barra**: altura, tamanho dos ícones, ocultar automaticamente, tecla Super, prévias das janelas, encaixe de janelas, cantos da tela, pesquisa na web, calendário e clima, aviso de memória, programas em segundo plano, capturas e arquivos recentes, continuar de onde parou, mesas com nome, celular, histórico de cópias, posição dos apps, tamanho das notificações, cores do papel de parede, cor e opacidade.
+Clique com o botão direito numa área vazia da barra e escolha **Configurações da barra**: altura, tamanho dos ícones, ocultar automaticamente, tecla Super, prévias das janelas, encaixe de janelas, cantos da tela, pesquisa na web, calendário e clima, aviso de memória, programas em segundo plano, capturas e arquivos recentes, continuar de onde parou, mesas com nome, celular, leitor de texto, histórico de cópias, posição dos apps, tamanho das notificações, cores do papel de parede, cor e opacidade.
 
 ![Preferências](capturas/preferencias.png)
 

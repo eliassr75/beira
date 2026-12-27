@@ -9,6 +9,7 @@ import * as QuickSettings from 'resource:///org/gnome/shell/ui/quickSettings.js'
 import {Slider} from 'resource:///org/gnome/shell/ui/slider.js';
 
 import {dentroDoHorario, horaLegivel, intensidadeDaLuz, temperaturaDaLuz} from './logica.js';
+import {aoMontar, desistir} from './rapidas.js';
 
 const ICONE = 'night-light-symbolic';
 // O GNOME só aceita prévias de até 120 s: renovando antes, ela não acaba.
@@ -42,20 +43,13 @@ class ChromeosShelfBlocoDaLuz extends QuickSettings.QuickMenuToggle {
 // O do GNOME, ligado de dia, não muda nada até anoitecer; este aplica na hora.
 export class Luz {
     enable() {
-        // Logo depois do login, o GNOME ainda está montando os botões dele.
-        this._grade = Main.panel.statusArea.quickSettings.menu._grid;
-        this._grade.connectObject('child-added', () => this._montar(), this);
-        this._montar();
+        aoMontar('_nightLight', this, doGnome => this._montar(doGnome));
     }
 
-    _montar() {
+    _montar(doGnome) {
         const {quickSettings} = Main.panel.statusArea;
-        const [original] = quickSettings._nightLight?.quickSettingsItems ?? [];
-        if (!original?.get_parent())
-            return;
-        this._grade.disconnectObject(this);
-        this._doGnome = quickSettings._nightLight;
-        this._original = original;
+        this._doGnome = doGnome;
+        [this._original] = doGnome.quickSettingsItems;
         this._monitores = global.backend.get_monitor_manager();
         this._cor = new Gio.Settings({schema_id: 'org.gnome.settings-daemon.plugins.color'});
         this._bloco = new BlocoDaLuz(this._cor);
@@ -86,8 +80,7 @@ export class Luz {
     }
 
     disable() {
-        this._grade.disconnectObject(this);
-        this._grade = null;
+        desistir(this);
         if (!this._original)
             return;
         this._parar();

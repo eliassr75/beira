@@ -27,6 +27,7 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
         if (servicos)
             page.add(servicos);
         page.add(this._celular(settings));
+        page.add(this._texto());
         page.add(this._notificacoes(settings));
         page.add(this._aparencia(settings));
         page.add(this._restaurar(window));
@@ -147,25 +148,48 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
             GLib.file_test(GLib.build_filenamev([pasta, 'gnome-shell', 'extensions', GSCONNECT]), GLib.FileTest.IS_DIR));
         if (instalado)
             return group;
-        const linha = new Adw.ActionRow({
-            title: 'Conectar um Android',
-            subtitle: 'Instala o GSConnect neste computador. No celular, instale o app KDE Connect.',
-        });
+        group.add(this._instalar({
+            titulo: 'Conectar um Android',
+            subtitulo: 'Instala o GSConnect neste computador. No celular, instale o app KDE Connect.',
+            script: 'celular.sh',
+            pronto: 'Pronto. Saia da sessão e entre de novo; depois, pareie pelo app KDE Connect no celular.',
+        }));
+        return group;
+    }
+
+    _texto() {
+        const group = new Adw.PreferencesGroup({title: 'Copiar texto da tela'});
+        if (GLib.find_program_in_path('tesseract')) {
+            group.add(new Adw.ActionRow({
+                title: 'Leitor de texto instalado',
+                subtitle: 'Use Super+Shift+T ou o botão no menu de downloads e capturas. A leitura é feita neste computador.',
+            }));
+        } else {
+            group.add(this._instalar({
+                titulo: 'Leitor de texto',
+                subtitulo: 'Instala o Tesseract, com português e inglês (cerca de 10 MB). A leitura é feita neste computador.',
+                script: 'texto.sh',
+                pronto: 'Pronto. Use Super+Shift+T e arraste sobre o texto.',
+            }));
+        }
+        return group;
+    }
+
+    _instalar({titulo, subtitulo, script, pronto}) {
+        const linha = new Adw.ActionRow({title: titulo, subtitle: subtitulo});
         const botao = new Gtk.Button({label: 'Instalar', valign: Gtk.Align.CENTER});
         botao.connect('clicked', () => {
             botao.sensitive = false;
             linha.subtitle = 'Instalando…';
-            this._ferramenta(['celular.sh'], erro => {
+            this._ferramenta([script], erro => {
                 botao.sensitive = erro !== null;
                 botao.visible = erro !== null;
-                linha.subtitle = erro === null
-                    ? 'Pronto. Saia da sessão e entre de novo; depois, pareie pelo app KDE Connect no celular.'
+                linha.subtitle = erro === null ? pronto
                     : `Não foi possível instalar: ${GLib.markup_escape_text(erro, -1)}`;
             });
         });
         linha.add_suffix(botao);
-        group.add(linha);
-        return group;
+        return linha;
     }
 
     _janelas(settings) {

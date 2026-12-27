@@ -6,7 +6,7 @@ import {Painel} from './painel.js';
 
 export const Launcher = GObject.registerClass(
 class ChromeosShelfLauncher extends St.Button {
-    _init(settings) {
+    _init(settings, pecas) {
         super._init({
             style_class: 'chromeos-launcher',
             accessible_name: 'Aplicativos',
@@ -18,7 +18,7 @@ class ChromeosShelfLauncher extends St.Button {
                 y_align: Clutter.ActorAlign.CENTER,
             }),
         });
-        this._painel = new Painel(this, settings);
+        this._painel = new Painel(this, settings, pecas);
         this.connect('clicked', () => this._painel.alternar());
         this.connect('destroy', () => this._painel.destroy());
     }

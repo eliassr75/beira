@@ -33,8 +33,9 @@ const INCOMPLETO = /\.(crdownload|part|partial|download|tmp)$/i;
 // Downloads, capturas e gravações recentes, num botão ao lado da data. As pastas só são
 // lidas quando o menu abre.
 export class Tote {
-    constructor(settings, aoMudar) {
+    constructor(settings, aoMudar, copiarTexto) {
         this._settings = settings;
+        this._copiarTexto = copiarTexto;
         this._aoMudar = aoMudar;
         this._botao = null;
         this._downloads = [];
@@ -74,6 +75,7 @@ export class Tote {
             style_class: 'chromeos-tote-lista', orientation: Clutter.Orientation.VERTICAL, x_expand: true,
         });
         this._conteudo.add_child(this._botoesDeCaptura());
+        this._conteudo.add_child(this._botaoDeTexto());
         this._conteudo.add_child(this._vazio);
         this._conteudo.add_child(this._secoes);
         this._botao.menu.box.add_child(this._conteudo);
@@ -95,17 +97,31 @@ export class Tote {
         fila.layout_manager.homogeneous = true;
         this._novas = [['Capturar tela', 'camera-photo-symbolic', FOTO],
             ['Gravar tela', 'camera-video-symbolic', VIDEO]].map(([texto, icone, modo]) => {
-            const caixa = new St.BoxLayout({style_class: 'chromeos-tote-linha', x_align: Clutter.ActorAlign.CENTER});
-            caixa.add_child(new St.Icon({icon_name: icone, icon_size: 16}));
-            caixa.add_child(new St.Label({text: texto, y_align: Clutter.ActorAlign.CENTER}));
-            const botao = new St.Button({
-                style_class: 'chromeos-tote-nova', child: caixa, can_focus: true, x_expand: true, accessible_name: texto,
-            });
-            botao.connect('clicked', () => this._capturar(modo));
+            const botao = this._botaoNovo(texto, icone, () => this._capturar(modo));
             fila.add_child(botao);
             return botao;
         });
         return fila;
+    }
+
+    _botaoDeTexto() {
+        const fila = new St.BoxLayout({style_class: 'chromeos-tote-novas', x_expand: true});
+        fila.add_child(this._botaoNovo('Copiar texto da tela', 'insert-text-symbolic', () => {
+            this._botao.menu.close(false);
+            this._copiarTexto();
+        }));
+        return fila;
+    }
+
+    _botaoNovo(texto, icone, acao) {
+        const caixa = new St.BoxLayout({style_class: 'chromeos-tote-linha', x_align: Clutter.ActorAlign.CENTER});
+        caixa.add_child(new St.Icon({icon_name: icone, icon_size: 16}));
+        caixa.add_child(new St.Label({text: texto, y_align: Clutter.ActorAlign.CENTER}));
+        const botao = new St.Button({
+            style_class: 'chromeos-tote-nova', child: caixa, can_focus: true, x_expand: true, accessible_name: texto,
+        });
+        botao.connect('clicked', acao);
+        return botao;
     }
 
     _capturar(modo) {

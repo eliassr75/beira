@@ -432,3 +432,57 @@ export function quandoComeca({date, end}, agora) {
     return oDiaTodo ? `${nome}, o dia todo`
         : `${nome}, ${date.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'})}`;
 }
+
+// ---- Grupos de apps ----
+
+export function lerGrupos(texto) {
+    const dados = JSON.parse(texto);
+    if (!Array.isArray(dados?.grupos))
+        throw new Error('formato desconhecido');
+    return dados.grupos.filter(g => typeof g?.nome === 'string' && g.nome.trim())
+        .map(g => ({nome: g.nome, janelas: lerSessao(JSON.stringify(g))}))
+        .filter(g => g.janelas.length);
+}
+
+export function nomeDeGrupoNovo(nomes) {
+    for (let n = 1; ; n++) {
+        if (!nomes.includes(`Grupo ${n}`))
+            return `Grupo ${n}`;
+    }
+}
+
+const semAcento = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+// Cada palavra buscada precisa começar uma palavra do texto.
+export function combina(texto, busca) {
+    const palavras = semAcento(texto).split(/[^\p{L}\p{N}]+/u);
+    const buscadas = semAcento(busca).split(/\s+/).filter(b => b);
+    return buscadas.length > 0 && buscadas.every(b => palavras.some(p => p.startsWith(b)));
+}
+
+// ---- Atalhos ----
+
+const TECLAS = {
+    Primary: 'Ctrl', Control: 'Ctrl', Ctrl: 'Ctrl', Left: '←', Right: '→', Up: '↑', Down: '↓',
+    space: 'Espaço', slash: '/', Escape: 'Esc', Return: 'Enter', Print: 'Print Screen', Page_Up: 'Page Up',
+    Page_Down: 'Page Down', Above_Tab: 'Tecla acima do Tab', equal: '=', minus: '-', plus: '+', comma: ',',
+    period: '.', BackSpace: 'Backspace',
+};
+const ORDEM = ['Super', 'Ctrl', 'Alt', 'Shift'];
+
+// '<Super><Shift>t' vira ['Super', 'Shift', 'T'].
+export function teclasDoAtalho(atalho) {
+    const nome = t => TECLAS[t] ?? (t.length === 1 ? t.toUpperCase() : t);
+    const modificadores = [...atalho.matchAll(/<([^>]+)>/g)].map(m => nome(m[1]))
+        .sort((a, b) => ORDEM.indexOf(a) - ORDEM.indexOf(b));
+    const tecla = atalho.replace(/<[^>]+>/g, '');
+    return tecla ? [...modificadores, nome(tecla)] : modificadores;
+}
+
+// As teclas de multimídia têm desenho próprio no teclado: fica a combinação.
+export const atalhoPrincipal = atalhos => atalhos.find(a => a && !a.includes('XF86')) ?? null;
+
+// ---- Texto da tela ----
+
+export const arrumarTexto = texto => texto.replace(/\f/g, '').split('\n').map(l => l.trimEnd())
+    .join('\n').replace(/\n{3,}/g, '\n\n').trim();

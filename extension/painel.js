@@ -13,7 +13,8 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {BuscaDeArquivos} from './arquivos.js';
 import {calcular} from './conta.js';
-import {emLinhas, enderecoDeSite, pesquisaNaWeb} from './logica.js';
+import {combina, emLinhas, enderecoDeSite, pesquisaNaWeb} from './logica.js';
+import {SecaoDeGrupos} from './secaogrupos.js';
 
 const COLUNAS = 5;
 const MOTORES = ['google', 'duckduckgo', 'bing', 'none'];
@@ -30,8 +31,10 @@ const SETAS = new Map([
 
 // Painel de apps que abre acima do launcher, com busca.
 export class Painel {
-    constructor(launcher, settings) {
+    constructor(launcher, settings, {grupos, acoes}) {
         this._launcher = launcher;
+        this._grupos = grupos;
+        this._acoesDaBarra = acoes;
         this._settings = settings;
         this._arquivos = new BuscaDeArquivos(settings);
         this._apps = Shell.AppSystem.get_default();
@@ -108,6 +111,10 @@ export class Painel {
         this._achados = new St.BoxLayout({
             orientation: Clutter.Orientation.VERTICAL, x_expand: true, visible: false,
         });
+        this._secaoGrupos = new SecaoDeGrupos(this._grupos, {
+            titulo: 'Grupos de apps', fechar: () => this.menu.close(),
+        });
+        this._inicio.add_child(this._secaoGrupos.ator);
         this._lista.add_child(this._inicio);
         this._lista.add_child(this._achados);
         this._conteudo.add_child(this._busca);
@@ -123,6 +130,7 @@ export class Painel {
             this._launcher.add_style_class_name('aberto');
             this._acoes.forceUpdate();
             this._dimensionar();
+            this._secaoGrupos.cancelar();
             this._preencher();
             this._rolagem.vadjustment.value = 0;
             this._busca.grab_key_focus();
@@ -145,6 +153,13 @@ export class Painel {
             return Clutter.EVENT_PROPAGATE;
         const texto = this._busca.clutter_text;
         const tecla = evento.get_key_symbol();
+        if (this._secaoGrupos.editando) {
+            if (tecla !== Clutter.KEY_Escape)
+                return Clutter.EVENT_PROPAGATE;
+            this._secaoGrupos.cancelar();
+            this._busca.grab_key_focus();
+            return Clutter.EVENT_STOP;
+        }
         if (tecla === Clutter.KEY_Escape && this._busca.text) {
             this._busca.set_text('');
             this._busca.grab_key_focus();
@@ -314,6 +329,13 @@ export class Painel {
             this._resultados.push(linha);
         }
 
+        for (const grupo of this._grupos.lista.filter(g => combina(g.nome, texto))) {
+            const linha = this._botaoDaLinha('view-grid-symbolic', grupo.nome,
+                () => this._grupos.abrir(grupo).catch(e => console.error(e)), 'Abrir o grupo');
+            this._achados.add_child(linha);
+            this._resultados.push(linha);
+        }
+
         const uso = Shell.AppUsage.get_default();
         const apps = Shell.AppSystem.search(texto)
             .flatMap(grupo => grupo.sort((a, b) => uso.compare(a, b)))
@@ -326,6 +348,8 @@ export class Painel {
         const linhas = this._acoes.getMatchingActions(texto.toLowerCase().split(/\s+/)).map(id =>
             this._botaoDaLinha(this._acoes.getIconName(id), this._acoes.getName(id),
                 () => this._acoes.activateAction(id)));
+        linhas.push(...this._acoesDaBarra.filter(a => combina(`${a.nome} ${a.termos}`, texto))
+            .map(a => this._botaoDaLinha(a.icone, a.nome, a.acao)));
         const web = pesquisaNaWeb(MOTORES[this._settings.get_enum('web-search')], texto);
         if (web) {
             linhas.push(this._botaoDaLinha('web-browser-symbolic',
