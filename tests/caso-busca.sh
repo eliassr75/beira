@@ -1,4 +1,4 @@
-L="$EXT._launcher"; N="$L._painel"; M="$N.menu"; S="$EXT._settings"
+L="$EXT._barras.principal.launcher"; N="$L._painel"; M="$N.menu"; S="$EXT._settings"
 gjs -m "$RAIZ/tests/arquivos-falso.js" >"$SAIDA/consultas.txt" 2>&1 & FALSO=$!
 js 'global.vk=global.stage.context.get_backend().get_default_seat().create_virtual_device(imports.gi.Clutter.InputDeviceType.KEYBOARD_DEVICE); 1' >/dev/null
 tecla(){ js "global.vk.notify_keyval(global.get_current_time(),imports.gi.Clutter.KEY_$1,1); global.vk.notify_keyval(global.get_current_time(),imports.gi.Clutter.KEY_$1,0)" >/dev/null; sleep .4; }

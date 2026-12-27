@@ -15,8 +15,9 @@ const ESPERA_JANELAS = 100;
 
 // Esconde a barra quando uma janela passa por cima dela; a borda da tela a revela.
 export class AutoHide {
-    constructor(settings) {
+    constructor(settings, barra) {
         this._settings = settings;
+        this._barra = barra;
         this._ligado = false;
         // Outra parte da barra pode pedir que ela continue visível.
         this.segurar = () => false;
@@ -48,9 +49,9 @@ export class AutoHide {
         this._janelasId = 0;
 
         this._reservarEspaco(false);
-        Main.layoutManager.panelBox.clip_to_allocation = true;
-        Main.panel.track_hover = true;
-        Main.panel.connectObject('notify::hover', () => this._hoverMudou(), this);
+        this._barra.caixa.clip_to_allocation = true;
+        this._barra.painel.track_hover = true;
+        this._barra.painel.connectObject('notify::hover', () => this._hoverMudou(), this);
 
         this._borda = new St.Widget({name: 'chromeos-shelf-borda', reactive: true, visible: false});
         this._borda.connect('enter-event', () => {
@@ -74,14 +75,17 @@ export class AutoHide {
             'showing', () => this._atualizar(true), 'hidden', agendar, this);
         this._settings.connectObject('changed::shelf-height', agendar, this._borda);
 
-        // Atalhos de teclado abrem os menus mesmo com a barra oculta.
+        // Atalhos de teclado abrem os menus mesmo com a barra oculta. Só a
+        // barra principal tem esses menus.
         this._injections = new InjectionManager();
         const autohide = this;
-        this._injections.overrideMethod(Panel.Panel.prototype, '_toggleMenu',
-            original => function (indicator) {
-                autohide._revelar(false);
-                original.call(this, indicator);
-            });
+        if (this._barra.principal) {
+            this._injections.overrideMethod(Panel.Panel.prototype, '_toggleMenu',
+                original => function (indicator) {
+                    autohide._revelar(false);
+                    original.call(this, indicator);
+                });
+        }
 
         this._atualizar(true);
     }
@@ -101,28 +105,28 @@ export class AutoHide {
         global.display.disconnectObject(this);
         Main.overview.disconnectObject(this);
         Main.layoutManager.disconnectObject(this);
-        Main.panel.disconnectObject(this);
+        this._barra.painel.disconnectObject(this);
         this._settings.disconnectObject(this._borda);
         this._borda.destroy();
         this._borda = null;
 
-        Main.panel.track_hover = false;
-        Main.panel.remove_transition('translation-y');
-        Main.panel.translation_y = 0;
-        Main.layoutManager.panelBox.clip_to_allocation = false;
+        this._barra.painel.track_hover = false;
+        this._barra.painel.remove_transition('translation-y');
+        this._barra.painel.translation_y = 0;
+        this._barra.caixa.clip_to_allocation = false;
         this._reservarEspaco(true);
     }
 
     _reservarEspaco(reservar) {
         const lm = Main.layoutManager;
-        const dados = lm._trackedActors[lm._findActor(lm.panelBox)];
+        const dados = lm._trackedActors[lm._findActor(this._barra.caixa)];
         if (dados)
             dados.affectsStruts = reservar;
         lm._queueUpdateRegions();
     }
 
     _posicionarBorda() {
-        const m = Main.layoutManager.primaryMonitor;
+        const m = this._barra.monitor;
         if (!m)
             return;
         this._borda.set_position(m.x, m.y + m.height - 2);
@@ -130,7 +134,7 @@ export class AutoHide {
     }
 
     _hoverMudou() {
-        if (Main.panel.hover)
+        if (this._barra.painel.hover)
             this._revelada = true;
         else
             this._agendarSaida();
@@ -157,7 +161,7 @@ export class AutoHide {
             if (Main.actionMode & Shell.ActionMode.POPUP || this.segurar())
                 return GLib.SOURCE_CONTINUE;
             this._saidaId = 0;
-            if (!Main.panel.hover) {
+            if (!this._barra.painel.hover) {
                 this._revelada = false;
                 this._atualizar(true);
             }
@@ -177,10 +181,10 @@ export class AutoHide {
     }
 
     _coberta() {
-        const {panelBox} = Main.layoutManager;
+        const {caixa} = this._barra;
         const barra = new Mtk.Rectangle({
-            x: panelBox.x, y: panelBox.y,
-            width: panelBox.width, height: panelBox.height,
+            x: caixa.x, y: caixa.y,
+            width: caixa.width, height: caixa.height,
         });
         return global.get_window_actors().some(({meta_window: w}) =>
             w && !w.minimized && !w.skip_taskbar &&
@@ -191,14 +195,14 @@ export class AutoHide {
 
     _atualizar(animar) {
         const mostrar = Main.overview.visible || this._revelada || !this._coberta();
-        const destino = mostrar ? 0 : Main.panel.height;
+        const destino = mostrar ? 0 : this._barra.painel.height;
         this._borda.visible = !mostrar;
         if (!animar) {
-            Main.panel.remove_transition('translation-y');
-            Main.panel.translation_y = destino;
+            this._barra.painel.remove_transition('translation-y');
+            this._barra.painel.translation_y = destino;
             return;
         }
-        Main.panel.ease({
+        this._barra.painel.ease({
             translation_y: destino,
             duration: DURACAO,
             mode: Clutter.AnimationMode.EASE_OUT_QUAD,

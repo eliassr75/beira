@@ -1,4 +1,4 @@
-BOX='Main.layoutManager.panelBox'; P='Main.panel'; S="$EXT._settings"; APPS="$EXT._apps"
+BOX='Main.layoutManager.panelBox'; P='Main.panel'; S="$EXT._settings"; APPS="$EXT._barras.principal.apps"
 AREA='let w=Main.layoutManager.getWorkAreaForMonitor(0); [w.y,w.height].join()'
 js 'const C=imports.gi.Clutter; global.vp=global.stage.context.get_backend().get_default_seat().create_virtual_device(C.InputDeviceType.POINTER_DEVICE); 1' >/dev/null
 mouse(){ js "global.vp.notify_absolute_motion(global.get_current_time(),$1,$2-3); global.vp.notify_absolute_motion(global.get_current_time(),$1,$2)" >/dev/null; }
@@ -6,11 +6,11 @@ direito(){ js 'global.vp.notify_button(global.get_current_time(),3,1)' >/dev/nul
 mouse 600 400
 # menu de contexto
 mouse 400 1056; sleep .3; direito; sleep .7; foto menu-barra
-afirma 'botao direito abre o menu acima da barra' "let m=$EXT._menu.menu; let [,y]=m.actor.get_transformed_position(); m.isOpen && y>800 && y+m.actor.height<=1040" true
-js "$EXT._menu.menu.close()" >/dev/null; mouse 600 400; sleep .4
+afirma 'botao direito abre o menu acima da barra' "let m=$EXT._barras.principal._menu.menu; let [,y]=m.actor.get_transformed_position(); m.isOpen && y>800 && y+m.actor.height<=1040" true
+js "$EXT._barras.principal._menu.menu.close()" >/dev/null; mouse 600 400; sleep .4
 # posicao
 js "$S.set_string('apps-position','left')" >/dev/null; sleep .8; foto esquerda
-afirma 'apps a esquerda, depois do launcher' "[$P._leftBox.contains($APPS),$APPS.get_transformed_position()[0]>=$EXT._launcher.width,$APPS.get_transformed_position()[0]<100].join()" true,true,true
+afirma 'apps a esquerda, depois do launcher' "[$P._leftBox.contains($APPS),$APPS.get_transformed_position()[0]>=$EXT._barras.principal.launcher.width,$APPS.get_transformed_position()[0]<100].join()" true,true,true
 js "$S.set_string('apps-position','center')" >/dev/null; sleep .5
 afirma 'apps voltam ao centro' "$P._centerBox.contains($APPS)" true
 # cor e transparencia

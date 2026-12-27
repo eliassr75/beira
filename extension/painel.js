@@ -132,7 +132,8 @@ export class Painel {
 
     _dimensionar() {
         const {scaleFactor} = St.ThemeContext.get_for_stage(global.stage);
-        const {height} = Main.layoutManager.getWorkAreaForMonitor(Main.layoutManager.primaryIndex);
+        const {height} = Main.layoutManager.getWorkAreaForMonitor(
+            Main.layoutManager.findIndexForActor(this._launcher));
         const altura = Math.min(ALTURA, Math.floor(height / scaleFactor) - 80);
         this._conteudo.style = `width: ${LARGURA}px; height: ${altura}px;`;
     }

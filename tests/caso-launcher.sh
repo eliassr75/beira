@@ -1,4 +1,4 @@
-L="$EXT._launcher"; N="$L._painel"; M="$N.menu"; S="$EXT._settings"; P='Main.panel'
+L="$EXT._barras.principal.launcher"; N="$L._painel"; M="$N.menu"; S="$EXT._settings"; P='Main.panel'
 js 'const C=imports.gi.Clutter; let s=global.stage.context.get_backend().get_default_seat(); global.vp=s.create_virtual_device(C.InputDeviceType.POINTER_DEVICE); global.vk=s.create_virtual_device(C.InputDeviceType.KEYBOARD_DEVICE); 1' >/dev/null
 mouse(){ js "global.vp.notify_absolute_motion(global.get_current_time(),$1,$2-3); global.vp.notify_absolute_motion(global.get_current_time(),$1,$2)" >/dev/null; }
 botao(){ js "global.vp.notify_button(global.get_current_time(),$1,1)" >/dev/null; js "global.vp.notify_button(global.get_current_time(),$1,0)" >/dev/null; }

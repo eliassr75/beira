@@ -129,3 +129,13 @@ export function lerFixados(json) {
             (i.tipo === 'texto' || i.tipo === 'arquivo' && typeof i.chave === 'string'))
         .map(({tipo, texto, chave}) => ({tipo, texto, chave: tipo === 'texto' ? texto : chave}));
 }
+
+export function minutosRestantes(segundos) {
+    return Math.max(1, Math.ceil(segundos / 60));
+}
+
+export function textoDoContador(quantidade) {
+    if (!Number.isFinite(quantidade) || quantidade <= 0)
+        return '';
+    return quantidade > 99 ? '99+' : String(Math.floor(quantidade));
+}

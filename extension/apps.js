@@ -7,18 +7,34 @@ import St from 'gi://St';
 import * as Dash from 'resource:///org/gnome/shell/ui/dash.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {acaoDoClique, tamanhoDoIcone} from './logica.js';
+import {acaoDoClique, tamanhoDoIcone, textoDoContador} from './logica.js';
 
 // Espaço em volta de cada ícone; acompanha o padding e a margem do CSS.
 const FOLGA = 12;
 
 const ShelfIcon = GObject.registerClass(
 class ChromeosShelfIcon extends Dash.DashIcon {
-    _init(app) {
+    _init(app, contadores) {
         super._init(app);
+        this._contadores = contadores;
+        this._selo = new St.Label({
+            style_class: 'chromeos-selo', x_expand: true, y_expand: true,
+            x_align: Clutter.ActorAlign.END, y_align: Clutter.ActorAlign.START,
+        });
+        this._iconContainer.add_child(this._selo);
+        contadores.connectObject('mudou', (_c, id) => {
+            if (id === null || id === app.get_id())
+                this._contar();
+        }, this);
+        this._contar();
         const tracker = Shell.WindowTracker.get_default();
         tracker.connectObject('notify::focus-app', () => this._marcarFoco(), this);
         this._marcarFoco();
+    }
+
+    _contar() {
+        this._selo.text = textoDoContador(this._contadores.de(this.app.get_id()));
+        this._selo.visible = this._selo.text !== '';
     }
 
     _marcarFoco() {
@@ -65,8 +81,10 @@ class ChromeosShelfIcon extends Dash.DashIcon {
 // Reaproveita a dash do GNOME: favoritos, abertos, separador, dicas e arrastar.
 export const AppList = GObject.registerClass(
 class ChromeosShelfApps extends Dash.Dash {
-    _init(settings, previas) {
+    _init(settings, previas, contadores, barra) {
         super._init();
+        this._barra = barra;
+        this._contadores = contadores;
         this._previas = previas;
         this.name = 'chromeosShelfApps';
         this._background.hide();
@@ -77,7 +95,7 @@ class ChromeosShelfApps extends Dash.Dash {
         this._settings.connectObject('changed::icon-size',
             () => this._adjustIconSize(), this);
         // O espaço livre muda quando a bandeja ou o status mudam de largura.
-        Main.panel._rightBox.connectObject('notify::width',
+        barra.direita.connectObject('notify::width',
             () => this._queueRedisplay(), this);
         global.display.connectObject('workareas-changed',
             () => this._queueRedisplay(), this);
@@ -94,7 +112,7 @@ class ChromeosShelfApps extends Dash.Dash {
 
     _createAppItem(app) {
         const item = new Dash.DashItemContainer();
-        const icone = new ShelfIcon(app);
+        const icone = new ShelfIcon(app, this._contadores);
         icone.connect('menu-state-changed',
             (o, aberto) => this._itemMenuStateChanged(item, aberto));
         item.setChild(icone);
@@ -112,8 +130,8 @@ class ChromeosShelfApps extends Dash.Dash {
     }
 
     _larguraLivre() {
-        const largura = Main.layoutManager.primaryMonitor?.width ?? 0;
-        const {_leftBox: esquerda, _rightBox: direita} = Main.panel;
+        const {esquerda, direita, monitor} = this._barra;
+        const largura = monitor?.width ?? 0;
         const natural = ator => ator.get_preferred_width(-1)[1];
         // Com o centro vazio, o painel dá a cada lado no máximo metade da tela.
         if (esquerda.contains(this))

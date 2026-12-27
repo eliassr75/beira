@@ -1,6 +1,6 @@
 BOX='Main.layoutManager.panelBox'; P='Main.panel'
 AREA='let w=Main.layoutManager.getWorkAreaForMonitor(0); [w.x,w.y,w.width,w.height].join()'
-APPS="$EXT._apps"; ITENS="$APPS._box.get_children().filter(c=>c.child?.app)"
+APPS="$EXT._barras.principal.apps"; ITENS="$APPS._box.get_children().filter(c=>c.child?.app)"
 afirma 'favoritos em ordem, inexistente ignorado' "$ITENS.map(c=>c.child.app.get_id()).join()" org.gnome.Nautilus.desktop,org.gnome.Settings.desktop
 janela org.cros.Um 1; sleep 3
 UM="$ITENS.find(c=>c.child.app.get_windows().some(w=>w.title.startsWith('org.cros.Um')))"

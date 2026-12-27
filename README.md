@@ -19,6 +19,9 @@ Uma barra única na parte de baixo da tela, no estilo do ChromeOS, para o Ubuntu
 - Guarda um histórico do que foi copiado (opcional, `Super+V`): textos, imagens e arquivos, só na memória. O que os gerenciadores de senha marcam como secreto fica de fora.
 - Fixa textos e arquivos que você cola sempre. Só eles são gravados em disco, sem criptografia, em `~/.local/share/chromeos-shelf/fixados.json`: não fixe senhas.
 - Tem uma aba de emojis no mesmo `Super+V`, com busca em português.
+- Tem um modo foco nas configurações rápidas: silencia as notificações por 25 ou 50 minutos e mostra o tempo na barra.
+- Mostra o número de mensagens não lidas no ícone dos apps que o informam (opcional).
+- Aparece em todos os monitores (opcional). Nos secundários, mostra o launcher, os apps e a hora.
 - Minimiza e restaura cada janela na direção do seu ícone na barra.
 - Mostra as notificações no canto inferior direito, logo acima da barra.
 - Acompanha o modo claro e o escuro.
@@ -74,7 +77,8 @@ Em **Configurações da barra**, use **Restaurar visual original**. Se a tela fi
 ## Limitações
 
 - Só foi testada no Ubuntu 26.04 com GNOME 50.1 e Wayland.
-- Aparece apenas no monitor principal.
+- A bandeja, as configurações rápidas e o calendário ficam só na barra do monitor principal.
+- O uso em vários monitores foi testado apenas com monitores virtuais.
 
 ## Testes
 

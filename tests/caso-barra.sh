@@ -14,7 +14,7 @@ js "let B=Object.getPrototypeOf($P.statusArea.dateMenu.constructor); let b=new B
 afirma 'bandeja nova abre para cima' "$P.statusArea.teste?.menu._boxPointer._userArrowSide" 2
 js "$P.statusArea.teste?.destroy()" >/dev/null
 
-APPS="$EXT._apps"; ITENS="$APPS._box.get_children().filter(c=>c.child?.app)"
+APPS="$EXT._barras.principal.apps"; ITENS="$APPS._box.get_children().filter(c=>c.child?.app)"
 js "$P.toggleQuickSettings()" >/dev/null; sleep .7; foto status; js "$P.closeQuickSettings()" >/dev/null; sleep .4
 js "$P.toggleCalendar()" >/dev/null; sleep .7; foto calendario; js "$P.closeCalendar()" >/dev/null; sleep .4
 gdbus call --session --dest org.freedesktop.Notifications --object-path /org/freedesktop/Notifications --method org.freedesktop.Notifications.Notify Teste 0 '' 'Notificação de teste' 'Corpo da mensagem' '[]' '{"urgency": <byte 2>}' 5000 >/dev/null; sleep 1; foto notificacao

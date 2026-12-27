@@ -1,4 +1,4 @@
-S="$EXT._settings"; APPS="$EXT._apps"; P='Main.panel'
+S="$EXT._settings"; APPS="$EXT._barras.principal.apps"; P='Main.panel'
 W="global.get_window_actors().map(a=>a.meta_window).find(w=>w.title==='org.cros.Um 0')"
 ICONE="$APPS._box.get_children().find(c=>c.child?.app?.get_windows().includes(w)).child.icon.icon"
 # a geometria informada bate com o icone (descontando a barra recolhida)?
@@ -9,6 +9,7 @@ afirma 'janela conhece o seu icone' "$CERTO" true
 MEIO="global.meio=null; let w=$W; let a=w.get_compositor_private(); let [,g]=w.get_icon_geometry(); let ac=global.window_manager; w.minimize(); imports.gi.GLib.timeout_add(0,300,()=>{global.meio=[Math.abs(a.x-g.x)<60,Math.abs(a.y-g.y)<60].join(); return false}); 1"
 js "$MEIO" >/dev/null; sleep .9; afirma 'minimiza em direcao ao icone' 'global.meio' true,true
 js "$W.unminimize()" >/dev/null; sleep .8
+for _ in $(seq 20); do [ "$(val "$W.get_compositor_private().scale_x")" = 1 ] && break; sleep .2; done
 afirma 'restaura no lugar' "let a=$W.get_compositor_private(); [a.scale_x,a.opacity].join()" 1,255
 janela org.cros.Dois 1; sleep 2.5
 afirma 'icone andou com outro app aberto' "$CERTO" true

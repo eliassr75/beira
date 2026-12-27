@@ -2,13 +2,14 @@ import GLib from 'gi://GLib';
 import Mtk from 'gi://Mtk';
 import Shell from 'gi://Shell';
 
-import * as Main from 'resource:///org/gnome/shell/ui/main.js';
-
 // Informa a cada janela onde está o seu ícone, para a animação de minimizar
 // ir até ele. Sem isso, o Shell usa o canto superior esquerdo.
 export class Destinos {
-    constructor(apps) {
+    constructor(apps, barra, cuida) {
         this._apps = apps;
+        this._barra = barra;
+        // Com uma barra por monitor, cada uma responde pelas janelas do seu.
+        this._cuida = cuida;
         this._id = 0;
     }
 
@@ -22,27 +23,43 @@ export class Destinos {
             'child-added', (_box, item) => observar(item),
             'notify::allocation', agendar, this);
         this._apps.connectObject('notify::allocation', agendar, this);
-        Main.layoutManager.panelBox.connectObject('notify::allocation', agendar, this);
+        this._barra.caixa.connectObject('notify::allocation', agendar, this);
         Shell.WindowTracker.get_default().connectObject('tracked-windows-changed', agendar, this);
+        global.display.connectObject('window-entered-monitor', agendar, this);
+        // Ao encerrar a sessão, os ícones somem antes desta passada.
+        this._apps.connectObject('destroy', () => {
+            this._cancelar();
+            this._encerrando = true;
+        }, this);
         this._agendar();
     }
 
-    disable() {
+    _cancelar() {
         if (this._id)
             GLib.source_remove(this._id);
         this._id = 0;
+    }
+
+    disable() {
+        this._cancelar();
         const {_box: box} = this._apps;
         box.get_children().forEach(item => item.disconnectObject(this));
         box.disconnectObject(this);
         this._apps.disconnectObject(this);
-        Main.layoutManager.panelBox.disconnectObject(this);
+        this._barra.caixa.disconnectObject(this);
+        global.display.disconnectObject(this);
         Shell.WindowTracker.get_default().disconnectObject(this);
-        global.get_window_actors().forEach(a => a.meta_window?.set_icon_geometry(null));
+        global.get_window_actors().map(a => a.meta_window).filter(w => w && this._cuida(w))
+            .forEach(w => w.set_icon_geometry(null));
+    }
+
+    atualizar() {
+        this._agendar();
     }
 
     // Espera o layout terminar e junta mudanças seguidas numa só passada.
     _agendar() {
-        if (this._id)
+        if (this._id || this._encerrando)
             return;
         this._id = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
             this._id = 0;
@@ -63,11 +80,11 @@ export class Destinos {
             const destino = new Mtk.Rectangle({
                 x: Math.round(x),
                 // Com a barra recolhida, vale a posição que ela tem quando aparece.
-                y: Math.round(y - Main.panel.translation_y),
+                y: Math.round(y - this._barra.painel.translation_y),
                 width: Math.round(width),
                 height: Math.round(height),
             });
-            child.app.get_windows().forEach(w => w.set_icon_geometry(destino));
+            child.app.get_windows().filter(w => this._cuida(w)).forEach(w => w.set_icon_geometry(destino));
         }
     }
 }

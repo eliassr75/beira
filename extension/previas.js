@@ -133,7 +133,7 @@ export class Previas {
     }
 
     _mostrar() {
-        const monitor = Main.layoutManager.primaryMonitor;
+        const monitor = Main.layoutManager.findMonitorForActor(this._icone);
         const janelas = this._janelas(this._icone);
         if (!monitor || janelas.length === 0) {
             this.fechar();
@@ -161,7 +161,7 @@ export class Previas {
     }
 
     _posicionar() {
-        const monitor = Main.layoutManager.primaryMonitor;
+        const monitor = Main.layoutManager.findMonitorForActor(this._icone);
         const {scaleFactor} = St.ThemeContext.get_for_stage(global.stage);
         const [, , largura, altura] = this._caixa.get_preferred_size();
         const [x] = this._icone.get_transformed_position();
@@ -170,7 +170,7 @@ export class Previas {
         const maximo = monitor.x + monitor.width - largura - margem;
         this._caixa.set_position(
             Math.round(Math.max(monitor.x + margem, Math.min(centro, maximo))),
-            Math.round(Main.layoutManager.panelBox.y - altura - DISTANCIA * scaleFactor));
+            Math.round(monitor.y + monitor.height - Main.panel.height - altura - DISTANCIA * scaleFactor));
     }
 
     _cartao(janela, largura) {

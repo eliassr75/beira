@@ -8,10 +8,10 @@ const MODOS = Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW;
 
 // Opção para a tecla Super abrir o launcher no lugar da visão geral.
 export class TeclaSuper {
-    constructor(settings, launcher, autohide) {
+    // `barras` devolve [{monitor, launcher, autohide}], com a principal primeiro.
+    constructor(settings, barras) {
         this._settings = settings;
-        this._launcher = launcher;
-        this._autohide = autohide;
+        this._barras = barras;
         this._original = 0;
     }
 
@@ -58,17 +58,20 @@ export class TeclaSuper {
     _aoTocar() {
         if (this._acessibilidade.get_boolean('stickykeys-enable'))
             return;
-        const painel = this._launcher.painel;
-        if (painel.menu.isOpen) {
-            painel.menu.close();
+        const barras = this._barras();
+        const aberto = barras.map(b => b.launcher.painel.menu).find(menu => menu.isOpen);
+        const atual = global.display.get_current_monitor();
+        const {launcher, autohide} = barras.find(b => b.monitor === atual) ?? barras[0];
+        if (aberto) {
+            aberto.close();
         } else if (Main.actionMode === Shell.ActionMode.POPUP) {
             // Outro menu está aberto.
-        } else if (Main.overview.visible || !this._launcher.mapped) {
+        } else if (Main.overview.visible || !launcher.mapped) {
             // Em tela cheia não há barra para o painel acompanhar.
             Main.overview.toggle();
         } else {
-            this._autohide.revelar();
-            painel.menu.open();
+            autohide.revelar();
+            launcher.painel.menu.open();
         }
     }
 }

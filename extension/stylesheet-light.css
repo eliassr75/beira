@@ -129,6 +129,14 @@
 .chromeos-emoji:hover, .chromeos-emoji:focus, .chromeos-emoji:checked { background-color: #dfe6f3; }
 .chromeos-emojis-nome { padding: 6px 6px 0 6px; height: 1.4em; color: #5b5e66; }
 
+.chromeos-foco { spacing: 6px; }
+#panel.chromeos-shelf .chromeos-relogio { padding: 0 12px; }
+.chromeos-selo {
+  min-width: 10px; padding: 0 3px; border-radius: 999px;
+  background-color: #d93025; color: white;
+  font-size: 10px; font-weight: 700; text-align: center;
+}
+
 /* Contraste sobre uma cor escolhida pelo usuário */
 #panel.chromeos-shelf.texto-claro .panel-button, #panel.chromeos-shelf.texto-claro:overview .panel-button, #panel.chromeos-shelf.texto-claro .panel-button.clock-display .clock { color: #e3e2e6; }
 #panel.chromeos-shelf.texto-claro .system-status-icon { color: #e3e2e6 !important; }

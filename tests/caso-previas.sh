@@ -1,4 +1,4 @@
-V="$EXT._previas"; APPS="$EXT._apps"; S="$EXT._settings"; P='Main.panel'; C="$V._cartoes"
+V="$EXT._previas"; APPS="$EXT._barras.principal.apps"; S="$EXT._settings"; P='Main.panel'; C="$V._cartoes"
 js 'const C=imports.gi.Clutter; global.vp=global.stage.context.get_backend().get_default_seat().create_virtual_device(C.InputDeviceType.POINTER_DEVICE); 1' >/dev/null
 mouse(){ js "global.vp.notify_absolute_motion(global.get_current_time(),$1,$2-3); global.vp.notify_absolute_motion(global.get_current_time(),$1,$2)" >/dev/null; }
 botao(){ js "global.vp.notify_button(global.get_current_time(),$1,1)" >/dev/null; js "global.vp.notify_button(global.get_current_time(),$1,0)" >/dev/null; }

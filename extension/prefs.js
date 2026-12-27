@@ -39,6 +39,13 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
         settings.bind('autohide', ocultar, 'active', LIGADO);
         group.add(ocultar);
 
+        const monitores = new Adw.SwitchRow({
+            title: 'Barra em todos os monitores',
+            subtitle: 'Nos outros monitores, ela mostra o launcher, os apps e a hora.',
+        });
+        settings.bind('all-monitors', monitores, 'active', LIGADO);
+        group.add(monitores);
+
         const teclaSuper = new Adw.SwitchRow({
             title: 'Tecla Super abre o launcher',
             subtitle: 'Desligada, a tecla abre a visão geral das janelas.',
@@ -59,6 +66,13 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
         });
         settings.bind('window-previews', previas, 'active', LIGADO);
         group.add(previas);
+
+        const selos = new Adw.SwitchRow({
+            title: 'Contador de não lidas',
+            subtitle: 'Mostra o número no ícone dos apps que o informam.',
+        });
+        settings.bind('unread-badges', selos, 'active', LIGADO);
+        group.add(selos);
 
         const tote = new Adw.SwitchRow({
             title: 'Downloads e capturas recentes',

@@ -1,4 +1,4 @@
-import {buscarEmojis, comRecente, lerFixados, comNovoItem, resumoDoTexto, acaoDoClique, corDaBarra, tamanhoDoIcone, textoSobre, emLinhas, haQuanto, miniatura, previasQueCabem} from '../extension/logica.js';
+import {minutosRestantes, textoDoContador, buscarEmojis, comRecente, lerFixados, comNovoItem, resumoDoTexto, acaoDoClique, corDaBarra, tamanhoDoIcone, textoSobre, emLinhas, haQuanto, miniatura, previasQueCabem} from '../extension/logica.js';
 let falhas = 0;
 function igual(nome, obtido, esperado) {
     const ok = obtido === esperado;
@@ -60,4 +60,6 @@ igual('fixados: ignora o que nao reconhece', JSON.stringify(lerFixados('[{"tipo"
 let recusou = false;
 try { lerFixados('{estragado'); } catch { recusou = true; }
 igual('fixados: arquivo estragado e recusado', recusou, true);
+igual('foco: minutos arredondam para cima', [1500, 1499, 1441, 1440, 5].map(minutosRestantes).join(), '25,25,25,24,1');
+igual('contador: texto', [0, -1, 1, 99, 100, NaN].map(textoDoContador).join(), ',,1,99,99+,');
 if (falhas) imports.system.exit(1);
