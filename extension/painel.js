@@ -1,4 +1,5 @@
 import Clutter from 'gi://Clutter';
+import Gio from 'gi://Gio';
 import Pango from 'gi://Pango';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
@@ -10,6 +11,8 @@ import {AppMenu} from 'resource:///org/gnome/shell/ui/appMenu.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
+import {BuscaDeArquivos} from './arquivos.js';
+import {calcular} from './conta.js';
 import {emLinhas} from './logica.js';
 
 const COLUNAS = 5;
@@ -26,8 +29,9 @@ const SETAS = new Map([
 
 // Painel de apps que abre acima do launcher, com busca.
 export class Painel {
-    constructor(launcher) {
+    constructor(launcher, settings) {
         this._launcher = launcher;
+        this._arquivos = new BuscaDeArquivos(settings);
         this._apps = Shell.AppSystem.get_default();
         this._controles = ParentalControlsManager.getDefault();
         this._acoes = SystemActions.getDefault();
@@ -58,6 +62,7 @@ export class Painel {
     }
 
     destroy() {
+        this._arquivos.cancelar();
         this._apps.disconnectObject(this);
         this._controles.disconnectObject(this);
         this._menuDoApp?.destroy();
@@ -81,7 +86,7 @@ export class Painel {
         });
         this._busca = new St.Entry({
             style_class: 'chromeos-busca',
-            hint_text: 'Buscar apps',
+            hint_text: 'Buscar apps e arquivos ou fazer contas',
             can_focus: true,
             x_expand: true,
             primary_icon: new St.Icon({icon_name: 'edit-find-symbolic', icon_size: 16}),
@@ -239,11 +244,20 @@ export class Painel {
         return botao;
     }
 
-    _botaoDaLinha(icone, texto, acao) {
+    _botaoDaLinha(icone, texto, acao, detalhe = '') {
         const conteudo = new St.BoxLayout({style_class: 'chromeos-painel-linha-conteudo'});
         const nome = new St.Label({text: texto, y_align: Clutter.ActorAlign.CENTER});
-        conteudo.add_child(new St.Icon({icon_name: icone, icon_size: 20}));
+        const gicon = typeof icone === 'string' ? new Gio.ThemedIcon({name: icone}) : icone;
+        conteudo.add_child(new St.Icon({gicon, icon_size: 20, fallback_icon_name: 'text-x-generic-symbolic'}));
         conteudo.add_child(nome);
+        if (detalhe) {
+            const resto = new St.Label({
+                style_class: 'chromeos-painel-detalhe', text: detalhe, x_expand: true,
+                y_align: Clutter.ActorAlign.CENTER,
+            });
+            resto.clutter_text.ellipsize = Pango.EllipsizeMode.MIDDLE;
+            conteudo.add_child(resto);
+        }
         const botao = this._botao('chromeos-painel-linha', conteudo, nome, acao);
         botao.x_expand = true;
         botao.x_align = Clutter.ActorAlign.FILL;
@@ -274,12 +288,21 @@ export class Painel {
 
     _buscar() {
         const texto = this._busca.text.trim();
+        this._arquivos.cancelar();
         this._achados.destroy_all_children();
         this._resultados = [];
         this._inicio.visible = texto === '';
         this._achados.visible = texto !== '';
         if (!texto)
             return;
+
+        const conta = calcular(texto);
+        if (conta) {
+            const linha = this._botaoDaLinha('accessories-calculator-symbolic',
+                `${texto.replace(/^=\s*/, '')} = ${conta.texto}`, () => this._copiar(conta.copiar), 'Enter copia o resultado');
+            this._achados.add_child(linha);
+            this._resultados.push(linha);
+        }
 
         const uso = Shell.AppUsage.get_default();
         const apps = Shell.AppSystem.search(texto)
@@ -299,6 +322,37 @@ export class Painel {
         this._resultados.push(...linhas);
         this._resultados[0].add_style_class_name('padrao');
         this._rolagem.vadjustment.value = 0;
+        if (!conta)
+            this._arquivos.buscar(texto, arquivos => this._mostrarArquivos(arquivos, linhas));
+    }
+
+    // Os arquivos chegam depois e entram entre os apps e as outras linhas.
+    _mostrarArquivos(arquivos, linhas) {
+        const secao = this._secao('Arquivos');
+        const novas = arquivos.map(({uri, nome, pasta, icone}) => {
+            const linha = this._botaoDaLinha(icone, nome, () => this._abrirArquivo(uri), pasta);
+            linha.uri = uri;
+            secao.add_child(linha);
+            return linha;
+        });
+        this._achados.insert_child_below(secao, linhas[0]);
+        this._resultados[0].remove_style_class_name('padrao');
+        this._resultados.splice(this._resultados.indexOf(linhas[0]), 0, ...novas);
+        this._resultados[0].add_style_class_name('padrao');
+    }
+
+    _copiar(texto) {
+        St.Clipboard.get_default().set_text(St.ClipboardType.CLIPBOARD, texto);
+    }
+
+    _abrirArquivo(uri) {
+        Gio.AppInfo.launch_default_for_uri_async(uri, global.create_app_launch_context(0, -1), null, (_o, res) => {
+            try {
+                Gio.AppInfo.launch_default_for_uri_finish(res);
+            } catch (e) {
+                Main.notifyError('Não foi possível abrir o arquivo', e.message);
+            }
+        });
     }
 
     _buscaCompleta(texto) {

@@ -84,6 +84,7 @@
 .chromeos-painel-app StLabel { text-align: center; margin-top: 6px; height: 2.7em; }
 .chromeos-painel-linha { padding: 10px 12px; border-radius: 16px; color: #1b1b1f; }
 .chromeos-painel-linha-conteudo { spacing: 12px; }
+.chromeos-painel-detalhe { color: #5b5e66; }
 .chromeos-painel-app:hover, .chromeos-painel-app:focus, .chromeos-painel-app.padrao,
 .chromeos-painel-linha:hover, .chromeos-painel-linha:focus, .chromeos-painel-linha.padrao { background-color: #dfe6f3; }
 

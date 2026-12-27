@@ -57,5 +57,9 @@
       <default>false</default>
       <summary>Guardar na memória o histórico da área de transferência</summary>
     </key>
+    <key name="launcher-files" type="b">
+      <default>true</default>
+      <summary>Mostrar arquivos na busca do launcher</summary>
+    </key>
   </schema>
 </schemalist>

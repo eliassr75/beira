@@ -12,6 +12,7 @@ Uma barra única na parte de baixo da tela, no estilo do ChromeOS, para o Ubuntu
 
 - Junta a dock e a barra superior em uma só: launcher à esquerda, apps no centro, data e status à direita.
 - O launcher abre um painel com busca, apps mais usados e todos os apps. O botão direito num app fixa ou abre outra janela.
+- A busca do launcher também acha arquivos pelo nome (opcional), faz contas (`15% de 200`) e converte unidades (`10 km em milhas`). `Enter` copia o resultado.
 - Clique no app abre, foca ou minimiza; com várias janelas, alterna entre elas.
 - Mostra prévias das janelas ao passar o mouse no ícone: clique para abrir ou feche pelo X.
 - Reúne downloads e capturas de tela recentes num botão ao lado da data, para abrir ou copiar.

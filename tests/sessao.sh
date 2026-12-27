@@ -6,6 +6,8 @@ $G org.gnome.shell disabled-extensions "${DESATIVADAS:-['ubuntu-dock@ubuntu.com'
 [ "${SEM_EXTENSAO:-0}" = 0 ] && $G org.gnome.shell enabled-extensions "['$UUID']"
 $G org.gnome.shell favorite-apps "['nao-existe.desktop','org.gnome.Nautilus.desktop','org.gnome.Settings.desktop']"
 $G org.gnome.desktop.interface accent-color blue
+# Sem isto, buscar abriria o app Arquivos de verdade; caso-busca.sh usa um falso.
+$G org.gnome.desktop.search-providers disabled "['org.gnome.Nautilus.desktop']"
 $G org.gnome.desktop.interface color-scheme "${ESQUEMA:-prefer-dark}"
 gnome-shell --headless --no-x11 --unsafe-mode --wayland-display=cros-test --virtual-monitor 1920x1080 >"$SAIDA/shell.log" 2>&1 &
 PID=$!

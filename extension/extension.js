@@ -27,7 +27,7 @@ export default class ChromeosShelfExtension extends Extension {
         this._tote = new Tote(this._settings, () => this._shelf.organizar());
         this._tote.enable();
 
-        this._launcher = new Launcher();
+        this._launcher = new Launcher(this._settings);
         Main.panel._leftBox.insert_child_at_index(this._launcher, 0);
         this._previas = new Previas(this._settings);
         this._apps = new AppList(this._settings, this._previas);

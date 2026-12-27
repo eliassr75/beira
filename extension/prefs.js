@@ -46,6 +46,13 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
         settings.bind('super-launcher', teclaSuper, 'active', LIGADO);
         group.add(teclaSuper);
 
+        const arquivos = new Adw.SwitchRow({
+            title: 'Arquivos na busca do launcher',
+            subtitle: 'Mostra arquivos pelo nome, junto com os apps.',
+        });
+        settings.bind('launcher-files', arquivos, 'active', LIGADO);
+        group.add(arquivos);
+
         const previas = new Adw.SwitchRow({
             title: 'Prévias das janelas',
             subtitle: 'Mostra miniaturas ao passar o mouse no ícone de um app aberto.',

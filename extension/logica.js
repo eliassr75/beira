@@ -97,3 +97,9 @@ export function comNovoItem(itens, novo, maximo, maximoImagens) {
 export function resumoDoTexto(texto) {
     return texto.slice(0, 400).trim().replace(/\s+/g, ' ').slice(0, 200);
 }
+
+// Pastas ocultas e dependências de projetos só atrapalham na busca.
+export function arquivosQueInteressam(uris, maximo) {
+    return uris.filter(uri => uri.startsWith('file://') && !/\/(\.|node_modules\/)/.test(uri.slice(7)))
+        .slice(0, maximo);
+}
