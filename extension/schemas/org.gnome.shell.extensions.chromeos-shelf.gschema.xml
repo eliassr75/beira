@@ -227,6 +227,10 @@
       <summary>Mostrar a captura de tela no canto, com ações</summary>
     </key>
     <!-- <github> -->
+    <key name="files-style" type="b">
+      <default>false</default>
+      <summary>Dar ao app Arquivos o visual da barra</summary>
+    </key>
     <key name="lock-screen-style" type="b">
       <default>false</default>
       <summary>Tela de bloqueio com o visual da Beira</summary>

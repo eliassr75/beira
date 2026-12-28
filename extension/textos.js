@@ -478,6 +478,12 @@ const EN = {
     'Silenciar o som de {}': 'Mute {}',
     'Volume dos apps': 'App volume',
     'Outro som': 'Other sound',
+    'O visual do app Arquivos não foi aplicado': 'The Files app look wasn’t applied',
+    'Já existe um tema próprio em ~/.config/gtk-4.0, e ele não foi mexido.':
+        'There is already a custom theme in ~/.config/gtk-4.0, and it was left alone.',
+    'App Arquivos no visual da Beira': 'Files app in Beira’s look',
+    'Cantos arredondados e as cores da barra. Vale depois de sair da sessão e entrar de novo.':
+        'Rounded corners and the shelf’s colors. Takes effect after you log out and back in.',
     'Uso do computador': 'Computer usage',
     'Mostra um ícone na barra com a memória, o processador e os apps que mais pesam.':
         'Shows a shelf icon with memory, processor and the heaviest apps.',

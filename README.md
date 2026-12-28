@@ -119,6 +119,7 @@ Clique com o botão direito numa área vazia da barra e escolha **Configuraçõe
 
 - a altura da barra, o tamanho dos ícones e a posição dos apps;
 - a cor, que pode seguir o papel de parede, e a opacidade;
+- o app Arquivos com cantos arredondados e as cores da barra (desligado de início);
 - a tela de bloqueio com o visual da barra, sem mexer no campo de senha (desligada de início);
 - se a barra se esconde quando uma janela passa por cima;
 - a fonte, entre a do sistema e a do ChromeOS.

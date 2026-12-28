@@ -23,9 +23,11 @@ ver "arquivos instalados" "[ -f $E/schemas/gschemas.compiled ]"
 ver "extensao ligada uma vez" "[ $(gsettings get org.gnome.shell enabled-extensions | grep -o chromeos-shelf | wc -l) = 1 ]"
 ver "dock do Ubuntu desligada" "gsettings get org.gnome.shell disabled-extensions | grep -q ubuntu-dock"
 ver "extensoes de usuario liberadas" "[ $(gsettings get org.gnome.shell disable-user-extensions) = false ]"
+mkdir -p $T/c/gtk-4.0; printf "%s\n" "@import url(\"beira-arquivos.css\"); /* Beira */" "button { color: red; }" >$T/c/gtk-4.0/gtk.css; echo x >$T/c/gtk-4.0/beira-arquivos.css
 ver "ajustes do portal instalados" "[ $(find $T/c/systemd -name chromeos-shelf.conf | wc -l) = 2 ]"
 "$RAIZ/restaurar.sh" >/dev/null
 ver "ajustes do portal removidos" "[ -z \"\$(find $T/c/systemd/user -mindepth 1)\" ]"
+ver "restaurar tira so a linha do app Arquivos" "[ \"\$(cat $T/c/gtk-4.0/gtk.css)\" = \"button { color: red; }\" ] && [ ! -e $T/c/gtk-4.0/beira-arquivos.css ]"
 ver "configuracao igual a inicial" "[ \"\$A\" = \"\$(estado)\" ]"
 ver "arquivos removidos" "[ ! -e $E ]"
 "$RAIZ/instalar.sh" >/dev/null

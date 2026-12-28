@@ -513,6 +513,12 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
         settings.bind('wallpaper-colors', destaque, 'sensitive', Gio.SettingsBindFlags.GET);
         group.add(destaque);
         // <github>
+        const arquivos = new Adw.SwitchRow({
+            title: tr('App Arquivos no visual da Beira'),
+            subtitle: tr('Cantos arredondados e as cores da barra. Vale depois de sair da sessão e entrar de novo.'),
+        });
+        settings.bind('files-style', arquivos, 'active', Gio.SettingsBindFlags.DEFAULT);
+        group.add(arquivos);
         const bloqueio = new Adw.SwitchRow({
             title: tr('Tela de bloqueio'),
             subtitle: tr('Mostra o papel de parede nítido, com o relógio e a senha no visual da barra. Vale no próximo bloqueio.'),

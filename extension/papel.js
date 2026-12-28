@@ -41,7 +41,8 @@ function tomDaImagem(imagem) {
 // Dá à barra e aos menus o tom do papel de parede, com uma folha de estilo
 // gerada a partir da original.
 export class Papel {
-    constructor(settings, pasta) {
+    constructor(settings, pasta, aoMudarTom = () => {}) {
+        this._aoMudarTom = aoMudarTom;
         this._settings = settings;
         this._pasta = pasta;
         this._folha = null;
@@ -135,6 +136,7 @@ export class Papel {
             this._vigiar(null);
             this._destacar(null);
             this._trocar(null);
+            this._aoMudarTom(null);
             return;
         }
         const variante = Main.getStyleVariant();
@@ -142,6 +144,7 @@ export class Papel {
         if (vez !== this._vez)
             return;
         this._destacar(tom);
+        this._aoMudarTom(tom);
         if (tom === null) {
             this._trocar(null);
             return;

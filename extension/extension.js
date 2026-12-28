@@ -27,6 +27,9 @@ import {Indicador} from './indicador.js';
 import {Luz} from './luz.js';
 import {Memoria} from './memoria.js';
 import {Mesas} from './mesas.js';
+// <github>
+import {Nautilus} from './nautilus.js';
+// </github>
 import {Nota} from './nota.js';
 import {Ociosos} from './ociosos.js';
 import {Papel} from './papel.js';
@@ -176,7 +179,13 @@ export default class ChromeosShelfExtension extends Extension {
         this._resumo.enable();
         this._tarefas = new Tarefas(this._settings);
         this._tarefas.enable();
-        this._papel = new Papel(this._settings, this.dir);
+        let aoMudarTom;
+        // <github>
+        this._nautilus = new Nautilus(this._settings, this.dir);
+        this._nautilus.enable();
+        aoMudarTom = tom => this._nautilus?.mudarTom(tom);
+        // </github>
+        this._papel = new Papel(this._settings, this.dir, aoMudarTom);
         this._papel.enable();
         this._mesas = new Mesas(this._settings, () => this._shelf.organizar());
         this._mesas.enable();
@@ -268,6 +277,10 @@ export default class ChromeosShelfExtension extends Extension {
         this._mesas = null;
         this._papel.disable();
         this._papel = null;
+        // <github>
+        this._nautilus.disable();
+        this._nautilus = null;
+        // </github>
         this._tarefas.disable();
         this._tarefas = null;
         this._resumo.disable();

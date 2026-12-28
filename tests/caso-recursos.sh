@@ -28,7 +28,7 @@ js "$P.menu.open(); $EXT.disable(); 1" >/dev/null; sleep .4; js "$EXT.enable(); 
 js "$S.set_boolean('resource-monitor',false); 1" >/dev/null; sleep .3; afirma 'desligar tira o icone e para de medir' "[!!$P,$N._id].join()" false,0
 # configurações: pedir de novo traz a janela que já existe
 PREF="$W.filter(w=>w.title==='Beira')"; js "$EXT.openPreferences(); 1" >/dev/null; for _ in $(seq 40); do [ "$(val "$PREF.length")" = 1 ] && break; sleep .3; done; sleep 1
-js "$W.find(w=>w.title?.includes('Um')).activate(global.get_current_time()); 1" >/dev/null; sleep .5; afirma 'outra janela na frente' "$PREF[0].has_focus()" false
-js "$EXT.openPreferences(); 1" >/dev/null; sleep .6; afirma 'pedir de novo traz as configuracoes' "[$PREF.length,$PREF[0].has_focus()].join()" 1,true
+js "$W.find(w=>w.title?.includes('Um')).activate(global.get_current_time()); 1" >/dev/null; espera 'outra janela na frente' "$PREF[0].has_focus()" false
+js "$EXT.openPreferences(); 1" >/dev/null; espera 'pedir de novo traz as configuracoes' "[$PREF.length,$PREF[0].has_focus()].join()" 1,true
 rm -r "${R:?}"
 if grep -nE "$UUID|already disposed|JS ERROR|Unhandled promise" "$SAIDA/shell.log" | head -8 | grep .; then echo 'FALHA erros no log'; FALHAS=$((FALHAS+1)); else echo 'ok    log sem erros da extensao'; fi

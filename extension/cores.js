@@ -74,19 +74,22 @@ export const tingir = (hex, tom) => paraHex(tingirCanais(canaisDoHex(hex), tom))
 
 const DE_COR = /^(color|caret-color|-barlevel(-active)?-background-color|-barra-cor|box-shadow|background(-color)?|border(-color)?)$/;
 
+const ehCinza = canais => new Set(canais).size > 1 && paraOklch(canais).croma < 0.04;
+
+// Troca o tom dos cinzas de um texto CSS.
+export const tingirCinzas = (css, tom) => css
+    .replace(/#[0-9a-f]{6}\b/gi, hex => {
+        const canais = canaisDoHex(hex);
+        return ehCinza(canais) ? paraHex(tingirCanais(canais, tom)) : hex;
+    })
+    .replace(/rgba\((\d+),\s*(\d+),\s*(\d+),/g, (original, ...grupos) => {
+        const canais = grupos.slice(0, 3).map(Number);
+        return ehCinza(canais) ? `rgba(${tingirCanais(canais, tom).join(', ')},` : original;
+    });
+
 // Uma folha só com as cores da original, com o tom dos cinzas trocado. Preto,
 // branco e cores vivas ficam como estão.
 export function tingirCss(css, tom) {
-    const ehCinza = canais => new Set(canais).size > 1 && paraOklch(canais).croma < 0.04;
-    const trocar = valor => valor
-        .replace(/#[0-9a-f]{6}\b/gi, hex => {
-            const canais = canaisDoHex(hex);
-            return ehCinza(canais) ? paraHex(tingirCanais(canais, tom)) : hex;
-        })
-        .replace(/rgba\((\d+),\s*(\d+),\s*(\d+),/g, (original, ...grupos) => {
-            const canais = grupos.slice(0, 3).map(Number);
-            return ehCinza(canais) ? `rgba(${tingirCanais(canais, tom).join(', ')},` : original;
-        });
     // As regras que não mudam também vão, senão as tingidas, que valem mais,
     // esconderiam estados como o de foco.
     return [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^}]*)\}/g)]
@@ -98,7 +101,7 @@ export function tingirCss(css, tom) {
             // #uiGroup contém toda a interface: na frente, faz a regra valer
             // mais que a original.
             const alvo = seletores.split(',').map(s => `#uiGroup ${s.trim()}`).join(', ');
-            return [`${alvo} { ${cores.map(trocar).join('; ')}; }`];
+            return [`${alvo} { ${cores.map(c => tingirCinzas(c, tom)).join('; ')}; }`];
         }).join('\n');
 }
 

@@ -33,6 +33,13 @@ fi
 if [ -f "$BACKUP/disable-user-extensions" ]; then
     gsettings set org.gnome.shell disable-user-extensions "$(cat "$BACKUP/disable-user-extensions")"
 fi
+# O visual do app Arquivos: só a linha e a folha da Beira.
+GTK=${XDG_CONFIG_HOME:-$HOME/.config}/gtk-4.0; LINHA='@import url("beira-arquivos.css"); /* Beira */'
+if [ -f "$GTK/gtk.css" ] && [ ! -L "$GTK/gtk.css" ] && grep -qxF "$LINHA" "$GTK/gtk.css"; then
+    RESTO=$(grep -vxF "$LINHA" "$GTK/gtk.css"; echo x) || true; RESTO=${RESTO%x}
+    if [ -n "${RESTO//[[:space:]]/}" ]; then printf %s "$RESTO" > "$GTK/gtk.css"; else rm "$GTK/gtk.css"; fi
+fi
+rm -f "$GTK/beira-arquivos.css"
 SYSTEMD=${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user
 for d in xdg-desktop-portal.service.d graphical-session.target.d; do
     rm -f "$SYSTEMD/$d/chromeos-shelf.conf"

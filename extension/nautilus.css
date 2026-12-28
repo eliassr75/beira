@@ -1,0 +1,52 @@
+/* Visual da Beira no app Arquivos. Tudo aqui vale só para a janela dele. */
+.nautilus-window {
+  --beira-moldura: #e9edf6; --beira-cartao: #ffffff; --beira-texto: #1b1b1f; --beira-mouse: #dfe6f3; --beira-campo: #ffffff;
+  /* O Ubuntu deixa o destaque cinza dentro das listas: guarda o da janela. */
+  --beira-destaque: var(--accent-bg-color);
+  --window-bg-color: var(--beira-moldura); --window-fg-color: var(--beira-texto);
+  --view-bg-color: var(--beira-cartao); --view-fg-color: var(--beira-texto);
+  --sidebar-bg-color: var(--beira-moldura); --sidebar-backdrop-color: var(--beira-moldura); --sidebar-fg-color: var(--beira-texto);
+  --headerbar-bg-color: var(--beira-moldura); --headerbar-backdrop-color: var(--beira-moldura); --headerbar-fg-color: var(--beira-texto);
+  --popover-bg-color: var(--beira-cartao); --popover-fg-color: var(--beira-texto);
+}
+@media (prefers-color-scheme: dark) {
+  .nautilus-window {
+    --beira-moldura: #26272b; --beira-cartao: #1b1b1f; --beira-texto: #e3e2e6; --beira-mouse: #3a3b41; --beira-campo: #1b1b1f;
+    --popover-bg-color: #2f3035;
+  }
+}
+.nautilus-window, .nautilus-window .sidebar-pane, .nautilus-window .content-pane, .nautilus-window .content-pane toolbarview,
+.nautilus-window .content-pane .top-bar { background-color: var(--beira-moldura); color: var(--beira-texto); }
+.nautilus-window .top-bar, .nautilus-window .top-bar .collapse-spacing { box-shadow: none; }
+.nautilus-window overlay-split-view > border, .nautilus-window .sidebar-pane { border: none; box-shadow: none; }
+.nautilus-window overlay-split-view > border { opacity: 0; }
+
+/* O conteúdo num cartão arredondado. */
+.nautilus-window .content-pane tabview {
+  margin: 0 8px 8px 8px; border-radius: 18px; background-color: var(--beira-cartao);
+}
+
+/* Barra lateral em pílulas. */
+.nautilus-window .sidebar-pane row { border-radius: 999px; padding-left: 14px; padding-right: 10px; margin-top: 2px; margin-bottom: 2px; }
+.nautilus-window .sidebar-pane row:hover { background-color: var(--beira-mouse); }
+.nautilus-window .sidebar-pane row:selected {
+  background-color: color-mix(in srgb, var(--beira-destaque) 24%, var(--beira-moldura)); font-weight: 600;
+}
+
+/* Endereço, busca e botões. */
+.nautilus-window .nautilus-pathbar { border-radius: 999px; background-color: var(--beira-campo); padding: 0 6px; }
+.nautilus-window .nautilus-path-button { border-radius: 999px; }
+.nautilus-window .nautilus-query-editor { border-radius: 999px; background-color: var(--beira-campo); }
+.nautilus-window headerbar button { border-radius: 999px; }
+
+/* Arquivos e pastas. */
+.nautilus-window .nautilus-grid-view gridview > child, .nautilus-window .nautilus-grid-view .nautilus-view-cell { border-radius: 16px; }
+.nautilus-window .nautilus-list-view columnview > listview > row, .nautilus-window .nautilus-network-view listview > row { border-radius: 14px; }
+.nautilus-window .nautilus-grid-view gridview > child:selected,
+.nautilus-window .nautilus-list-view columnview > listview > row:selected {
+  background-color: color-mix(in srgb, var(--beira-destaque) 26%, var(--beira-cartao));
+}
+/* O cabeçalho da lista não encosta na curva do cartão. */
+.nautilus-window .nautilus-list-view columnview > header { padding-top: 6px; }
+.nautilus-window .floating-bar { border-radius: 999px; padding: 4px 12px; }
+.nautilus-window popover > contents { border-radius: 16px; }
