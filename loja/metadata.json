@@ -1,0 +1,8 @@
+{
+  "uuid": "beira@eliassr75.github.io",
+  "name": "Beira",
+  "description": "A single shelf at the bottom of the screen that joins the dock and the top bar. Light, with no blur, and it follows light and dark style.\n\n* Launcher with app folders, file search, calculator and web search\n* Window previews, snap layouts and suggestions\n* Recent downloads and captures\n* Optional: clipboard history, emoji picker, quick note, named workspaces and battery saver\n\nClipboard: when you turn on the clipboard history (off by default), Beira reads what you copy and keeps the last 20 items in memory only. Items you pin are saved to disk. Buttons such as Copy text also write to the clipboard. Nothing is sent anywhere.\n\nOn Ubuntu, turn off Ubuntu Dock in Beira's settings to keep a single dock.\n\nThe interface is in English and Brazilian Portuguese.",
+  "shell-version": ["50"],
+  "settings-schema": "org.gnome.shell.extensions.chromeos-shelf",
+  "url": "https://github.com/eliassr75/beira"
+}

@@ -10,6 +10,7 @@ import {ensureActorVisibleInScrollView} from 'resource:///org/gnome/shell/misc/a
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 
+import {guardar, retomar} from './bloqueio.js';
 import {Emojis} from './emojis.js';
 import {Fixados} from './fixados.js';
 import {comNovoItem, resumoDoTexto} from './logica.js';
@@ -28,9 +29,6 @@ const TIPOS_DE_TEXTO = ['text/plain;charset=utf-8', 'UTF8_STRING', 'text/plain',
 const TERMINAL = /term|ptyxis|kgx|console|konsole|alacritty|kitty|tilix|ghostty|foot/i;
 const ESPERA_COLAR = 120;
 const {CLIPBOARD} = St.ClipboardType;
-
-// O bloqueio de tela desativa a extensão; o histórico espera aqui, só na memória.
-let guardados = [];
 
 const decodificar = bytes => new TextDecoder().decode(bytes.toArray());
 
@@ -54,7 +52,7 @@ export class Historico {
 
     disable() {
         this._settings.disconnectObject(this);
-        guardados = Main.sessionMode.isLocked ? this._itens : [];
+        guardar('historico', this._itens);
         this._desligar();
     }
 
@@ -66,8 +64,7 @@ export class Historico {
     }
 
     _ligar() {
-        this._itens = guardados;
-        guardados = [];
+        this._itens = retomar('historico') ?? [];
         const fixados = this._fixados = new Fixados();
         fixados.carregar().then(() => {
             if (this._fixados === fixados && this._botao?.menu.isOpen)

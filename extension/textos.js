@@ -285,8 +285,28 @@ const EN = {
     'Pronto. Saia da sessão e entre de novo; depois, pareie pelo app KDE Connect no celular.':
         'Done. Log out and back in; then pair using the KDE Connect app on your phone.',
     'Leitor de texto instalado': 'Text reader installed',
-    'Use Super+Shift+T ou o botão no menu de downloads e capturas. A leitura é feita neste computador.':
-        'Use Super+Shift+T or the button in the downloads and captures menu. Text is read on this computer.',
+    'Use o botão no menu de downloads e capturas. A leitura é feita neste computador.':
+        'Use the button in the downloads and captures menu. Text is read on this computer.',
+    'Atalho Super+Shift+T': 'Super+Shift+T shortcut',
+    'Copia o texto do pedaço da tela que você escolher.': 'Copies the text from the part of the screen you choose.',
+    'A Beira já está ligada em outra instalação ({}). Remova uma das duas.':
+        'Beira is already on from another installation ({}). Remove one of the two.',
+    'A dock do Ubuntu continua ligada. Dá para desligar em Mais opções.':
+        'Ubuntu Dock is still on. You can turn it off in More options.',
+    // Só no pacote do site de extensões.
+    'Só a Beira na tela': 'Only Beira on the screen',
+    'Se um dia remover a Beira, ligue a outra dock de novo no app Extensões.':
+        'If you ever remove Beira, turn the other dock back on in the Extensions app.',
+    'Desligar a {}': 'Turn off {}',
+    'A Beira usa o GSConnect, que é outra extensão. No celular, instale o app KDE Connect.':
+        'Beira uses GSConnect, which is another extension. On the phone, install the KDE Connect app.',
+    'Abrir a página': 'Open the page',
+    'A Beira usa o Tesseract. Copie o comando e cole no terminal.':
+        'Beira uses Tesseract. Copy the command and paste it in the terminal.',
+    'Copiar o comando': 'Copy the command',
+    'Copiado': 'Copied',
+    'Mostra as versões e as opções mudadas para você conferir antes. Nada é enviado sozinho.':
+        'Shows the versions and changed options for you to check first. Nothing is sent by itself.',
     'Leitor de texto': 'Text reader',
     'Instala o Tesseract, com português e inglês (cerca de 10 MB). A leitura é feita neste computador.':
         'Installs Tesseract, with English and Portuguese (about 10 MB). Text is read on this computer.',
@@ -331,8 +351,22 @@ const EN = {
         'The list only has cities with a weather station. If yours isn’t there, choose one nearby.',
     'Nenhuma cidade com esse nome. Tente uma próxima.': 'No city with that name. Try one nearby.',
     'Programas em segundo plano': 'Background programs',
-    'Os escolhidos ganham um botão de ligar e desligar nas configurações rápidas.':
-        'The ones you choose get an on/off button in quick settings.',
+    'Os escolhidos ganham uma chave de ligar e desligar na barra.': 'The chosen ones get an on/off switch in the shelf.',
+    'Como preparar um programa': 'How to set up a program',
+    'Serve para o que roda sem janela, como um servidor ou um gerador de imagens.':
+        'For anything that runs without a window, such as a server or an image generator.',
+    'Abrir o guia': 'Open the guide',
+    'Mostrar em': 'Show in',
+    'Ícone próprio': 'Its own icon',
+    'O ícone fica ao lado dos downloads e abre a lista dos escolhidos.':
+        'The icon sits next to downloads and opens the list of chosen programs.',
+    'Programas': 'Programs',
+    '{} em uso': '{} in use',
+    'Escolher programas…': 'Choose programs…',
+    'Ver motivo': 'See why',
+    'O programa não deixou nenhuma mensagem.': 'The program left no message.',
+    'Ligar {}': 'Turn on {}',
+    'Desligar {}': 'Turn off {}',
     'Quando um deles ficar parado': 'When one of them is idle',
     'Avisar': 'Notify me',
     'Desligar sozinho': 'Turn it off automatically',

@@ -88,7 +88,7 @@ Os itens com ⚙️ vêm desligados ou precisam de um passo antes. Os principais
 - **Luz noturna:** ajusta a intensidade e, se você quiser, liga na hora, sem esperar anoitecer.
 - **Volume e brilho:** o indicador das teclas aparece logo acima da barra, no mesmo visual.
 - **Volume por app:** fica na seta ao lado do volume geral.
-- **Programas em segundo plano** ⚙️: um botão para ligar e desligar os serviços que você criou no systemd do usuário. Se um deles ficar parado ocupando muita memória, a barra avisa ou o desliga.
+- **Programas em segundo plano** ⚙️: ligue e desligue os serviços que você criou no systemd do usuário, nas configurações rápidas ou num ícone só deles, com a memória que ocupam. Se um deles ficar parado ocupando muita memória, a barra avisa ou o desliga. Veja [como preparar um programa](docs/segundo-plano.md).
 
 ### Avisos e agenda
 
@@ -195,6 +195,8 @@ O código da extensão fica em `extension/`. Para rodar os testes num GNOME invi
 ```bash
 ./tests/tudo.sh
 ```
+
+O pacote para o site de extensões do GNOME sai de `./empacotar.py`; veja [como publicar](docs/publicar.md).
 
 O teste do portal cria serviços temporários no systemd do usuário e os remove ao terminar.
 

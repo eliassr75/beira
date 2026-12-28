@@ -8,10 +8,12 @@ import GWeather from 'gi://GWeather?version=4.0';
 
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
-import {tr} from './textos.js';
+import {Extras} from './extras.js';
+import {emPortugues, tr} from './textos.js';
 
 const GSCONNECT = 'gsconnect@andyholmes.github.io';
 const PROBLEMAS = 'https://github.com/eliassr75/beira/issues/new?template=problema.md';
+const GUIA = `https://github.com/eliassr75/beira/blob/main/docs/${emPortugues ? 'segundo-plano' : 'background-programs'}.md`;
 const LIGADO = Gio.SettingsBindFlags.DEFAULT;
 
 export default class ChromeosShelfPreferences extends ExtensionPreferences {
@@ -20,23 +22,41 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
         window._settings = settings;
         window.set_default_size(640, 720);
 
+        this._extras = new Extras(this);
         const page = new Adw.PreferencesPage();
+        this._extras.inicio().forEach(grupo => page.add(grupo));
         page.add(this._tamanho(settings));
         page.add(this._comportamento(settings));
         page.add(this._janelas(settings));
         page.add(this._cantos(settings));
         page.add(this._calendario(settings, window));
-        const servicos = this._servicos(settings);
-        if (servicos)
-            page.add(servicos);
+        const servicos = this._servicos(settings, window);
+        page.add(servicos);
         page.add(this._bateria(settings));
         page.add(this._celular(settings));
-        page.add(this._texto());
+        page.add(this._texto(settings));
         page.add(this._notificacoes(settings));
         page.add(this._aparencia(settings));
         page.add(this._versao(settings, window));
-        page.add(this._restaurar(window));
+        this._extras.final(window).forEach(grupo => page.add(grupo));
         window.add(page);
+
+        // Quem vem da lista de programas da barra cai direto nessa parte.
+        const irPara = () => {
+            if (settings.get_string('preferences-at') !== 'programas')
+                return;
+            settings.reset('preferences-at');
+            // Só depois que a janela tem tamanho dá para saber onde o grupo está.
+            GLib.timeout_add_once(GLib.PRIORITY_DEFAULT, 250, () => {
+                const rolagem = servicos.get_ancestor(Gtk.ScrolledWindow);
+                const [certo, area] = rolagem ? servicos.compute_bounds(rolagem) : [false];
+                servicos.child_focus(Gtk.DirectionType.TAB_FORWARD);
+                if (certo)
+                    rolagem.vadjustment.value += area.get_y() - 12;
+            });
+        };
+        settings.connect('changed::preferences-at', irPara);
+        window.connect('map', irPara);
     }
 
     _tamanho(settings) {
@@ -189,48 +209,34 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
             GLib.file_test(GLib.build_filenamev([pasta, 'gnome-shell', 'extensions', GSCONNECT]), GLib.FileTest.IS_DIR));
         if (instalado)
             return group;
-        group.add(this._instalar({
-            titulo: tr('Conectar um Android'),
-            subtitulo: tr('Instala o GSConnect neste computador. No celular, instale o app KDE Connect.'),
-            script: 'celular.sh',
-            pronto: tr('Pronto. Saia da sessão e entre de novo; depois, pareie pelo app KDE Connect no celular.'),
-        }));
+        group.add(this._extras.instalarCelular());
         return group;
     }
 
-    _texto() {
+    _texto(settings) {
         const group = new Adw.PreferencesGroup({title: tr('Copiar texto da tela')});
         if (GLib.find_program_in_path('tesseract')) {
             group.add(new Adw.ActionRow({
                 title: tr('Leitor de texto instalado'),
-                subtitle: tr('Use Super+Shift+T ou o botão no menu de downloads e capturas. A leitura é feita neste computador.'),
+                subtitle: tr('Use o botão no menu de downloads e capturas. A leitura é feita neste computador.'),
             }));
         } else {
-            group.add(this._instalar({
-                titulo: tr('Leitor de texto'),
-                subtitulo: tr('Instala o Tesseract, com português e inglês (cerca de 10 MB). A leitura é feita neste computador.'),
-                script: 'texto.sh',
-                pronto: tr('Pronto. Use Super+Shift+T e arraste sobre o texto.'),
-            }));
+            group.add(this._extras.instalarLeitor());
         }
-        return group;
-    }
-
-    _instalar({titulo, subtitulo, script, pronto}) {
-        const linha = new Adw.ActionRow({title: titulo, subtitle: subtitulo});
-        const botao = new Gtk.Button({label: tr('Instalar'), valign: Gtk.Align.CENTER});
-        botao.connect('clicked', () => {
-            botao.sensitive = false;
-            linha.subtitle = tr('Instalando…');
-            this._ferramenta([script], erro => {
-                botao.sensitive = erro !== null;
-                botao.visible = erro !== null;
-                linha.subtitle = erro === null ? pronto
-                    : tr('Não foi possível instalar: {}', GLib.markup_escape_text(erro, -1));
-            });
+        const atalho = new Adw.SwitchRow({
+            title: tr('Atalho Super+Shift+T'),
+            subtitle: tr('Copia o texto do pedaço da tela que você escolher.'),
         });
-        linha.add_suffix(botao);
-        return linha;
+        const mostrar = () => (atalho.active = settings.get_strv('text-shortcut').length > 0);
+        mostrar();
+        settings.connect('changed::text-shortcut', mostrar);
+        atalho.connect('notify::active', () => {
+            // Ligado, respeita outro atalho que a pessoa tenha escolhido.
+            if (atalho.active !== settings.get_strv('text-shortcut').length > 0)
+                settings.set_strv('text-shortcut', atalho.active ? ['<Super><Shift>t'] : []);
+        });
+        group.add(atalho);
+        return group;
     }
 
     _janelas(settings) {
@@ -382,8 +388,8 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
         busca.grab_focus();
     }
 
-    // Os serviços que a própria pessoa criou; sem nenhum, o grupo não aparece.
-    _servicos(settings) {
+    // Os serviços que a própria pessoa criou; sem nenhum, só mostra o guia.
+    _servicos(settings, window) {
         const nomes = [];
         try {
             const pasta = Gio.File.new_for_path(
@@ -395,14 +401,23 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
                     nomes.push(nome);
             }
         } catch {
-            return null;
+            // Sem a pasta, ainda não há nenhum.
         }
-        if (!nomes.length)
-            return null;
         const group = new Adw.PreferencesGroup({
             title: tr('Programas em segundo plano'),
-            description: tr('Os escolhidos ganham um botão de ligar e desligar nas configurações rápidas.'),
+            description: tr('Os escolhidos ganham uma chave de ligar e desligar na barra.'),
         });
+        const guia = new Adw.ActionRow({
+            title: tr('Como preparar um programa'),
+            subtitle: tr('Serve para o que roda sem janela, como um servidor ou um gerador de imagens.'),
+        });
+        const abrir = new Gtk.Button({label: tr('Abrir o guia'), valign: Gtk.Align.CENTER});
+        abrir.connect('clicked', () => Gtk.show_uri(window, GUIA, Gdk.CURRENT_TIME));
+        guia.add_suffix(abrir);
+        if (!nomes.length) {
+            group.add(guia);
+            return group;
+        }
         for (const nome of nomes.sort()) {
             const base = nome.replace(/\.service$/, '');
             const linha = new Adw.SwitchRow({
@@ -415,6 +430,10 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
             });
             group.add(linha);
         }
+        const lugar = this._escolha(settings, 'service-place', tr('Mostrar em'),
+            [tr('Configurações rápidas'), tr('Ícone próprio')]);
+        lugar.subtitle = tr('O ícone fica ao lado dos downloads e abre a lista dos escolhidos.');
+        group.add(lugar);
         const parado = this._escolha(settings, 'idle-services', tr('Quando um deles ficar parado'),
             [tr('Avisar'), tr('Desligar sozinho'), tr('Não fazer nada')]);
         parado.subtitle = tr('Vale para os escolhidos acima que ocupam mais de 300 MB.');
@@ -425,6 +444,7 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
         settings.connect('changed::idle-services', ligar);
         ligar();
         group.add(minutos);
+        group.add(guia);
         return group;
     }
 
@@ -508,79 +528,24 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
         });
         settings.connect('changed::bar-color', mostrar);
         group.add(linha);
-        group.add(this._fonte());
+        this._extras.aparencia().forEach(l => group.add(l));
         group.add(this._numero(settings, 'opacity', tr('Opacidade'),
             tr('Em porcentagem. 100 é sólida; valores menores deixam a barra transparente.'), 20, 100, 5));
         return group;
     }
 
-    // A fonte em uso é a do sistema: a chave mostra e muda essa configuração.
-    _fonte() {
-        const sistema = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
-        const ligada = () => sistema.get_string('font-name').startsWith('Google Sans Flex ');
-        const explicacao = tr('Usa a Google Sans Flex no sistema. Na primeira vez, baixa 4 MB do Google Fonts.');
-        const linha = new Adw.SwitchRow({
-            title: tr('Fonte do ChromeOS'), subtitle: explicacao, active: ligada(),
-        });
-        const mostrar = () => (linha.active = ligada());
-        sistema.connect('changed::font-name', mostrar);
-        linha.connect('notify::active', () => {
-            if (linha.active === ligada())
-                return;
-            linha.sensitive = false;
-            this._ferramenta(['visual.sh', linha.active ? 'fonte' : 'sem-fonte'], erro => {
-                linha.sensitive = true;
-                linha.subtitle = erro === null ? explicacao : tr('Não foi possível trocar a fonte: {}', erro);
-                mostrar();
-            });
-        });
-        return linha;
-    }
-
     _versao(settings, window) {
         const group = new Adw.PreferencesGroup({title: tr('Versão')});
-        const avisar = new Adw.SwitchRow({
-            title: tr('Avisar sobre versões novas'),
-            subtitle: tr('Uma vez por dia, consulta o GitHub. Nada é instalado sem o seu clique.'),
-        });
-        settings.bind('update-check', avisar, 'active', LIGADO);
-        group.add(avisar);
-
-        const linha = new Adw.ActionRow({title: `Beira ${this.metadata['version-name']}`});
-        const botao = new Gtk.Button({label: tr('Procurar atualização'), valign: Gtk.Align.CENTER});
-        let nova = '';
-        const falhou = erro => (linha.subtitle = GLib.markup_escape_text(tr('Não deu certo: {}', erro), -1));
-        botao.connect('clicked', () => {
-            botao.sensitive = false;
-            linha.subtitle = nova ? tr('Instalando…') : tr('Procurando…');
-            this._ferramenta(['atualizar.py', nova ? 'instalar' : 'procurar'], (erro, saida) => {
-                botao.sensitive = true;
-                if (erro !== null) {
-                    falhou(erro);
-                } else if (nova) {
-                    linha.subtitle = tr('Versão {} instalada. Saia da sessão e entre de novo.', nova);
-                    botao.visible = false;
-                } else {
-                    nova = saida.trim();
-                    linha.subtitle = nova ? tr('A versão {} está disponível.', nova) : tr('Você tem a versão mais recente.');
-                    if (nova) {
-                        botao.label = tr('Atualizar');
-                        botao.add_css_class('suggested-action');
-                    }
-                }
-            });
-        });
-        linha.add_suffix(botao);
-        group.add(linha);
+        this._extras.versao(settings).forEach(linha => group.add(linha));
 
         const problema = new Adw.ActionRow({
             title: tr('Relatar um problema'),
-            subtitle: tr('Junta as versões e os erros da barra para você conferir antes. Nada é enviado sozinho.'),
+            subtitle: this._extras.explicacaoDoRelatorio,
         });
         const relatar = new Gtk.Button({label: tr('Ver relatório…'), valign: Gtk.Align.CENTER});
         relatar.connect('clicked', () => {
             relatar.sensitive = false;
-            this._ferramenta(['relatorio.py'], (erro, saida) => {
+            this._extras.relatorio((erro, saida) => {
                 relatar.sensitive = true;
                 if (erro === null)
                     this._relatorio(window, `${saida.trim()}\n\n${this._opcoesMudadas(settings)}`);
@@ -632,61 +597,6 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
                 Gtk.show_uri(window, PROBLEMAS, Gdk.CURRENT_TIME);
         });
         dialogo.present(window);
-    }
-
-    _restaurar(window) {
-        const group = new Adw.PreferencesGroup();
-        const linha = new Adw.ActionRow({
-            title: tr('Restaurar visual original'),
-            subtitle: tr('Remove esta barra e devolve a dock e a barra superior do Ubuntu.'),
-        });
-        const botao = new Gtk.Button({
-            label: tr('Restaurar…'), valign: Gtk.Align.CENTER, css_classes: ['destructive-action'],
-        });
-        botao.connect('clicked', () => this._confirmar(window));
-        linha.add_suffix(botao);
-        group.add(linha);
-        return group;
-    }
-
-    _confirmar(window) {
-        const dialogo = new Adw.AlertDialog({
-            heading: tr('Restaurar o visual original?'),
-            body: tr('A Beira será removida e a dock do Ubuntu voltará. Seus apps e arquivos não são afetados.'),
-            close_response: 'cancelar',
-        });
-        dialogo.add_response('cancelar', tr('Cancelar'));
-        dialogo.add_response('restaurar', tr('Restaurar'));
-        dialogo.set_response_appearance('restaurar', Adw.ResponseAppearance.DESTRUCTIVE);
-        dialogo.connect('response', (_d, resposta) => {
-            if (resposta === 'restaurar')
-                this._executar(window);
-        });
-        dialogo.present(window);
-    }
-
-    _executar(window) {
-        this._ferramenta(['restaurar.sh'], erro => {
-            if (erro === null)
-                window.close();
-            else
-                window.add_toast(new Adw.Toast({title: tr('Não foi possível restaurar: {}', erro)}));
-        });
-    }
-
-    // Roda um script da barra; ao terminar, passa null ou a mensagem de erro, e a saída.
-    _ferramenta([script, ...argumentos], pronto) {
-        try {
-            const caminho = this.dir.get_child('ferramentas').get_child(script).get_path();
-            const processo = Gio.Subprocess.new([caminho, ...argumentos],
-                Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_PIPE);
-            processo.communicate_utf8_async(null, null, (p, res) => {
-                const [, saida, erro] = p.communicate_utf8_finish(res);
-                pronto(p.get_successful() ? null : erro.trim().split('\n').at(-1) || tr('erro desconhecido'), saida);
-            });
-        } catch (e) {
-            pronto(e.message);
-        }
     }
 
     _numero(settings, chave, titulo, subtitulo, minimo, maximo, passo) {

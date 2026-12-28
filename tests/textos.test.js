@@ -12,14 +12,17 @@ function igual(nome, obtido, esperado) {
     falhas += certo ? 0 : 1;
 }
 
-const pasta = Gio.File.new_for_uri(import.meta.url).get_parent().get_parent().get_child('extension');
+const raiz = Gio.File.new_for_uri(import.meta.url).get_parent().get_parent();
+// loja/ tem o que muda no pacote do site de extensões.
+const arquivos = ['extension', 'loja'].flatMap(p => [...raiz.get_child(p).enumerate_children('standard::name', 0, null)]
+    .map(info => raiz.get_child(p).get_child(info.get_name())));
 const usados = new Set();
 const soltos = [];
-for (const info of pasta.enumerate_children('standard::name', 0, null)) {
-    const nome = info.get_name();
+for (const arquivo of arquivos) {
+    const nome = arquivo.get_basename();
     if (!nome.endsWith('.js') || nome === 'textos.js')
         continue;
-    const codigo = new TextDecoder().decode(GLib.file_get_contents(pasta.get_child(nome).get_path())[1]);
+    const codigo = new TextDecoder().decode(GLib.file_get_contents(arquivo.get_path())[1]);
     for (const [, texto] of codigo.matchAll(/\btr\('((?:[^'\\]|\\.)*)'/g))
         usados.add(texto);
     if (/\btr\(/.test(codigo) && !/import \{[^}]*\btr\b[^}]*\} from '\.\/textos\.js'/.test(codigo))

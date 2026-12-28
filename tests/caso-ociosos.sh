@@ -19,7 +19,8 @@ passa 10 0; afirma 'parou de novo: avisa de novo' "$AV.length" 1
 js "$AV[0].actions.find(a=>a.label==='Desligar').activate(); 1" >/dev/null; sleep .3; afirma 'Desligar desliga' "global.feito" 'parou gerador.service'
 # com a tela bloqueada, o tempo parado continua valendo
 passa 1 60; passa 8 0; js "let m=Main.sessionMode,v=m.isLocked; m.isLocked=true; $EXT.disable(); m.isLocked=v; $EXT.enable(); 1" >/dev/null; sleep 1; prepara
-REL=$((REL+3000)); passa 1 0; passa 1 0; afirma 'bloquear a tela nao zera a contagem' "$T" 'Gerador de teste está parado há 60 min'
+REL=$((REL+3000)); passa 1 0; passa 1 0; # No pacote do site, nada fica na memória durante o bloqueio, e a contagem recomeça.
+afirma 'bloquear a tela nao zera a contagem, menos no pacote do site' "$T" "$([ "$LOJA" = 1 ] || echo 'Gerador de teste está parado há 60 min')"
 js "$S.set_enum('idle-services',1); global.feito=''; 1" >/dev/null; passa 1 60; passa 10 0
 afirma 'opcao de desligar sozinho' "[global.feito,$T].join()" 'parou gerador.service,Gerador de teste foi desligado'
 js "$AV[0].actions[0].activate(); 1" >/dev/null; sleep .3; afirma 'e da para ligar de novo' "global.feito.endsWith('ligou gerador.service')" true

@@ -9,7 +9,7 @@ D="$A._grupos.flatMap(g=>g.itens)"; q(){ echo "$D.find(i=>i.nome==='$1')?.teclas
 afirma 'mostra o que a pessoa mudou' "$(q Fechar)" Super+Q
 afirma 'e esconde o que ela desligou' "$D.some(i=>i.nome==='Minimizar')" false
 afirma 'inclui os criados por ela' "$(q 'Meu script')" Super+F9
-afirma 'os da barra' "[$(q 'Copiar texto da tela'),$(q 'Ver todos os atalhos'),$(q 'Abrir um app fixado na barra')].join()" 'Super+Shift+T,Ctrl+Alt+/,Super+1 a 9'
+afirma 'os da barra' "[$(q 'Copiar texto da tela'),$(q 'Ver todos os atalhos'),$(q 'Abrir um app fixado na barra')].join()" "$([ "$LOJA" = 1 ] || echo Super+Shift+T),Ctrl+Alt+/,Super+1 a 9"
 js "for (const k of ['c','a','p','t']) { global.tc(k,1); global.tc(k,0); } 1" >/dev/null; sleep .5
 afirma 'digitar filtra' "[$A._busca.text,$A._lista.get_children().length].join()" capt,5; foto atalhos-busca
 js "$A._busca.text='zzqq'; 1" >/dev/null; afirma 'sem achados, avisa' "$A._lista.get_first_child().text" 'Nenhum atalho encontrado.'

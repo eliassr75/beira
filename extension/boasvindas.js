@@ -1,11 +1,14 @@
 import Clutter from 'gi://Clutter';
 import St from 'gi://St';
 
+import {ExtensionState} from 'resource:///org/gnome/shell/misc/extensionUtils.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as ModalDialog from 'resource:///org/gnome/shell/ui/modalDialog.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {tr} from './textos.js';
+
+const DOCK = 'ubuntu-dock@ubuntu.com';
 
 // O que vem desligado, porque muda a barra ou um costume da pessoa.
 const OPCOES = [
@@ -52,12 +55,14 @@ export class BoasVindas {
         contentLayout.add_child(new St.Label({
             style_class: 'chromeos-boasvindas-titulo', text: tr('Boas-vindas à Beira'), x_align: Clutter.ActorAlign.CENTER,
         }));
-        const texto = new St.Label({
-            style_class: 'chromeos-boasvindas-texto', x_align: Clutter.ActorAlign.CENTER,
-            text: tr('Estes recursos vêm desligados. Ligue os que quiser; dá para mudar depois, clicando com o botão direito na barra.'),
-        });
-        texto.clutter_text.line_wrap = true;
-        contentLayout.add_child(texto);
+        contentLayout.add_child(this._texto(
+            tr('Estes recursos vêm desligados. Ligue os que quiser; dá para mudar depois, clicando com o botão direito na barra.')));
+        const outraDock = this._texto(tr('A dock do Ubuntu continua ligada. Dá para desligar em Mais opções.'));
+        contentLayout.add_child(outraDock);
+        // Ao entrar na sessão, a dock pode terminar de carregar depois desta janela.
+        const conferir = () => (outraDock.visible = Main.extensionManager.lookup(DOCK)?.state === ExtensionState.ACTIVE);
+        Main.extensionManager.connectObject('extension-state-changed', conferir, outraDock);
+        conferir();
         this._linhas = OPCOES.map(opcao => this._linha(...opcao));
         this._linhas.forEach(linha => contentLayout.add_child(linha));
         dialogo.addButton({
@@ -70,6 +75,12 @@ export class BoasVindas {
         // Sem o controle do teclado e do mouse, tenta na próxima sessão.
         if (!dialogo.open())
             dialogo.destroy();
+    }
+
+    _texto(text) {
+        const rotulo = new St.Label({style_class: 'chromeos-boasvindas-texto', x_align: Clutter.ActorAlign.CENTER, text});
+        rotulo.clutter_text.line_wrap = true;
+        return rotulo;
     }
 
     _concluir() {

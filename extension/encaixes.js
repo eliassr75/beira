@@ -9,6 +9,7 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {TilePreview} from 'resource:///org/gnome/shell/ui/windowManager.js';
 
+import {guardar, retomar} from './bloqueio.js';
 import {celulaLivre, emLinhas, formatos, retanguloDaCelula} from './logica.js';
 import {reflexo} from './miniatura.js';
 import {tr} from './textos.js';
@@ -28,10 +29,6 @@ const FLUTUANTE = {largura: 0.32, altura: 0.45, margem: 16};
 // O assistente do Ubuntu e o original, de onde ele vem.
 const ASSISTENTES = ['tiling-assistant@ubuntu.com', 'tiling-assistant@leleat-on-github'];
 const UNCONSTRAINED = 1024;
-
-// O bloqueio de tela desativa a extensão; as janelas ficam como estão e o que
-// se sabe delas espera aqui.
-let guardadas = null;
 
 const escala = () => St.ThemeContext.get_for_stage(global.stage).scaleFactor;
 const existe = janela => !!janela.get_compositor_private();
@@ -300,8 +297,7 @@ export class Encaixes {
             'grab-op-begin', (_d, janela, op) => this._aoPegar(janela, op),
             'grab-op-end', () => this._aoSoltar(), this);
         Main.layoutManager.connectObject('monitors-changed', () => this._fecharTudo(), this);
-        const [encaixadas, flutuantes] = guardadas ?? [[], []];
-        guardadas = null;
+        const [encaixadas, flutuantes] = retomar('encaixes') ?? [[], []];
         // Durante o bloqueio, alguma pode ter sido fechada.
         const abertas = new Set(global.display.list_all_windows());
         for (const [mapa, itens] of [[this._encaixadas, encaixadas], [this._flutuantes, flutuantes]]) {
@@ -322,9 +318,8 @@ export class Encaixes {
         this._fecharTudo();
         this._previa.destroy();
         this._previa = null;
-        if (Main.sessionMode.isLocked) {
-            guardadas = [[...this._encaixadas], [...this._flutuantes]];
-        } else {
+        // No bloqueio, as janelas ficam como estão.
+        if (!guardar('encaixes', [[...this._encaixadas], [...this._flutuantes]])) {
             for (const janela of this._flutuantes.keys())
                 janela.unmake_above();
         }

@@ -13,6 +13,7 @@ const FOLGA = 6;
 const TEXTOS = {
     'chromeos-historico': tr('Cópias e emojis (Super+V)'),
     'chromeos-nota': tr('Nota rápida (Super+Shift+N)'),
+    'chromeos-programas': tr('Programas em segundo plano'),
     'chromeos-tote': tr('Downloads e capturas'),
 };
 

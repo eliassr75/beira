@@ -2,12 +2,10 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
 import * as Signals from 'resource:///org/gnome/shell/misc/signals.js';
-import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+
+import {guardar, retomar} from './bloqueio.js';
 
 const NOME = 'com.canonical.Unity';
-
-// O bloqueio de tela desativa a extensão, e os apps não repetem o que já disseram.
-let guardados = new Map();
 
 // Quantas mensagens não lidas cada app diz ter, pelo protocolo que a dock do
 // Ubuntu também usa. Emite "mudou" com o id do app.
@@ -16,8 +14,8 @@ export class Contadores extends Signals.EventEmitter {
         super();
         this._settings = settings;
         // app -> (processo no D-Bus -> {quantidade, visivel})
-        this._apps = guardados;
-        guardados = new Map();
+        // Os apps não repetem o que já disseram.
+        this._apps = retomar('contadores') ?? new Map();
         const bus = Gio.DBus.session;
         const nenhum = Gio.DBusSignalFlags.NONE;
         this._assinaturas = [
@@ -37,7 +35,7 @@ export class Contadores extends Signals.EventEmitter {
     }
 
     destroy() {
-        guardados = Main.sessionMode.isLocked ? this._apps : new Map();
+        guardar('contadores', this._apps);
         this._settings.disconnectObject(this);
         this._assinaturas.forEach(id => Gio.DBus.session.signal_unsubscribe(id));
         Gio.DBus.session.unown_name(this._nomeId);

@@ -90,7 +90,7 @@ Items marked ⚙️ are off by default or need a step first. The main ones appea
 - **Night light:** adjusts the intensity and, if you like, turns on right away instead of waiting for sunset.
 - **Volume and brightness:** the indicator for the keys appears just above the shelf, in the same style.
 - **Volume per app:** under the arrow next to the main volume.
-- **Background programs** ⚙️: a button to turn on and off the services you created in your user's systemd. If one sits idle using a lot of memory, the shelf tells you or turns it off.
+- **Background programs** ⚙️: turn on and off the services you created in your user's systemd, in quick settings or in an icon of their own, with the memory they use. If one sits idle using a lot of memory, the shelf tells you or turns it off. See [how to set up a program](docs/background-programs.md).
 
 ### Notifications and calendar
 
@@ -193,6 +193,8 @@ The code and its texts are written in Portuguese, inside `tr()`; the English tra
 ```bash
 ./tests/tudo.sh
 ```
+
+The package for the GNOME extensions site comes from `./empacotar.py`; see [how to publish](docs/publicar.md) (in Portuguese).
 
 The portal test creates temporary services in your user's systemd and removes them when it finishes.
 

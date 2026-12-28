@@ -14,6 +14,10 @@
     <value nick="stop" value="1"/>
     <value nick="never" value="2"/>
   </enum>
+  <enum id="org.gnome.shell.extensions.chromeos-shelf.place">
+    <value nick="quick" value="0"/>
+    <value nick="icon" value="1"/>
+  </enum>
   <enum id="org.gnome.shell.extensions.chromeos-shelf.web">
     <value nick="google" value="0"/>
     <value nick="duckduckgo" value="1"/>
@@ -59,10 +63,12 @@
       <default>100</default>
       <summary>Tamanho das notificações, em porcentagem</summary>
     </key>
+    <!-- <github> -->
     <key name="icon-theme" type="s">
       <default>''</default>
       <summary>Tema de ícones a manter nas trocas de estilo; vazio não interfere</summary>
     </key>
+    <!-- </github> -->
     <key name="super-launcher" type="b">
       <default>false</default>
       <summary>A tecla Super abre o launcher em vez da visão geral</summary>
@@ -151,6 +157,14 @@
       <default>true</default>
       <summary>Mostrar na barra o celular conectado pelo GSConnect</summary>
     </key>
+    <key name="service-place" enum="org.gnome.shell.extensions.chromeos-shelf.place">
+      <default>'quick'</default>
+      <summary>Onde ficam os programas em segundo plano: configurações rápidas ou ícone próprio</summary>
+    </key>
+    <key name="preferences-at" type="s">
+      <default>''</default>
+      <summary>Parte das configurações a mostrar na próxima abertura</summary>
+    </key>
     <key name="idle-services" enum="org.gnome.shell.extensions.chromeos-shelf.idle">
       <default>'ask'</default>
       <summary>O que fazer com um programa dos botões que está parado</summary>
@@ -200,6 +214,7 @@
       <default>true</default>
       <summary>Mostrar a captura de tela no canto, com ações</summary>
     </key>
+    <!-- <github> -->
     <key name="update-check" type="b">
       <default>true</default>
       <summary>Procurar uma versão nova uma vez por dia</summary>
@@ -212,6 +227,7 @@
       <default>''</default>
       <summary>Última versão nova que já foi avisada</summary>
     </key>
+    <!-- </github> -->
     <key name="quick-note" type="b">
       <default>false</default>
       <summary>Mostrar na barra uma nota que salva sozinha</summary>

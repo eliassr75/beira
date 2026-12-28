@@ -16,7 +16,7 @@ gsettings set org.gnome.shell favorite-apps "['org.gnome.Settings.desktop','org.
 afirma 'icone recriado mantem o selo' "$(selo $A)" 6
 exec 8>&-; sleep .7; afirma 'processo que fecha leva o seu numero' "$(selo $A)" 4
 js "let m=Main.sessionMode, v=m.isLocked; m.isLocked=true; $EXT.disable(); m.isLocked=v; $EXT.enable(); 1" >/dev/null; sleep 1.5
-afirma 'sobrevive ao bloqueio de tela' "$(selo $A)" 4
+afirma 'bloqueio de tela: continua, ou some no pacote do site' "$(selo $A)" $([ "$LOJA" = 1 ] && echo nada || echo 4)
 js "let m=Main.sessionMode, v=m.isLocked; m.isLocked=true; $EXT.disable(); m.isLocked=v; 1" >/dev/null; exec 7>&-; sleep .6; js "$EXT.enable(); 1" >/dev/null; sleep 1.5
 afirma 'app fechado durante o bloqueio some' "$(selo $A)" nada
 gjs -m "$RAIZ/tests/contador.js" <"$SAIDA/um" >/dev/null 2>&1 & exec 7>"$SAIDA/um"; sleep 1; echo "$A 8 1" >&7; sleep .5

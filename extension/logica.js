@@ -73,6 +73,7 @@ export function passoDaBateria({nivel, descarregando, limite, ligada}) {
     return descarregando && nivel <= limite ? 'ligar' : null;
 }
 
+// <github>
 const DIA = 24 * 60 * 60;
 
 // Segundos até procurar versão nova: um dia depois da última vez, mas nunca
@@ -83,6 +84,7 @@ export function esperaDaProcura(agora, ultima, falhou) {
     // Uma data no futuro é de um relógio que estava errado.
     return Math.max(90, ultima > agora ? 0 : ultima + DIA - agora);
 }
+// </github>
 
 // Quantas prévias cabem lado a lado, e com que largura de imagem.
 export function previasQueCabem(janelas, larguraLivre, borda) {

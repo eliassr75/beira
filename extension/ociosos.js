@@ -4,6 +4,7 @@ import Shell from 'gi://Shell';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
 
+import {guardar, retomar} from './bloqueio.js';
 import {descreverServico, iniciarServico, ler, medirUnidade, pararServico, raizDosApps} from './consumo.js';
 import {passoDaOciosidade, segundosDeCpu, tamanhoLegivel} from './logica.js';
 import {tr} from './textos.js';
@@ -13,10 +14,6 @@ const INTERVALO = 60;
 const MINIMO = 300 * 1024 ** 2;
 const MODOS = ['ask', 'stop', 'never'];
 
-// Fica fora da classe: bloquear a tela desativa a extensão, e é justamente
-// com a pessoa longe que os programas ficam parados.
-const estados = new Map();
-
 // Percebe os programas dos botões que estão ligados sem fazer nada.
 export class Ociosos {
     constructor(settings) {
@@ -24,6 +21,8 @@ export class Ociosos {
         this._id = 0;
         this._raiz = raizDosApps();
         this._avisos = new Map();
+        // É com a pessoa longe, e a tela bloqueada, que os programas ficam parados.
+        this._estados = retomar('ociosos') ?? new Map();
         this._pararServico = pararServico;
         this._iniciarServico = iniciarServico;
         this._agora = () => GLib.get_monotonic_time() / 1e6;
@@ -39,8 +38,7 @@ export class Ociosos {
     disable() {
         this._settings.disconnectObject(this);
         this._desligar();
-        if (!Main.sessionMode.isLocked)
-            estados.clear();
+        guardar('ociosos', this._estados);
     }
 
     get _modo() {
@@ -50,9 +48,9 @@ export class Ociosos {
     _aplicar() {
         this._desligar();
         const nomes = this._settings.get_strv('service-toggles');
-        for (const nome of estados.keys()) {
+        for (const nome of this._estados.keys()) {
             if (!nomes.includes(nome))
-                estados.delete(nome);
+                this._estados.delete(nome);
         }
         if (this._modo === 'never' || !nomes.length)
             return;
@@ -76,12 +74,12 @@ export class Ociosos {
         await Promise.all(this._settings.get_strv('service-toggles').map(async nome => {
             const cpu = segundosDeCpu(ler(`${this._raiz}/${nome}/cpu.stat`));
             if (cpu === null) {
-                estados.delete(nome);
+                this._estados.delete(nome);
                 this._avisos.get(nome)?.destroy();
                 return;
             }
-            const estado = passoDaOciosidade(estados.get(nome), {cpu, agora, limite, intervalo: INTERVALO});
-            estados.set(nome, estado);
+            const estado = passoDaOciosidade(this._estados.get(nome), {cpu, agora, limite, intervalo: INTERVALO});
+            this._estados.set(nome, estado);
             // Voltou a trabalhar: o aviso antigo não vale mais.
             if (estado.trabalhou)
                 this._avisos.get(nome)?.destroy();
@@ -93,7 +91,7 @@ export class Ociosos {
             estado.avisado = true;
             const dados = await descreverServico(nome);
             // Durante a consulta, a opção ou o serviço pode ter mudado.
-            if (dados?.estado !== 'active' || !this._id || estados.get(nome) !== estado)
+            if (dados?.estado !== 'active' || !this._id || this._estados.get(nome) !== estado)
                 return;
             this._agir(nome, dados.titulo, ram + troca, Math.floor((agora - estado.desde) / 60));
         }));

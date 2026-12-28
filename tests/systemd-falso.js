@@ -32,7 +32,7 @@ Gio.bus_own_name(Gio.BusType.SESSION, 'org.freedesktop.systemd1', Gio.BusNameOwn
         if (nome !== servico)
             return chamada.return_dbus_error('org.freedesktop.systemd1.NoSuchUnit', nome);
         chamada.return_value(new GLib.Variant('(o)', [CAMINHO]));
-        if (metodo === 'StartUnit') aosPoucos('activating', 'active');
+        if (metodo === 'StartUnit') aosPoucos('activating', GLib.file_test(`${pasta}/falhar`, GLib.FileTest.EXISTS) ? 'failed' : 'active');
         if (metodo === 'StopUnit') aosPoucos('deactivating', 'inactive');
     }, null, null);
     con.register_object(CAMINHO, no.interfaces[1], null, (_c, _s, _p, _i, prop) => new GLib.Variant('s',

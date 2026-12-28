@@ -1,10 +1,13 @@
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
+import {ExtensionState} from 'resource:///org/gnome/shell/misc/extensionUtils.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {Acordado} from './acordado.js';
 import {Alternar} from './alternar.js';
 import {Atalhos} from './atalhos.js';
+// <github>
 import {Atualizar} from './atualizar.js';
+// </github>
 import {Avisos} from './avisos.js';
 import {Barras} from './barras.js';
 import {Bateria} from './bateria.js';
@@ -17,7 +20,9 @@ import {Dicas} from './dicas.js';
 import {Encaixes} from './encaixes.js';
 import {Foco} from './foco.js';
 import {Historico} from './historico.js';
+// <github>
 import {Icones} from './icones.js';
+// </github>
 import {Indicador} from './indicador.js';
 import {Luz} from './luz.js';
 import {Memoria} from './memoria.js';
@@ -27,6 +32,7 @@ import {Ociosos} from './ociosos.js';
 import {Papel} from './papel.js';
 import {Pastas} from './pastas.js';
 import {Previas} from './previas.js';
+import {Programas} from './programas.js';
 import {Reabridor} from './reabrir.js';
 import {Resumo} from './resumo.js';
 import {Retomar} from './retomar.js';
@@ -39,8 +45,16 @@ import {TrocaDeMenus} from './troca.js';
 import {Volumes} from './volumes.js';
 import {tr} from './textos.js';
 
+// A do GitHub e a do site de extensões: duas barras ao mesmo tempo se atrapalhariam.
+const COPIAS = ['chromeos-shelf@local', 'beira@eliassr75.github.io'];
+
 export default class ChromeosShelfExtension extends Extension {
     enable() {
+        const outra = COPIAS.find(uuid => uuid !== this.uuid &&
+            Main.extensionManager.lookup(uuid)?.state === ExtensionState.ACTIVE);
+        if (outra)
+            throw new Error(tr('A Beira já está ligada em outra instalação ({}). Remova uma das duas.', outra));
+
         this._settings = this.getSettings();
 
         this._shelf = new Shelf(this._settings);
@@ -78,8 +92,10 @@ export default class ChromeosShelfExtension extends Extension {
 
         this._avisos = new Avisos(this._settings);
         this._avisos.enable();
+        // <github>
         this._icones = new Icones(this._settings);
         this._icones.enable();
+        // </github>
         this._teclaSuper = new TeclaSuper(this._settings, () => this._barras.todas);
         this._teclaSuper.enable();
         this._historico = new Historico(this._settings, {
@@ -95,6 +111,14 @@ export default class ChromeosShelfExtension extends Extension {
         this._memoria.enable();
         this._servicos = new Servicos(this._settings);
         this._servicos.enable();
+        this._programas = new Programas(this._settings, {
+            aoMudar: () => this._shelf.organizar(),
+            escolher: () => {
+                this._settings.set_string('preferences-at', 'programas');
+                this.openPreferences();
+            },
+        });
+        this._programas.enable();
         this._ociosos = new Ociosos(this._settings);
         this._ociosos.enable();
         this._acordado = new Acordado();
@@ -126,8 +150,10 @@ export default class ChromeosShelfExtension extends Extension {
         this._indicador.enable();
         this._captura = new Captura(this._settings, this._texto);
         this._captura.enable();
+        // <github>
         this._atualizar = new Atualizar(this._settings, this.dir);
         this._atualizar.enable();
+        // </github>
         this._nota = new Nota(this._settings, {
             aoMudar: () => this._shelf.organizar(),
             aoAbrir: () => this._barras.principal.autohide.revelar(),
@@ -160,8 +186,10 @@ export default class ChromeosShelfExtension extends Extension {
         this._bateria = null;
         this._nota.disable();
         this._nota = null;
+        // <github>
         this._atualizar.disable();
         this._atualizar = null;
+        // </github>
         this._captura.disable();
         this._captura = null;
         this._indicador.disable();
@@ -188,6 +216,8 @@ export default class ChromeosShelfExtension extends Extension {
         this._acordado = null;
         this._ociosos.disable();
         this._ociosos = null;
+        this._programas.disable();
+        this._programas = null;
         this._servicos.disable();
         this._servicos = null;
         this._memoria.disable();
@@ -202,8 +232,10 @@ export default class ChromeosShelfExtension extends Extension {
         this._teclaSuper = null;
         this._avisos.disable();
         this._avisos = null;
+        // <github>
         this._icones.disable();
         this._icones = null;
+        // </github>
 
         const {dash} = Main.overview;
         delete dash._adjustIconSize;

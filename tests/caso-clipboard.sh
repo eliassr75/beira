@@ -59,7 +59,8 @@ js "for(let i=0;i<30;i++) $H._acrescentar({tipo:'texto',texto:'n'+i,chave:'n'+i}
 afirma 'limite de itens' "[$I.length,$I[0].texto].join()" 20,n29
 # bloqueio de tela: a extensao desliga e religa, o historico continua
 js "let m=Main.sessionMode, v=m.isLocked; m.isLocked=true; $EXT.disable(); m.isLocked=v; $EXT.enable(); 1" >/dev/null; sleep 1.5
-afirma 'sobrevive ao bloqueio de tela' "$I.length" 20
+# No pacote do site, nada fica na memória durante o bloqueio.
+afirma 'bloqueio de tela: continua, ou some no pacote do site' "$I.length" $([ "$LOJA" = 1 ] && echo 0 || echo 20)
 js "$S.set_boolean('autohide',true); global.display.focus_window.make_fullscreen()" >/dev/null; sleep 1.2
 super v; afirma 'abre em tela cheia' "$N.menu.isOpen" true; tecla Escape; sleep .5
 js "$S.reset('autohide'); global.display.focus_window.unmake_fullscreen()" >/dev/null; sleep .8
