@@ -13,7 +13,7 @@ js "$D.menu.close(); $S.set_boolean('calendar-summary',false); 1" >/dev/null; sl
 afirma 'desligado, volta ao do GNOME' "[$R._secao===null,$X.visible,Object.hasOwn($C,'available')].join()" true,false,false
 js "$S.set_boolean('calendar-summary',true); 1" >/dev/null; sleep .3; afirma 'e liga de novo' "$X.visible" true
 WAYLAND_DISPLAY=cros-test GSK_RENDERER=cairo gnome-extensions prefs "$UUID"
-for _ in $(seq 40); do [ "$(val 'global.display.focus_window?.title')" = 'Barra ChromeOS' ] && break; sleep .5; done; afirma 'preferencias abrem' 'global.display.focus_window?.title' 'Barra ChromeOS'
+for _ in $(seq 40); do [ "$(val 'global.display.focus_window?.title')" = 'Beira' ] && break; sleep .5; done; afirma 'preferencias abrem' 'global.display.focus_window?.title' 'Beira'
 js "let C2=imports.gi.Clutter; global.vk=C2.get_default_backend().get_default_seat().create_virtual_device(C2.InputDeviceType.KEYBOARD_DEVICE); 1" >/dev/null
 aba(){ js "for(let i=0;i<$1;i++) for (const s of [1,0]) global.vk.notify_keyval(imports.gi.GLib.get_monotonic_time()+i*2,imports.gi.Clutter.KEY_Tab,s); 1" >/dev/null; sleep 1.2; }
 sleep 1; aba 22; foto prefs1; aba 6; foto prefs2

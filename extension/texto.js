@@ -150,7 +150,7 @@ export class Texto {
     }
 
     _avisar(title, body, acao = null) {
-        const source = new MessageTray.Source({title: 'Barra ChromeOS', iconName: ICONE});
+        const source = new MessageTray.Source({title: 'Beira', iconName: ICONE});
         Main.messageTray.add(source);
         const aviso = new MessageTray.Notification({source, title, body, isTransient: true});
         if (acao)

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Remove a Barra ChromeOS e devolve a dock do Ubuntu. Funciona também por TTY (Ctrl+Alt+F3).
+# Remove a Beira e devolve a dock do Ubuntu. Funciona também por TTY (Ctrl+Alt+F3).
 set -euo pipefail
 if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then exec dbus-run-session -- "$0" "$@"; fi
 RAIZ=$(cd "$(dirname "$0")" && pwd); UUID=chromeos-shelf@local

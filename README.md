@@ -1,8 +1,10 @@
-# Barra ChromeOS para GNOME
+# Beira
 
-Uma barra única na parte de baixo da tela, no estilo do ChromeOS, para o Ubuntu 26.04. Ela substitui a dock e a barra superior, e pesa o mesmo que a dock do Ubuntu.
+**Uma barra única para o GNOME, inspirada no ChromeOS.**
 
-*A lightweight ChromeOS-style bottom shelf for GNOME 50 / Ubuntu 26.04. The interface is in Brazilian Portuguese.*
+Ela fica na beira de baixo da tela e substitui a dock e a barra superior do Ubuntu 26.04, com o mesmo peso da dock.
+
+*Beira ("edge" in Portuguese) is a lightweight, ChromeOS-inspired bottom shelf for GNOME 50 / Ubuntu 26.04. The interface is in Brazilian Portuguese.*
 
 <p>
 <picture>

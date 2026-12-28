@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Instala a Barra ChromeOS só para este usuário. Para desfazer: ./restaurar.sh
+# Instala a Beira só para este usuário. Para desfazer: ./restaurar.sh
 set -euo pipefail
 RAIZ=$(cd "$(dirname "$0")" && pwd); UUID=chromeos-shelf@local
 DESTINO=${XDG_DATA_HOME:-$HOME/.local/share}/gnome-shell/extensions/$UUID

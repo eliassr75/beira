@@ -410,7 +410,7 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
         };
         Gio.DBus.session.call('org.freedesktop.Notifications', '/org/freedesktop/Notifications',
             'org.freedesktop.Notifications', 'Notify',
-            new GLib.Variant('(susssasa{sv}i)', ['Barra ChromeOS', this._idExemplo ?? 0,
+            new GLib.Variant('(susssasa{sv}i)', ['Beira', this._idExemplo ?? 0,
                 'preferences-system-notifications-symbolic', 'Notificação de exemplo',
                 'É assim que os avisos vão aparecer.', [], dicas, -1]),
             null, Gio.DBusCallFlags.NONE, -1, null, (con, res) => {
@@ -514,7 +514,7 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
     _confirmar(window) {
         const dialogo = new Adw.AlertDialog({
             heading: 'Restaurar o visual original?',
-            body: 'A Barra ChromeOS será removida e a dock do Ubuntu voltará. Seus apps e arquivos não são afetados.',
+            body: 'A Beira será removida e a dock do Ubuntu voltará. Seus apps e arquivos não são afetados.',
             close_response: 'cancelar',
         });
         dialogo.add_response('cancelar', 'Cancelar');

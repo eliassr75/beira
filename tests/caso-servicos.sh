@@ -34,6 +34,6 @@ js "$S.set_strv('service-toggles',['gerador.service','sumiu.service'])" >/dev/nu
 js "global.bl=$B; $EXT.disable(); 1" >/dev/null; sleep .5; afirma 'desativar tira o botao' "$Q.menu._grid.get_children().filter(c=>c.title==='Meu Gerador').length" 0
 js "$EXT.enable(); 1" >/dev/null; sleep 1; afirma 'e ativar traz de volta' "$N._blocos.length" 1
 WAYLAND_DISPLAY=cros-test GSK_RENDERER=cairo gnome-extensions prefs "$UUID"
-for _ in $(seq 40); do [ "$(val 'global.display.focus_window?.title')" = 'Barra ChromeOS' ] && break; sleep .5; done; afirma 'preferencias abrem' 'global.display.focus_window?.title' 'Barra ChromeOS'
+for _ in $(seq 40); do [ "$(val 'global.display.focus_window?.title')" = 'Beira' ] && break; sleep .5; done; afirma 'preferencias abrem' 'global.display.focus_window?.title' 'Beira'
 kill $FALSO; sleep .5; rm -r "$R"
 if grep -nE "$UUID|this.bin is undefined|JS ERROR" "$SAIDA/shell.log" | head -8 | grep .; then echo 'FALHA erros no log'; FALHAS=$((FALHAS+1)); else echo 'ok    log sem erros da extensao'; fi

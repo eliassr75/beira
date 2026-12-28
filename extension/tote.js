@@ -203,7 +203,7 @@ export class Tote {
         } catch (e) {
             const esperado = [Gio.IOErrorEnum.NOT_FOUND, Gio.IOErrorEnum.CANCELLED];
             if (!esperado.some(codigo => e.matches?.(Gio.IOErrorEnum, codigo)))
-                logError(e, 'Barra ChromeOS: não foi possível ler os arquivos recentes');
+                logError(e, 'Beira: não foi possível ler os arquivos recentes');
         }
         return achados;
     }

@@ -17,5 +17,5 @@ js "$S.set_boolean('phone',true); 1" >/dev/null; espera 'religado: volta' "!!$B"
 js "$EXT.disable(); 1" >/dev/null; sleep .4; afirma 'desativar tira' "!!$B" false; js "$EXT.enable(); 1" >/dev/null; espera 'ativar devolve' "!!$B" true
 echo sair >&7; espera 'GSConnect fechou: some' "!!$B" false; exec 7>&-; rm -r "${F:?}"
 js "Main.extensionManager.openExtensionPrefs('$UUID','',{}); 1" >/dev/null; sleep 4; foto preferencias
-afirma 'preferencias abrem' "global.get_window_actors().some(a=>a.meta_window.title?.includes('ChromeOS'))" true
+afirma 'preferencias abrem' "global.get_window_actors().some(a=>a.meta_window.title?.includes('Beira'))" true
 if grep -nE "$UUID|this.bin is undefined" "$SAIDA/shell.log" | head -8 | grep .; then echo 'FALHA erros no log'; FALHAS=$((FALHAS+1)); else echo 'ok    log sem erros da extensao'; fi

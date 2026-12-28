@@ -150,7 +150,7 @@ export class Retomar {
             this._reabrir().catch(e => console.error(e));
             return;
         }
-        const fonte = new MessageTray.Source({title: 'Barra ChromeOS', iconName: 'document-open-recent-symbolic'});
+        const fonte = new MessageTray.Source({title: 'Beira', iconName: 'document-open-recent-symbolic'});
         Main.messageTray.add(fonte);
         this._aviso = new MessageTray.Notification({
             source: fonte,
