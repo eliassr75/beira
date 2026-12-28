@@ -20,8 +20,8 @@ Ela junta a dock e a barra superior do Ubuntu 26.04 numa só, na beira de baixo 
 Você precisa do Ubuntu 26.04 com GNOME 50. Não precisa de `sudo`: tudo fica na sua pasta de usuário.
 
 ```bash
-git clone https://github.com/eliassr75/chromeos-shelf.git
-./chromeos-shelf/instalar.sh
+git clone https://github.com/eliassr75/beira.git
+./beira/instalar.sh
 ```
 
 Depois, **saia da sessão e entre de novo**.
@@ -116,13 +116,13 @@ A barra acompanha sozinha o modo claro e o escuro.
 ### Ícones redondos (opcional)
 
 ```bash
-./chromeos-shelf/visual.sh icones
+./beira/visual.sh icones
 ```
 
 Para voltar à fonte e aos ícones anteriores:
 
 ```bash
-./chromeos-shelf/visual.sh desfazer
+./beira/visual.sh desfazer
 ```
 
 ## Privacidade
@@ -148,7 +148,7 @@ Os itens fixados continuam gravados; para apagá-los, exclua a pasta `~/.local/s
 Se a tela ficar inutilizável, abra um terminal com `Ctrl+Alt+F3`, entre com seu usuário e rode:
 
 ```bash
-./chromeos-shelf/restaurar.sh
+./beira/restaurar.sh
 ```
 
 ## Limitações
