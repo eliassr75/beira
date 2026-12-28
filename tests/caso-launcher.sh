@@ -20,9 +20,8 @@ afirma 'Esc limpa a busca primeiro' "[$M.isOpen,$N._busca.text].join()" true,
 tecla Escape; sleep .7
 afirma 'Esc de novo fecha' "$M.isOpen" false
 js "$L.emit('clicked',1)" >/dev/null; sleep .8
-tecla Down; sleep .2; afirma 'seta desce para os grupos' "$N._secaoGrupos.ator.contains(global.stage.get_key_focus())" true
-tecla Down; sleep .2; afirma 'seta desce para os apps' "!!global.stage.get_key_focus().app" true
-PRI=$(val "global.stage.get_key_focus().app.get_id()"); tecla Right Down; sleep .2
+tecla Down; sleep .2; afirma 'seta desce para os apps' "let f=global.stage.get_key_focus(); !!(f.app||f.pasta)" true
+PRI=$(val "let f=global.stage.get_key_focus(); f.app?.get_id()||f.pasta.id"); tecla Right Down; sleep .2
 afirma 'setas andam pela grade' "let a=global.stage.get_key_focus().app; !!a && a.get_id()!=='$PRI'" true
 tecla Up Up Up; sleep .2; afirma 'seta sobe ate a busca' "global.stage.get_key_focus()===$N._busca.clutter_text" true
 tecla Down; sleep .2

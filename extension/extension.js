@@ -11,7 +11,6 @@ import {Contadores} from './contadores.js';
 import {Dicas} from './dicas.js';
 import {Encaixes} from './encaixes.js';
 import {Foco} from './foco.js';
-import {Grupos} from './grupos.js';
 import {Historico} from './historico.js';
 import {Icones} from './icones.js';
 import {Luz} from './luz.js';
@@ -19,6 +18,7 @@ import {Memoria} from './memoria.js';
 import {Mesas} from './mesas.js';
 import {Ociosos} from './ociosos.js';
 import {Papel} from './papel.js';
+import {Pastas} from './pastas.js';
 import {Previas} from './previas.js';
 import {Reabridor} from './reabrir.js';
 import {Resumo} from './resumo.js';
@@ -50,12 +50,13 @@ export default class ChromeosShelfExtension extends Extension {
         this._contadores = new Contadores(this._settings);
         this._reabridor = new Reabridor();
         this._reabridor.enable();
-        this._grupos = new Grupos(this._reabridor);
+        this._pastas = new Pastas();
+        this._pastas.enable();
         this._barras = new Barras(this._settings, {
             previas: this._previas,
             contadores: this._contadores,
             abrirPreferencias: () => this.openPreferences(),
-            grupos: this._grupos,
+            pastas: this._pastas,
             // No menu do botão direito e na busca do launcher.
             acoes: [{
                 nome: 'Copiar texto da tela', icone: 'insert-text-symbolic', termos: 'ocr ler imagem',
@@ -173,7 +174,8 @@ export default class ChromeosShelfExtension extends Extension {
 
         this._barras.disable();
         this._barras = null;
-        this._grupos = null;
+        this._pastas.disable();
+        this._pastas = null;
         this._previas.destroy();
         this._previas = null;
         this._contadores.destroy();

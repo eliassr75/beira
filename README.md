@@ -1,10 +1,10 @@
 # Beira
 
-**Uma barra única para o GNOME, inspirada no ChromeOS.**
+**Uma dock unificada para o Ubuntu, inspirada no ChromeOS.**
 
-Ela fica na beira de baixo da tela e substitui a dock e a barra superior do Ubuntu 26.04, com o mesmo peso da dock.
+Ela junta a dock e a barra superior do Ubuntu 26.04 numa só, na beira de baixo da tela, com o mesmo peso da dock original.
 
-*Beira ("edge" in Portuguese) is a lightweight, ChromeOS-inspired bottom shelf for GNOME 50 / Ubuntu 26.04. The interface is in Brazilian Portuguese.*
+*Beira ("edge" in Portuguese) is a lightweight, unified dock for Ubuntu 26.04 (GNOME 50), inspired by ChromeOS. The interface is in Brazilian Portuguese.*
 
 <p>
 <picture>
@@ -46,7 +46,7 @@ Os itens com ⚙️ vêm desligados ou precisam de um passo antes, em [Configura
 - **Arquivos:** encontra pelo nome.
 - **Contas e unidades:** digite `15% de 200` ou `10 km em milhas`; `Enter` copia o resultado.
 - **Web:** pesquisa no Google, DuckDuckGo ou Bing.
-- **Grupos de apps:** guarde as janelas como estão e abra todas de novo com um clique.
+- **Pastas:** arraste um app sobre outro para juntar os dois, ou use o botão direito. São as mesmas pastas da grade de aplicativos do GNOME.
 
 <br clear="both">
 
@@ -133,7 +133,6 @@ A barra não envia nada enquanto você digita. A pesquisa na web só abre quando
 | --- | --- |
 | Histórico de cópias | Só na memória; some ao sair da sessão. O que os gerenciadores de senha marcam como secreto fica de fora |
 | Itens fixados | `~/.local/share/chromeos-shelf/fixados.json` |
-| Grupos de apps | `~/.local/share/chromeos-shelf/grupos.json`, só com o nome dos apps e a posição das janelas |
 | Apps a reabrir | `~/.local/state/chromeos-shelf/sessao.json`, só com o nome dos apps e a posição das janelas |
 | Texto lido da tela | A leitura é feita no seu computador, com o Tesseract |
 
@@ -144,7 +143,7 @@ A barra não envia nada enquanto você digita. A pesquisa na web só abre quando
 
 Em **Configurações da barra**, use **Restaurar visual original**. A dock, a barra superior, a fonte e os ícones anteriores voltam.
 
-Os itens fixados e os grupos de apps continuam gravados; para apagá-los, exclua a pasta `~/.local/share/chromeos-shelf`.
+Os itens fixados continuam gravados; para apagá-los, exclua a pasta `~/.local/share/chromeos-shelf`. As pastas de apps também ficam, na grade do GNOME.
 
 Se a tela ficar inutilizável, abra um terminal com `Ctrl+Alt+F3`, entre com seu usuário e rode:
 

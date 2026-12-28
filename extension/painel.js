@@ -1,5 +1,6 @@
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
 import Pango from 'gi://Pango';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
@@ -12,15 +13,17 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 import {BuscaDeArquivos} from './arquivos.js';
+import {Arrasto} from './arrasto.js';
 import {calcular} from './conta.js';
 import {combina, emLinhas, enderecoDeSite, pesquisaNaWeb} from './logica.js';
-import {SecaoDeGrupos} from './secaogrupos.js';
+import {VistaDaPasta} from './vistapasta.js';
 
 const COLUNAS = 5;
 const MOTORES = ['google', 'duckduckgo', 'bing', 'none'];
 const LARGURA = 640;
 const ALTURA = 680;
 const ICONE = 48;
+const ICONE_NA_PASTA = 18;
 const MAXIMO_NA_BUSCA = 12;
 const SETAS = new Map([
     [Clutter.KEY_Up, St.DirectionType.UP],
@@ -31,9 +34,10 @@ const SETAS = new Map([
 
 // Painel de apps que abre acima do launcher, com busca.
 export class Painel {
-    constructor(launcher, settings, {grupos, acoes}) {
+    constructor(launcher, settings, {pastas, acoes}) {
         this._launcher = launcher;
-        this._grupos = grupos;
+        this._pastas = pastas;
+        this._espera = 0;
         this._acoesDaBarra = acoes;
         this._settings = settings;
         this._arquivos = new BuscaDeArquivos(settings);
@@ -64,12 +68,27 @@ export class Painel {
         };
         this._apps.connectObject('installed-changed', mudou, this);
         this._controles.connectObject('app-filter-changed', mudou, this);
+        // Uma mudança mexe em várias chaves, às vezes no meio de um arraste: atualiza depois, uma vez só.
+        this._pastas.connectObject('mudou', () => {
+            this._mudou = true;
+            if (!this._espera && this.menu.isOpen) {
+                this._espera = GLib.idle_add_once(GLib.PRIORITY_DEFAULT, () => {
+                    this._espera = 0;
+                    this._aoMudarPastas();
+                });
+            }
+        }, this);
     }
 
     destroy() {
         this._arquivos.cancelar();
         this._apps.disconnectObject(this);
         this._controles.disconnectObject(this);
+        this._pastas.disconnectObject(this);
+        if (this._espera)
+            GLib.source_remove(this._espera);
+        this._espera = 0;
+        this._arrasto.terminar();
         this._menuDoApp?.destroy();
         this._menuDoApp = null;
         this.menu.close(false);
@@ -97,6 +116,7 @@ export class Painel {
             primary_icon: new St.Icon({icon_name: 'edit-find-symbolic', icon_size: 16}),
         });
         this._lista = new St.BoxLayout({
+            style_class: 'chromeos-painel-lista',
             orientation: Clutter.Orientation.VERTICAL,
             x_expand: true,
         });
@@ -109,13 +129,19 @@ export class Painel {
         });
         this._inicio = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, x_expand: true});
         this._achados = new St.BoxLayout({
+            style_class: 'chromeos-painel-secao',
             orientation: Clutter.Orientation.VERTICAL, x_expand: true, visible: false,
         });
-        this._secaoGrupos = new SecaoDeGrupos(this._grupos, {
-            titulo: 'Grupos de apps', fechar: () => this.menu.close(),
+        this._arrasto = new Arrasto(this._rolagem);
+        this._vista = new VistaDaPasta({
+            voltar: () => this._fecharPasta(),
+            renomear: (id, nome) => this._pastas.renomear(id, nome),
+            desfazer: id => this._pastas.desfazer(id),
+            tirar: app => this._pastas.tirar(app.get_id()),
+            arrasto: this._arrasto,
         });
-        this._inicio.add_child(this._secaoGrupos.ator);
         this._lista.add_child(this._inicio);
+        this._lista.add_child(this._vista.ator);
         this._lista.add_child(this._achados);
         this._conteudo.add_child(this._busca);
         this._conteudo.add_child(this._rolagem);
@@ -130,12 +156,12 @@ export class Painel {
             this._launcher.add_style_class_name('aberto');
             this._acoes.forceUpdate();
             this._dimensionar();
-            this._secaoGrupos.cancelar();
             this._preencher();
             this._rolagem.vadjustment.value = 0;
             this._busca.grab_key_focus();
         } else {
             this._launcher.remove_style_class_name('aberto');
+            this._vista.fechar();
             this._busca.set_text('');
         }
     }
@@ -153,11 +179,10 @@ export class Painel {
             return Clutter.EVENT_PROPAGATE;
         const texto = this._busca.clutter_text;
         const tecla = evento.get_key_symbol();
-        if (this._secaoGrupos.editando) {
+        if (this._vista.editando) {
             if (tecla !== Clutter.KEY_Escape)
                 return Clutter.EVENT_PROPAGATE;
-            this._secaoGrupos.cancelar();
-            this._busca.grab_key_focus();
+            this._vista.cancelar();
             return Clutter.EVENT_STOP;
         }
         if (tecla === Clutter.KEY_Escape && this._busca.text) {
@@ -165,10 +190,14 @@ export class Painel {
             this._busca.grab_key_focus();
             return Clutter.EVENT_STOP;
         }
+        if (tecla === Clutter.KEY_Escape && this._vista.pasta) {
+            this._fecharPasta();
+            return Clutter.EVENT_STOP;
+        }
         if (global.stage.get_key_focus() === texto) {
             if (tecla !== Clutter.KEY_Down)
                 return Clutter.EVENT_PROPAGATE;
-            const area = this._busca.text ? this._achados : this._inicio;
+            const area = [this._achados, this._vista.ator, this._inicio].find(a => a.visible);
             area.navigate_focus(null, St.DirectionType.TAB_FORWARD, false);
             return Clutter.EVENT_STOP;
         }
@@ -206,53 +235,149 @@ export class Painel {
                 .sort((a, b) => a.get_name().localeCompare(b.get_name()));
             this._secaoTodos?.destroy();
             this._secaoTodos = this._secao('Todos os apps');
-            this._todos = this._grade(this._secaoTodos, this._listados);
+            this._listaDePastas = this._pastas.listar(this._listados);
+            this._preencherTodos();
             this._inicio.add_child(this._secaoTodos);
         }
         this._secaoFrequentes?.destroy();
         this._secaoFrequentes = null;
         if (frequentes.length) {
             this._secaoFrequentes = this._secao('Mais usados');
-            this._grade(this._secaoFrequentes, frequentes);
+            this._grade(this._secaoFrequentes, frequentes.map(app => this._botaoDoApp(app, {arrasta: true})));
             this._inicio.insert_child_at_index(this._secaoFrequentes, 0);
         }
         this._buscar();
     }
 
     _secao(titulo) {
-        const secao = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, x_expand: true});
+        const secao = new St.BoxLayout({style_class: 'chromeos-painel-secao', orientation: Clutter.Orientation.VERTICAL, x_expand: true});
         secao.add_child(new St.Label({style_class: 'chromeos-painel-titulo', text: titulo}));
         return secao;
     }
 
-    _grade(secao, apps) {
-        const botoes = apps.map(app => this._botaoDoApp(app));
+    // As pastas primeiro e, depois, os apps que não estão em nenhuma.
+    _preencherTodos() {
+        const guardados = new Set(this._listaDePastas.flatMap(p => p.apps));
+        this._botoesDePasta = this._listaDePastas.map(p => this._botaoDaPasta(p));
+        this._todos = this._listados.filter(app => !guardados.has(app)).map(app => this._botaoDoApp(app, {
+            arrasta: true,
+            aoSoltar: outro => this._novaPasta([app, outro]),
+        }));
+        this._grade(this._secaoTodos, [...this._botoesDePasta, ...this._todos]);
+    }
+
+    _novaPasta(apps) {
+        this._abrirDepois = this._pastas.criar(apps.map(app => app.get_id()), 'Nova pasta');
+    }
+
+    _aoMudarPastas() {
+        // O menu e os ícones apontam para botões que vão ser refeitos.
+        this._menuDoApp?.destroy();
+        this._menuDoApp = null;
+        const nova = this._abrirDepois;
+        this._abrirDepois = null;
+        if (!this.menu.isOpen)
+            return;
+        this._preencher();
+        const aberta = this._vista.pasta?.id;
+        if (nova)
+            this._abrirPasta(nova, true);
+        else if (aberta && this._listaDePastas.some(p => p.id === aberta))
+            this._abrirPasta(aberta);
+        else if (aberta)
+            this._fecharPasta();
+        if (!global.stage.get_key_focus())
+            this._busca.grab_key_focus();
+    }
+
+    _abrirPasta(id, editar = false) {
+        const pasta = this._listaDePastas.find(p => p.id === id);
+        if (!pasta)
+            return;
+        if (!this._vista.pasta)
+            this._rolagemAntes = this._rolagem.vadjustment.value;
+        this._busca.set_text('');
+        this._vista.mostrar(pasta, ator => {
+            this._naPasta = this._grade(ator, pasta.apps.map(app => this._botaoDoApp(app, {arrasta: true, pasta})));
+        }, editar);
+        this._mostrarArea();
+        this._rolagem.vadjustment.value = 0;
+        if (!this._vista.editando)
+            this._naPasta[0].grab_key_focus();
+    }
+
+    _fecharPasta() {
+        const id = this._vista.pasta?.id;
+        this._vista.fechar();
+        this._mostrarArea();
+        this._rolagem.vadjustment.value = this._rolagemAntes ?? 0;
+        (this._botoesDePasta.find(b => b.pasta.id === id) ?? this._busca).grab_key_focus();
+    }
+
+    _mostrarArea() {
+        const buscando = this._busca.text.trim() !== '';
+        this._achados.visible = buscando;
+        this._vista.ator.visible = !buscando && !!this._vista.pasta;
+        this._inicio.visible = !buscando && !this._vista.pasta;
+    }
+
+    _botaoDaPasta(pasta) {
+        const conteudo = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, x_expand: true});
+        const icone = new St.BoxLayout({
+            style_class: 'chromeos-pasta-icone', orientation: Clutter.Orientation.VERTICAL,
+            x_align: Clutter.ActorAlign.CENTER,
+        });
+        for (const inicio of [0, 2]) {
+            const linha = new St.BoxLayout({style_class: 'chromeos-pasta-linha'});
+            pasta.apps.slice(inicio, inicio + 2)
+                .forEach(app => linha.add_child(app.create_icon_texture(ICONE_NA_PASTA)));
+            icone.add_child(linha);
+        }
+        const nome = this._rotulo(pasta.nome);
+        conteudo.add_child(icone);
+        conteudo.add_child(nome);
+        const botao = this._botao('chromeos-painel-app', conteudo, nome,
+            () => this._abrirPasta(pasta.id), false);
+        botao.pasta = pasta;
+        this._arrasto.preparar(botao, {aoSoltar: app => this._pastas.guardar(pasta.id, app.get_id())});
+        return botao;
+    }
+
+    _rotulo(texto) {
+        const nome = new St.Label({text: texto, x_align: Clutter.ActorAlign.CENTER});
+        nome.clutter_text.set({
+            line_wrap: true,
+            line_wrap_mode: Pango.WrapMode.WORD,
+            ellipsize: Pango.EllipsizeMode.END,
+        });
+        return nome;
+    }
+
+    _grade(secao, botoes) {
         for (const linha of emLinhas(botoes, COLUNAS)) {
-            const caixa = new St.BoxLayout({x_expand: true});
+            const caixa = new St.BoxLayout({style_class: 'chromeos-painel-fila', x_expand: true});
             linha.forEach(botao => caixa.add_child(botao));
             secao.add_child(caixa);
         }
         return botoes;
     }
 
-    _botaoDoApp(app) {
+    _botaoDoApp(app, {arrasta = false, aoSoltar = null, pasta = null} = {}) {
         const conteudo = new St.BoxLayout({
             orientation: Clutter.Orientation.VERTICAL, x_expand: true,
         });
         const icone = app.create_icon_texture(ICONE);
         icone.x_align = Clutter.ActorAlign.CENTER;
-        const nome = new St.Label({text: app.get_name(), x_align: Clutter.ActorAlign.CENTER});
-        nome.clutter_text.set({
-            line_wrap: true,
-            line_wrap_mode: Pango.WrapMode.WORD,
-            ellipsize: Pango.EllipsizeMode.END,
-        });
+        const nome = this._rotulo(app.get_name());
         conteudo.add_child(icone);
         conteudo.add_child(nome);
 
         const botao = this._botao('chromeos-painel-app', conteudo, nome,
             () => this._ativarApp(app));
         botao.app = app;
+        botao.pastaDoApp = pasta;
+        if (arrasta)
+            this._arrasto.preparar(botao, {app, aoSoltar, icone: () => app.create_icon_texture(ICONE)});
         const gesto = new Clutter.ClickGesture({
             required_button: Clutter.BUTTON_SECONDARY, recognize_on_press: true,
         });
@@ -283,12 +408,13 @@ export class Painel {
         return botao;
     }
 
-    _botao(classe, filho, nome, acao) {
+    _botao(classe, filho, nome, acao, fecha = true) {
         const botao = new St.Button({
             style_class: classe, child: filho, can_focus: true, track_hover: true, label_actor: nome,
         });
         botao.ativar = () => {
-            this.menu.close();
+            if (fecha)
+                this.menu.close();
             acao();
         };
         botao.connect('clicked', () => botao.ativar());
@@ -309,8 +435,7 @@ export class Painel {
         this._arquivos.cancelar();
         this._achados.destroy_all_children();
         this._resultados = [];
-        this._inicio.visible = texto === '';
-        this._achados.visible = texto !== '';
+        this._mostrarArea();
         if (!texto)
             return;
 
@@ -329,13 +454,6 @@ export class Painel {
             this._resultados.push(linha);
         }
 
-        for (const grupo of this._grupos.lista.filter(g => combina(g.nome, texto))) {
-            const linha = this._botaoDaLinha('view-grid-symbolic', grupo.nome,
-                () => this._grupos.abrir(grupo).catch(e => console.error(e)), 'Abrir o grupo');
-            this._achados.add_child(linha);
-            this._resultados.push(linha);
-        }
-
         const uso = Shell.AppUsage.get_default();
         const apps = Shell.AppSystem.search(texto)
             .flatMap(grupo => grupo.sort((a, b) => uso.compare(a, b)))
@@ -343,7 +461,11 @@ export class Painel {
             .filter(app => this._visivel(app))
             .slice(0, MAXIMO_NA_BUSCA);
         if (apps.length)
-            this._resultados.push(...this._grade(this._achados, apps));
+            this._resultados.push(...this._grade(this._achados, apps.map(app => this._botaoDoApp(app))));
+
+        const pastas = this._listaDePastas.filter(p => combina(p.nome, texto)).map(p => this._botaoDaPasta(p));
+        if (pastas.length)
+            this._resultados.push(...this._grade(this._achados, pastas));
 
         const linhas = this._acoes.getMatchingActions(texto.toLowerCase().split(/\s+/)).map(id =>
             this._botaoDaLinha(this._acoes.getIconName(id), this._acoes.getName(id),
@@ -417,7 +539,37 @@ export class Painel {
         Main.uiGroup.add_child(menu.actor);
         this._gerenteDoApp = new PopupMenu.PopupMenuManager(botao);
         this._gerenteDoApp.addMenu(menu);
-        menu.connect('activate', () => this.menu.close());
+        this._porPastasNoMenu(menu, botao);
+        menu.connect('activate', () => {
+            if (!this._ficarAberto)
+                this.menu.close();
+            this._ficarAberto = false;
+        });
         menu.open();
+    }
+
+    // Mexer nas pastas não fecha o launcher, ao contrário do resto do menu.
+    _porPastasNoMenu(menu, {app, pastaDoApp}) {
+        const id = app.get_id();
+        const item = (texto, acao) => {
+            const novo = new PopupMenu.PopupMenuItem(texto);
+            novo.connect('activate', () => {
+                this._ficarAberto = true;
+                acao();
+            });
+            return novo;
+        };
+        const atual = this._listaDePastas.find(p => p.apps.includes(app)) ?? pastaDoApp;
+        const lista = new PopupMenu.PopupSubMenuMenuItem(atual ? 'Mudar de pasta' : 'Pôr numa pasta');
+        lista.menu.addMenuItem(item('Nova pasta', () => this._novaPasta([app])));
+        this._listaDePastas.filter(p => p !== atual)
+            .forEach(p => lista.menu.addMenuItem(item(p.nome, () => this._pastas.guardar(p.id, id))));
+        // Logo depois de fixar na barra.
+        let lugar = menu._getMenuItems().indexOf(menu._toggleFavoriteItem) + 1 || undefined;
+        menu.addMenuItem(lista, lugar);
+        if (atual) {
+            lugar &&= lugar + 1;
+            menu.addMenuItem(item('Tirar da pasta', () => this._pastas.tirar(id)), lugar);
+        }
     }
 }

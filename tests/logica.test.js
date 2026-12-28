@@ -1,4 +1,4 @@
-import {lerGrupos, nomeDeGrupoNovo, combina, teclasDoAtalho, atalhoPrincipal, arrumarTexto, dentroDoHorario, segundosDeCpu, passoDaOciosidade, tempoLegivel, horaLegivel, temperaturaDaLuz, intensidadeDaLuz, pesquisaNaWeb, enderecoDeSite, proximosEventos, quandoComeca, lerSessao, emFracao, deFracao, appsParaReabrir, tomarVaga, listaDeNomes, nomeDaMesa, mudarNomeDaMesa, nomeDeMesaNova, lerMemoria, apertoDeMemoria, passoDoAviso, unidadeDoProcesso, somarPorApp, tamanhoLegivel, formatos, retanguloDaCelula, celulaLivre, minutosRestantes, textoDoContador, buscarEmojis, comRecente, lerFixados, comNovoItem, resumoDoTexto, acaoDoClique, corDaBarra, tamanhoDoIcone, textoSobre, emLinhas, haQuanto, miniatura, previasQueCabem} from '../extension/logica.js';
+import {combina, teclasDoAtalho, atalhoPrincipal, arrumarTexto, dentroDoHorario, segundosDeCpu, passoDaOciosidade, tempoLegivel, horaLegivel, temperaturaDaLuz, intensidadeDaLuz, pesquisaNaWeb, enderecoDeSite, proximosEventos, quandoComeca, lerSessao, emFracao, deFracao, appsParaReabrir, tomarVaga, listaDeNomes, nomeDaMesa, mudarNomeDaMesa, nomeDeMesaNova, lerMemoria, apertoDeMemoria, passoDoAviso, unidadeDoProcesso, somarPorApp, tamanhoLegivel, formatos, retanguloDaCelula, celulaLivre, minutosRestantes, textoDoContador, buscarEmojis, comRecente, lerFixados, comNovoItem, resumoDoTexto, acaoDoClique, corDaBarra, tamanhoDoIcone, textoSobre, emLinhas, haQuanto, miniatura, previasQueCabem} from '../extension/logica.js';
 let falhas = 0;
 function igual(nome, obtido, esperado) {
     const ok = obtido === esperado;
@@ -160,9 +160,6 @@ igual('luz: ida e volta', [0, 0.5, 1].map(v => intensidadeDaLuz(temperaturaDaLuz
 igual('horario que passa da meia-noite', [19, 20, 23, 0, 5.9, 6, 12].map(h => +dentroDoHorario(h, 20, 6)).join(''), '0111100');
 igual('horario no mesmo dia', [8, 9, 11, 12].map(h => +dentroDoHorario(h, 9, 12)).join(''), '0110');
 const umaJanela = {app: 'a.desktop', mesa: 0, monitor: 0, x: 0, y: 0, largura: 1, altura: 1};
-igual('grupos: so os validos', JSON.stringify(lerGrupos(JSON.stringify({grupos: [{nome: 'A', janelas: [umaJanela, {app: 3}]}, {nome: ' ', janelas: [umaJanela]}, {nome: 'B', janelas: []}, null]})).map(g => [g.nome, g.janelas.length])), '[["A",1]]');
-igual('grupos: arquivo estranho e erro', ['{', '[]', 'null'].map(t => { try { lerGrupos(t); return 0; } catch { return 1; } }).join(), '1,1,1');
-igual('nome de grupo livre', nomeDeGrupoNovo(['Grupo 1', 'Grupo 3']), 'Grupo 2');
 igual('combina comeco de palavra, sem acento', [combina('Área de trabalho', 'area'), combina('Área de trabalho', 'trab ar'), combina('Área de trabalho', 'balho'), combina('x', ' ')].join(), 'true,true,false,false');
 igual('teclas', [teclasDoAtalho('<Shift><Super>t'), teclasDoAtalho('<Primary><Alt>slash'), teclasDoAtalho('<Super>Page_Up'), teclasDoAtalho('')].map(t => t.join('+')).join(' '), 'Super+Shift+T Ctrl+Alt+/ Super+Page Up ');
 igual('atalho principal', [atalhoPrincipal(['', 'XF86Display', '<Super>p']), atalhoPrincipal(['XF86Mail']), atalhoPrincipal([])].join(), '<Super>p,,');

@@ -180,9 +180,22 @@
 .chromeos-mesa-atual { max-width: 160px; }
 .chromeos-proximos .event-summary { color: #e3e2e6; }
 
-/* Grupos, volume por app, texto da tela e atalhos */
-.chromeos-grupos { spacing: 4px; }
-.chromeos-grupos .chromeos-tote-item { padding-right: 6px; }
+/* Pastas, volume por app, texto da tela e atalhos */
+.chromeos-pasta-icone { width: 40px; height: 40px; padding: 4px; spacing: 4px; border-radius: 14px; background-color: #4a4c54; }
+.chromeos-pasta-linha { spacing: 4px; }
+.chromeos-painel-app.alvo, .chromeos-tote-acao.alvo { background-color: #3a3b41; border: 2px solid -st-accent-color; }
+.chromeos-painel-app.alvo { padding: 8px 6px; }
+.chromeos-tote-acao.alvo { padding: 5px; }
+.chromeos-painel-fila { spacing: 4px; }
+.chromeos-painel-secao { spacing: 4px; }
+.chromeos-pasta-topo { spacing: 6px; padding: 8px 0; }
+.chromeos-pasta-topo .chromeos-tote-pasta { padding: 7px 14px; }
+.chromeos-pasta-nome { padding: 7px 12px; border-radius: 999px; font-size: 1.15em; font-weight: 500; color: #e3e2e6; }
+.chromeos-pasta-nome:hover, .chromeos-pasta-nome:focus { background-color: #3a3b41; }
+.chromeos-pasta-campo { width: 260px; }
+/* A barra de rolagem fica por cima do conteúdo: o destaque das linhas para antes dela. */
+.chromeos-painel-lista { padding-right: 14px; }
+.chromeos-historico-rolagem .chromeos-tote-lista { padding-right: 14px; }
 .chromeos-volume-nome { width: 104px; color: #e3e2e6; }
 .chromeos-dica {
   padding: 10px 18px; border-radius: 999px; font-weight: 500;

@@ -10,7 +10,6 @@ import {deFracao, emFracao, tomarVaga} from './logica.js';
 const LIMITE_POR_APP = 8;
 // Alguns apps abrem as outras janelas bem depois da primeira.
 const FOLGA = 30;
-const FOLGA_NO_GRUPO = 2;
 
 // Mede onde estão as janelas e abre apps devolvendo cada uma ao seu lugar.
 export class Reabridor {
@@ -80,66 +79,6 @@ export class Reabridor {
         }
         await this._esperar(FOLGA, () => !this.vagas.length);
         this.vagas = [];
-    }
-
-    // Um grupo, na área de trabalho atual: usa as janelas que já estão nela e abre
-    // as que faltam. Devolve os apps que não estão mais instalados.
-    async abrirGrupo(janelas) {
-        if (this.vagas.length)
-            return [];
-        const mesa = global.workspace_manager.get_active_workspace();
-        this.vagas = janelas.map(j => ({...j, mesa: mesa.index()}));
-        for (const janela of this.abertas().filter(j => j.located_on_workspace(mesa))) {
-            const vaga = tomarVaga(this.vagas, this.app(janela).get_id());
-            if (vaga) {
-                this._colocar(janela, vaga);
-                if (!vaga.minimizada)
-                    janela.raise();
-            }
-        }
-
-        const faltam = [];
-        for (const id of new Set(this.vagas.map(v => v.app))) {
-            const app = Shell.AppSystem.get_default().lookup_app(id);
-            if (app)
-                // eslint-disable-next-line no-await-in-loop
-                await this._completar(app, mesa);
-            else
-                faltam.push(id);
-            if (this._parado)
-                return [];
-            this.vagas = this.vagas.filter(v => v.app !== id);
-        }
-        this.vagas = [];
-        return faltam;
-    }
-
-    async _completar(app, mesa) {
-        const id = app.get_id();
-        const quantas = () => this.vagas.filter(v => v.app === id).length;
-        if (!app.get_n_windows()) {
-            if (!this._iniciar(app))
-                return;
-            const antes = quantas();
-            await this._esperar(LIMITE_POR_APP, () => quantas() < antes);
-            // Alguns trazem sozinhos as outras janelas.
-            await this._esperar(FOLGA_NO_GRUPO, () => !quantas());
-        }
-        while (quantas() && !this._parado) {
-            const antes = quantas();
-            if (app.can_open_new_window()) {
-                app.open_new_window(-1);
-                // eslint-disable-next-line no-await-in-loop
-                await this._esperar(LIMITE_POR_APP, () => quantas() < antes);
-            } else {
-                // Só tem uma janela, e ela está em outra área: vem para cá.
-                const janela = app.get_windows().find(j => !j.located_on_workspace(mesa));
-                if (janela)
-                    this._colocar(janela, tomarVaga(this.vagas, id));
-            }
-            if (quantas() === antes)
-                return;
-        }
     }
 
     _iniciar(app) {

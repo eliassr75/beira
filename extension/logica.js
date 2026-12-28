@@ -433,24 +433,6 @@ export function quandoComeca({date, end}, agora) {
         : `${nome}, ${date.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'})}`;
 }
 
-// ---- Grupos de apps ----
-
-export function lerGrupos(texto) {
-    const dados = JSON.parse(texto);
-    if (!Array.isArray(dados?.grupos))
-        throw new Error('formato desconhecido');
-    return dados.grupos.filter(g => typeof g?.nome === 'string' && g.nome.trim())
-        .map(g => ({nome: g.nome, janelas: lerSessao(JSON.stringify(g))}))
-        .filter(g => g.janelas.length);
-}
-
-export function nomeDeGrupoNovo(nomes) {
-    for (let n = 1; ; n++) {
-        if (!nomes.includes(`Grupo ${n}`))
-            return `Grupo ${n}`;
-    }
-}
-
 const semAcento = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 // Cada palavra buscada precisa começar uma palavra do texto.
