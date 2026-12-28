@@ -17,7 +17,7 @@ Ela junta a dock e a barra superior do Ubuntu 26.04 numa só, na beira de baixo 
 
 ## Instalar
 
-Você precisa do Ubuntu 26.04 com GNOME 50. Não precisa de `sudo`: tudo fica na sua pasta de usuário.
+Você precisa do Ubuntu 26.04 com GNOME 50; em outra versão, o instalador avisa e não muda nada. Não precisa de `sudo`: tudo fica na sua pasta de usuário.
 
 ```bash
 git clone https://github.com/eliassr75/beira.git
@@ -25,6 +25,8 @@ git clone https://github.com/eliassr75/beira.git
 ```
 
 Depois, **saia da sessão e entre de novo**.
+
+Se o terminal disser que o `git` não foi encontrado, instale-o com `sudo apt install git` e tente de novo.
 
 <details>
 <summary>O que o instalador muda no sistema</summary>

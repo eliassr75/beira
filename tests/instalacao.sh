@@ -8,6 +8,15 @@ estado(){ gsettings list-recursively org.gnome.shell | grep -E "extensions" | gr
 gsettings set org.gnome.shell disable-user-extensions true
 gsettings set org.gnome.shell enabled-extensions "[\"ding@rastersoft.com\",\"ubuntu-dock@ubuntu.com\"]"
 A=$(estado)
+# numa versao sem suporte ou com sudo, para antes de mudar qualquer coisa
+mkdir -p "$T/falsos" "$T/raiz"
+printf "%s\n" "#!/bin/sh" "echo GNOME Shell 46.0" >"$T/falsos/gnome-shell"; printf "%s\n" "#!/bin/sh" "echo 0" >"$T/raiz/id"; chmod +x "$T/falsos/gnome-shell" "$T/raiz/id"
+intacto(){ [ "$A" = "$(estado)" ] && [ ! -e "$E" ] && [ ! -e "$T/s/chromeos-shelf" ] && [ ! -e "$T/c/systemd" ]; }
+M=$(PATH="$T/falsos:$PATH" "$RAIZ/instalar.sh" 2>&1); R=$?
+ver "GNOME antigo: recusa e explica" "[ $R = 1 ] && echo \"\$M\" | grep -q \"GNOME 46\""
+ver "GNOME antigo: nada muda" intacto
+M=$(PATH="$T/raiz:$PATH" "$RAIZ/instalar.sh" 2>&1); R=$?
+ver "com sudo: recusa sem mudar nada" "[ $R = 1 ] && intacto && echo \"\$M\" | grep -q sudo"
 "$RAIZ/instalar.sh" >/dev/null; "$RAIZ/instalar.sh" >/dev/null
 ver "arquivos instalados" "[ -f $E/schemas/gschemas.compiled ]"
 ver "extensao ligada uma vez" "[ $(gsettings get org.gnome.shell enabled-extensions | grep -o chromeos-shelf | wc -l) = 1 ]"

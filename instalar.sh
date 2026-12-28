@@ -5,6 +5,16 @@ RAIZ=$(cd "$(dirname "$0")" && pwd); UUID=chromeos-shelf@local
 DESTINO=${XDG_DATA_HOME:-$HOME/.local/share}/gnome-shell/extensions/$UUID
 BACKUP=${XDG_STATE_HOME:-$HOME/.local/state}/chromeos-shelf
 SYSTEMD=${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user
+# Confere tudo antes de mudar: numa versão sem suporte, a barra não carregaria e a dock já estaria desligada.
+parar(){ printf '%s\nNada foi alterado.\n' "$1" >&2; exit 1; }
+[ "$(id -u)" != 0 ] || parar "Rode sem sudo: a Beira é instalada só para o seu usuário."
+for c in gnome-shell gsettings glib-compile-schemas python3; do
+    command -v "$c" >/dev/null || parar "Falta o programa $c. A Beira precisa do Ubuntu 26.04 com GNOME 50."
+done
+VERSAO=$(gnome-shell --version | grep -oE '[0-9]+' | head -1 || true)
+python3 -c 'import json, sys; sys.exit(sys.argv[2] not in json.load(open(sys.argv[1]))["shell-version"])' \
+    "$RAIZ/extension/metadata.json" "$VERSAO" ||
+    parar "A Beira precisa do GNOME 50, que vem no Ubuntu 26.04. O seu é o GNOME ${VERSAO:-desconhecido}."
 mkdir -p "$DESTINO" "$BACKUP"
 if [ ! -f "$BACKUP/disable-user-extensions" ]; then
     gsettings list-recursively org.gnome.shell > "$BACKUP/gnome-shell.txt"
