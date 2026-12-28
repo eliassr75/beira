@@ -1,4 +1,4 @@
-import {combina, teclasDoAtalho, atalhoPrincipal, arrumarTexto, dentroDoHorario, segundosDeCpu, passoDaOciosidade, tempoLegivel, horaLegivel, temperaturaDaLuz, intensidadeDaLuz, pesquisaNaWeb, enderecoDeSite, proximosEventos, quandoComeca, lerSessao, emFracao, deFracao, appsParaReabrir, tomarVaga, listaDeNomes, nomeDaMesa, mudarNomeDaMesa, nomeDeMesaNova, lerMemoria, apertoDeMemoria, passoDoAviso, unidadeDoProcesso, somarPorApp, tamanhoLegivel, formatos, retanguloDaCelula, celulaLivre, minutosRestantes, textoDoContador, buscarEmojis, comRecente, lerFixados, comNovoItem, resumoDoTexto, acaoDoClique, corDaBarra, tamanhoDoIcone, textoSobre, emLinhas, haQuanto, miniatura, previasQueCabem} from '../extension/logica.js';
+import {combina, teclasDoAtalho, atalhoPrincipal, arrumarTexto, dentroDoHorario, segundosDeCpu, passoDaOciosidade, tempoLegivel, horaLegivel, temperaturaDaLuz, intensidadeDaLuz, pesquisaNaWeb, enderecoDeSite, proximosEventos, quandoComeca, lerSessao, emFracao, deFracao, appsParaReabrir, tomarVaga, listaDeNomes, nomeDaMesa, mudarNomeDaMesa, nomeDeMesaNova, lerMemoria, apertoDeMemoria, passoDoAviso, unidadeDoProcesso, somarPorApp, tamanhoLegivel, formatos, retanguloDaCelula, celulaLivre, minutosRestantes, textoDoContador, buscarEmojis, comRecente, lerFixados, comNovoItem, resumoDoTexto, acaoDoClique, corDaBarra, tamanhoDoIcone, textoSobre, emLinhas, haQuanto, miniatura, previasQueCabem, gradeDeJanelas, esperaDaProcura} from '../extension/logica.js';
 let falhas = 0;
 function igual(nome, obtido, esperado) {
     const ok = obtido === esperado;
@@ -24,6 +24,16 @@ igual('texto sem cor escolhida', textoSobre(''), null);
 igual('grade em linhas', JSON.stringify(emLinhas([1, 2, 3, 4, 5], 2)), '[[1,2],[3,4],[5]]');
 igual('grade vazia', emLinhas([], 6).length, 0);
 const igualJson = (n, o, e) => igual(n, JSON.stringify(o), JSON.stringify(e));
+const MEDIDAS = {borda: 16, titulo: 28, espaco: 4};
+igualJson('alt+tab: uma janela', gradeDeJanelas(1, 1728, 864, MEDIDAS), {colunas: 1, largura: 280});
+igualJson('alt+tab: linhas equilibradas', gradeDeJanelas(7, 1728, 864, MEDIDAS), {colunas: 4, largura: 280});
+igual('alt+tab: muitas encolhem', gradeDeJanelas(40, 1728, 864, MEDIDAS).largura < 280, true);
+igual('alt+tab: tela estreita', gradeDeJanelas(3, 100, 100, MEDIDAS).colunas, 1);
+igual('alt+tab: nenhuma janela', gradeDeJanelas(0, 1728, 864, MEDIDAS).colunas, 1);
+igual('procura: primeira vez', esperaDaProcura(2e9, 0, false), 90);
+igual('procura: um dia depois da ultima', esperaDaProcura(2e9, 2e9 - 3600, false), 82800);
+igual('procura: relogio estava adiantado', esperaDaProcura(2e9, 2e9 + 1e8, false), 90);
+igual('procura: falhou', esperaDaProcura(2e9, 0, true), 3600);
 igualJson('poucas previas: tamanho ideal', previasQueCabem(2, 1888, 16), {quantidade: 2, largura: 220});
 igualJson('muitas previas: encolhem', previasQueCabem(10, 1888, 16), {quantidade: 10, largura: 172});
 igualJson('previas demais: mostra as que cabem', previasQueCabem(40, 1888, 16), {quantidade: 13, largura: 129});

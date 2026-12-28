@@ -45,6 +45,33 @@ export function emLinhas(itens, colunas) {
 
 const PREVIA_IDEAL = 220;
 const PREVIA_MINIMA = 120;
+const JANELA_IDEAL = 280;
+const JANELA_MINIMA = 80;
+
+// Colunas e largura das miniaturas do Alt+Tab: as maiores com que todas cabem.
+export function gradeDeJanelas(janelas, larguraLivre, alturaLivre, {borda, titulo, espaco}) {
+    let grade;
+    for (let largura = JANELA_IDEAL; largura >= JANELA_MINIMA; largura -= 10) {
+        const cabem = Math.max(1, Math.floor((larguraLivre + espaco) / (largura + borda + espaco)));
+        const linhas = Math.max(1, Math.ceil(janelas / cabem));
+        // Linhas equilibradas: 5 janelas em duas linhas ficam 3 e 2.
+        grade = {colunas: Math.max(1, Math.ceil(janelas / linhas)), largura};
+        if (linhas * (largura * 0.625 + titulo + borda + espaco) <= alturaLivre)
+            break;
+    }
+    return grade;
+}
+
+const DIA = 24 * 60 * 60;
+
+// Segundos até procurar versão nova: um dia depois da última vez, mas nunca
+// logo ao entrar na sessão. Se falhou, tenta de novo em uma hora.
+export function esperaDaProcura(agora, ultima, falhou) {
+    if (falhou)
+        return 60 * 60;
+    // Uma data no futuro é de um relógio que estava errado.
+    return Math.max(90, ultima > agora ? 0 : ultima + DIA - agora);
+}
 
 // Quantas prévias cabem lado a lado, e com que largura de imagem.
 export function previasQueCabem(janelas, larguraLivre, borda) {

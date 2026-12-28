@@ -72,7 +72,7 @@ const paraHex = canais => `#${canais.map(v => v.toString(16).padStart(2, '0')).j
 
 export const tingir = (hex, tom) => paraHex(tingirCanais(canaisDoHex(hex), tom));
 
-const DE_COR = /^(color|caret-color|-barra-cor|box-shadow|background(-color)?|border(-color)?)$/;
+const DE_COR = /^(color|caret-color|-barlevel(-active)?-background-color|-barra-cor|box-shadow|background(-color)?|border(-color)?)$/;
 
 // Uma folha só com as cores da original, com o tom dos cinzas trocado. Preto,
 // branco e cores vivas ficam como estão.

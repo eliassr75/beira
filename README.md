@@ -13,7 +13,7 @@ Ela junta a dock e a barra superior do Ubuntu 26.04 numa só, na beira de baixo 
 </picture>
 </p>
 
-[Instalar](#instalar) · [Recursos](#recursos) · [Atalhos](#atalhos) · [Personalizar](#personalizar) · [Privacidade](#privacidade) · [Remover](#remover) · [Limitações](#limitações)
+[Instalar](#instalar) · [Recursos](#recursos) · [Atalhos](#atalhos) · [Personalizar](#personalizar) · [Atualizar](#atualizar) · [Privacidade](#privacidade) · [Remover](#remover) · [Limitações](#limitações)
 
 ## Instalar
 
@@ -55,6 +55,7 @@ Os itens com ⚙️ vêm desligados ou precisam de um passo antes, em [Configura
 ### Janelas
 
 - **Prévias:** passe o mouse no ícone de um app para ver, abrir ou fechar as janelas dele.
+- **Alt+Tab:** mostra as janelas em miniatura. Dá para escolher com as setas ou o mouse, e `W` fecha a janela marcada.
 - **Encaixe:** arraste uma janela até perto do topo e escolha metade, dois terços ou canto. A barra sugere outra para o espaço que sobrou.
 - **Continuar de onde parou:** ao entrar na sessão, oferece reabrir os apps no mesmo lugar.
 - **Vários monitores:** a barra aparece em todos.
@@ -68,6 +69,7 @@ Os itens com ⚙️ vêm desligados ou precisam de um passo antes, em [Configura
 ### Copiar, colar e capturar
 
 - **Capturas e downloads:** um botão ao lado da data captura ou grava a tela e mostra os arquivos recentes.
+- **Depois da captura:** a imagem aparece no canto, com botões para abrir, copiar o texto, mostrar na pasta ou apagar.
 - **Histórico de cópias** ⚙️: os últimos 20 textos, imagens e arquivos copiados. Fixe os que você cola sempre.
 - **Emojis** ⚙️: ficam na mesma janela do histórico, com busca em português.
 - **Texto da tela** ⚙️: copia o texto de imagens e vídeos. O leitor se instala por um botão nas configurações.
@@ -81,6 +83,7 @@ Os itens com ⚙️ vêm desligados ou precisam de um passo antes, em [Configura
 - **Modo foco:** silencia as notificações por 25 ou 50 minutos e mostra o tempo na barra.
 - **Não dormir:** impede a tela de apagar por um tempo ou até você desligar.
 - **Luz noturna:** ajusta a intensidade e, se você quiser, liga na hora, sem esperar anoitecer.
+- **Volume e brilho:** o indicador das teclas aparece logo acima da barra, no mesmo visual.
 - **Volume por app:** fica na seta ao lado do volume geral.
 - **Programas em segundo plano** ⚙️: um botão para ligar e desligar os serviços que você criou no systemd do usuário. Se um deles ficar parado ocupando muita memória, a barra avisa ou o desliga.
 
@@ -127,9 +130,20 @@ Para voltar à fonte e aos ícones anteriores:
 ./beira/visual.sh desfazer
 ```
 
+## Atualizar
+
+Uma vez por dia, a barra consulta o GitHub e avisa quando há versão nova. Clique em **Atualizar** no aviso, ou use **Procurar atualização** em **Configurações da barra**, e depois saia da sessão e entre de novo. Nada é instalado sem o seu clique, e o aviso pode ser desligado.
+
+Se a sua versão é anterior à 1.1, atualize uma vez pelo terminal:
+
+```bash
+git -C beira pull
+./beira/instalar.sh
+```
+
 ## Privacidade
 
-A barra não envia nada enquanto você digita. A pesquisa na web só abre quando você a escolhe, e o clima é consultado pelo próprio GNOME.
+A barra não envia nada enquanto você digita. Para saber se há versão nova, ela baixa um arquivo público do GitHub uma vez por dia, sem enviar dados seus; como em qualquer site, o GitHub vê o endereço IP. A pesquisa na web só abre quando você a escolhe, e o clima é consultado pelo próprio GNOME.
 
 | O quê | Onde fica |
 | --- | --- |
@@ -157,10 +171,13 @@ Se a tela ficar inutilizável, abra um terminal com `Ctrl+Alt+F3`, entre com seu
 
 - Só foi testada no Ubuntu 26.04 com GNOME 50.1 e Wayland.
 - Em vários monitores, a bandeja, as configurações rápidas e o calendário ficam só no principal. Isso foi testado apenas com monitores virtuais.
+- Nas capturas feitas com `Shift+Print` e `Alt+Print`, o aviso continua sendo o do GNOME.
 - Ao reabrir apps, o que volta dentro de cada um depende dele.
 - Na tela sensível ao toque, use `Super+Z` para encaixar janelas; o arraste foi feito para mouse e touchpad.
 
 ## Desenvolvimento
+
+Para publicar uma versão, aumente `version-name` em `extension/metadata.json`: é por esse número, no ramo `main`, que as barras instaladas sabem que há novidade.
 
 O código da extensão fica em `extension/`. Para rodar os testes num GNOME invisível, sem mexer na sua sessão:
 

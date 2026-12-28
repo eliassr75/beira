@@ -30,6 +30,7 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
         page.add(this._texto());
         page.add(this._notificacoes(settings));
         page.add(this._aparencia(settings));
+        page.add(this._versao(settings));
         page.add(this._restaurar(window));
         window.add(page);
     }
@@ -90,6 +91,13 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
         settings.bind('unread-badges', selos, 'active', LIGADO);
         group.add(selos);
 
+        const alternar = new Adw.SwitchRow({
+            title: 'Miniaturas no Alt+Tab',
+            subtitle: 'Mostra as janelas abertas em tamanho maior, com o visual da barra.',
+        });
+        settings.bind('window-switcher', alternar, 'active', LIGADO);
+        group.add(alternar);
+
         const memoria = new Adw.SwitchRow({
             title: 'Aviso de memória',
             subtitle: 'Avisa antes de o computador travar e oferece fechar o app que mais pesa.',
@@ -103,6 +111,13 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
         });
         settings.bind('tote', tote, 'active', LIGADO);
         group.add(tote);
+
+        const captura = new Adw.SwitchRow({
+            title: 'Miniatura da captura',
+            subtitle: 'Depois de capturar a tela, mostra a imagem no canto para abrir, copiar o texto ou apagar.',
+        });
+        settings.bind('capture-thumbnail', captura, 'active', LIGADO);
+        group.add(captura);
 
         const historico = new Adw.SwitchRow({
             title: 'Histórico de cópias e emojis',
@@ -496,6 +511,44 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
         return linha;
     }
 
+    _versao(settings) {
+        const group = new Adw.PreferencesGroup({title: 'Versão'});
+        const avisar = new Adw.SwitchRow({
+            title: 'Avisar sobre versões novas',
+            subtitle: 'Uma vez por dia, consulta o GitHub. Nada é instalado sem o seu clique.',
+        });
+        settings.bind('update-check', avisar, 'active', LIGADO);
+        group.add(avisar);
+
+        const linha = new Adw.ActionRow({title: `Beira ${this.metadata['version-name']}`});
+        const botao = new Gtk.Button({label: 'Procurar atualização', valign: Gtk.Align.CENTER});
+        let nova = '';
+        const falhou = erro => (linha.subtitle = GLib.markup_escape_text(`Não deu certo: ${erro}`, -1));
+        botao.connect('clicked', () => {
+            botao.sensitive = false;
+            linha.subtitle = nova ? 'Instalando…' : 'Procurando…';
+            this._ferramenta(['atualizar.py', nova ? 'instalar' : 'procurar'], (erro, saida) => {
+                botao.sensitive = true;
+                if (erro !== null) {
+                    falhou(erro);
+                } else if (nova) {
+                    linha.subtitle = `Versão ${nova} instalada. Saia da sessão e entre de novo.`;
+                    botao.visible = false;
+                } else {
+                    nova = saida.trim();
+                    linha.subtitle = nova ? `A versão ${nova} está disponível.` : 'Você tem a versão mais recente.';
+                    if (nova) {
+                        botao.label = 'Atualizar';
+                        botao.add_css_class('suggested-action');
+                    }
+                }
+            });
+        });
+        linha.add_suffix(botao);
+        group.add(linha);
+        return group;
+    }
+
     _restaurar(window) {
         const group = new Adw.PreferencesGroup();
         const linha = new Adw.ActionRow({
@@ -536,15 +589,15 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
         });
     }
 
-    // Roda um script da barra; ao terminar, passa null ou a mensagem de erro.
+    // Roda um script da barra; ao terminar, passa null ou a mensagem de erro, e a saída.
     _ferramenta([script, ...argumentos], pronto) {
         try {
             const caminho = this.dir.get_child('ferramentas').get_child(script).get_path();
             const processo = Gio.Subprocess.new([caminho, ...argumentos],
-                Gio.SubprocessFlags.STDOUT_SILENCE | Gio.SubprocessFlags.STDERR_PIPE);
+                Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_PIPE);
             processo.communicate_utf8_async(null, null, (p, res) => {
-                const [, , erro] = p.communicate_utf8_finish(res);
-                pronto(p.get_successful() ? null : erro.trim().split('\n').at(-1) || 'erro desconhecido');
+                const [, saida, erro] = p.communicate_utf8_finish(res);
+                pronto(p.get_successful() ? null : erro.trim().split('\n').at(-1) || 'erro desconhecido', saida);
             });
         } catch (e) {
             pronto(e.message);

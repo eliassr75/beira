@@ -46,6 +46,17 @@ export class Texto {
     }
 
     copiar() {
+        this._comLeitor(() => this._copiar());
+    }
+
+    copiarDaImagem(arquivo) {
+        this._comLeitor(async () => {
+            const [, conteudo] = arquivo.load_contents(null);
+            await this._copiarTexto(new GLib.Bytes(conteudo));
+        });
+    }
+
+    _comLeitor(acao) {
         if (this._ocupado)
             return;
         if (!GLib.find_program_in_path('tesseract')) {
@@ -55,7 +66,7 @@ export class Texto {
             return;
         }
         this._ocupado = true;
-        this._copiar().catch(e => {
+        acao().catch(e => {
             if (!this._desligado)
                 Main.notifyError('Não foi possível ler o texto', e.message);
         }).finally(() => (this._ocupado = false));
@@ -70,7 +81,10 @@ export class Texto {
         await this._esperar(REDESENHAR);
         if (this._desligado)
             return;
-        const imagem = await this._fotografar(area);
+        await this._copiarTexto(await this._fotografar(area));
+    }
+
+    async _copiarTexto(imagem) {
         const texto = arrumarTexto(await this._ler(imagem));
         if (this._desligado)
             return;

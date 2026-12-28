@@ -192,5 +192,25 @@
       <default><![CDATA[['<Control><Alt>slash']]]></default>
       <summary>Atalho que mostra todos os atalhos do teclado</summary>
     </key>
+    <key name="window-switcher" type="b">
+      <default>true</default>
+      <summary>Mostrar as janelas em miniatura no Alt+Tab</summary>
+    </key>
+    <key name="capture-thumbnail" type="b">
+      <default>true</default>
+      <summary>Mostrar a captura de tela no canto, com ações</summary>
+    </key>
+    <key name="update-check" type="b">
+      <default>true</default>
+      <summary>Procurar uma versão nova uma vez por dia</summary>
+    </key>
+    <key name="update-checked" type="x">
+      <default>0</default>
+      <summary>Quando procurou uma versão nova pela última vez, em segundos</summary>
+    </key>
+    <key name="update-notified" type="s">
+      <default>''</default>
+      <summary>Última versão nova que já foi avisada</summary>
+    </key>
   </schema>
 </schemalist>
