@@ -2,9 +2,9 @@
 # Roda todos os testes, com as partes independentes em paralelo.
 # Com LOJA=1, testa o pacote do site de extensões, sem o que ele não tem.
 cd "$(dirname "$0")"; export LANGUAGE=pt_BR SAIDA_BASE=${SAIDA_BASE:-$(mktemp -d)}; mkdir -p "$SAIDA_BASE"
-CASOS='barra apps ciclos janelas opcoes avisos minimizar icones launcher super previas tote clipboard menus busca emojis foco contador monitores memoria recursos tarefas servicos programas cores nautilus retomar mesas celular ociosos acordado luz cantos resumo pastas volumes texto atalhos dicas alternar indicador captura atualizar bateria nota boasvindas visaogeral ingles loja bloqueio bloqueio-falhas bloqueio-desligado encaixes encaixes-teclado encaixes-sozinha encaixes-monitores'
+CASOS='barra apps ciclos janelas opcoes avisos minimizar icones launcher super previas tote clipboard menus busca emojis foco contador monitores memoria recursos tarefas servicos programas cores nautilus retomar mesas celular ociosos acordado luz cantos resumo pastas volumes texto atalhos dicas alternar indicador captura atualizar bateria nota boasvindas visaogeral ingles loja bloqueio bloqueio-falhas bloqueio-desligado bloqueio-nautilus encaixes encaixes-teclado encaixes-sozinha encaixes-monitores'
 SOLTOS='logica conta textos tons'; FORA='instalacao atualizacao portal'
-if [ "${LOJA:-0}" = 1 ]; then CASOS=$(tr ' ' '\n' <<<"$CASOS" | grep -vxE 'atualizar|icones|nautilus|bloqueio|bloqueio-falhas'); FORA=''; fi
+if [ "${LOJA:-0}" = 1 ]; then CASOS=$(tr ' ' '\n' <<<"$CASOS" | grep -vxE 'atualizar|icones|nautilus|bloqueio|bloqueio-falhas|bloqueio-nautilus'); FORA=''; fi
 gjs -m logica.test.js >"$SAIDA_BASE/logica.txt" 2>&1; R=$?
 gjs -m conta.test.js >"$SAIDA_BASE/conta.txt" 2>&1 || R=1
 gjs -m textos.test.js >"$SAIDA_BASE/textos.txt" 2>&1 || R=1

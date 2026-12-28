@@ -31,7 +31,10 @@ export class Nautilus {
 
     disable() {
         this._settings.disconnectObject(this);
-        this._aplicar(false);
+        // O bloqueio de tela também desliga a barra. Sem os arquivos, o app
+        // Arquivos poderia abrir com o visual antigo na próxima sessão.
+        if (!Main.sessionMode.isLocked)
+            this._aplicar(false);
     }
 
     mudarTom(tom) {
