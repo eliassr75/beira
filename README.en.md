@@ -98,6 +98,8 @@ Items marked ⚙️ are off by default or need a step first. The main ones appea
 - **Unread messages:** the number appears on the icon of apps that report it.
 - **Memory running out:** warns you before the computer freezes and offers to close whatever uses the most. Nothing is closed without your click.
 - **Events:** the date menu shows the coming days, from the system's online accounts.
+- **Computer usage** ⚙️: a shelf icon shows memory, swap, processor and storage, with the heaviest apps and a button to close each one.
+- **Tasks** ⚙️: a simple list in the date menu.
 - **Weather** ⚙️: appears in the same menu once you choose a city.
 - **Phone** ⚙️: shows the battery and sends files, with [GSConnect](https://github.com/GSConnect/gnome-shell-extension-gsconnect) on the computer and KDE Connect on Android.
 

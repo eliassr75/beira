@@ -6,6 +6,7 @@ import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
 
 import {ler, medirUnidades, pararServico, raizDosApps, servicoDaPessoa, unidadeDe} from './consumo.js';
 import {apertoDeMemoria, chaveDaUnidade, lerMemoria, passoDoAviso, somarPorApp, tamanhoLegivel} from './logica.js';
+import {ICONE} from './servicos.js';
 import {tr} from './textos.js';
 
 const INTERVALO = 5;
@@ -55,12 +56,12 @@ export class Memoria {
         this._retirar();
     }
 
-    _medir() {
+    medir() {
         return lerMemoria(ler('/proc/meminfo'), ler('/proc/pressure/memory'));
     }
 
     _verificar() {
-        const medida = this._medir();
+        const medida = this.medir();
         const aperto = apertoDeMemoria(medida);
         this._estado = passoDoAviso(this._estado, {
             aperto,
@@ -74,9 +75,8 @@ export class Memoria {
     }
 
     // Apps com janela e serviços da pessoa, do mais pesado para o mais leve.
-    async _pesados(aperto) {
-        // O que está no swap só importa quando é o swap que está no fim.
-        const peso = ({ram, troca}) => aperto === 'troca' ? ram + troca : ram;
+    // Fechar um app pede a ele que feche: ele pode perguntar se deve salvar.
+    async listar(peso, minimo) {
         const consumo = somarPorApp(medirUnidades(this._raiz));
         const achados = new Map();
         for (const app of Shell.AppSystem.get_default().get_running()) {
@@ -93,22 +93,27 @@ export class Memoria {
         for (const [chave, {app}] of achados)
             apps.set(app, (apps.get(app) ?? 0) + peso(consumo.get(chave)));
         const itens = [...apps].map(([app, bytes]) => ({
-            nome: app.get_name(), bytes, rotulo: tr('Fechar {}', app.get_name()),
-            // O app pode pedir para salvar antes de fechar.
+            id: app.get_id(), app, nome: app.get_name(), bytes, rotulo: tr('Fechar {}', app.get_name()),
             fechar: () => app.request_quit(),
         }));
         for (const [chave, medida] of consumo) {
-            if (achados.has(chave) || !chave.endsWith('.service') || peso(medida) < MINIMO)
+            if (achados.has(chave) || !chave.endsWith('.service') || peso(medida) < minimo)
                 continue;
             const nome = await this._servicoDaPessoa(chave);
             if (nome) {
                 itens.push({
-                    nome, bytes: peso(medida), rotulo: tr('Parar {}', nome),
+                    id: chave, gicon: ICONE, nome, bytes: peso(medida), rotulo: tr('Parar {}', nome),
                     fechar: () => this._pararServico(chave),
                 });
             }
         }
-        return itens.filter(i => i.bytes >= MINIMO).sort((a, b) => b.bytes - a.bytes).slice(0, MAXIMO);
+        return itens.filter(i => i.bytes >= minimo).sort((a, b) => b.bytes - a.bytes);
+    }
+
+    async _pesados(aperto) {
+        // O que está no swap só importa quando é o swap que está no fim.
+        const peso = ({ram, troca}) => aperto === 'troca' ? ram + troca : ram;
+        return (await this.listar(peso, MINIMO)).slice(0, MAXIMO);
     }
 
     async _avisar(aperto) {

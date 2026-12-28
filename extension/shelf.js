@@ -159,7 +159,7 @@ export class Shelf {
         const direita = Main.panel._rightBox;
         dateMenu.container.get_parent()?.remove_child(dateMenu.container);
         direita.insert_child_below(dateMenu.container, quickSettings.container);
-        for (const papel of ['chromeos-celular', 'chromeos-foco', 'chromeos-nota', 'chromeos-historico', 'chromeos-programas', 'chromeos-tote']) {
+        for (const papel of ['chromeos-celular', 'chromeos-foco', 'chromeos-recursos', 'chromeos-nota', 'chromeos-historico', 'chromeos-programas', 'chromeos-tote']) {
             const botao = Main.panel.statusArea[papel];
             if (!botao)
                 continue;

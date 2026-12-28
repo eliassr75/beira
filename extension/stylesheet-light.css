@@ -297,6 +297,20 @@
 .chromeos-programa-erro { margin: 0 6px 8px 6px; padding: 10px; border-radius: 12px; font-family: monospace; font-size: 0.85em; color: #5b5e66; background-color: #e9edf6; }
 .chromeos-programas-ponto { width: 6px; height: 6px; border-radius: 999px; background-color: -st-accent-color; }
 
+/* Uso do computador e tarefas */
+#panel.chromeos-shelf .panel-button .system-status-icon.chromeos-recursos-aperto { color: #b45309 !important; }
+#panel.chromeos-shelf.texto-claro .panel-button .system-status-icon.chromeos-recursos-aperto { color: #ffb74d !important; }
+#panel.chromeos-shelf.texto-escuro .panel-button .system-status-icon.chromeos-recursos-aperto { color: #b45309 !important; }
+.chromeos-recurso { spacing: 6px; padding: 6px; }
+.chromeos-recurso-barra {
+  height: 6px; -barlevel-height: 6px; -barlevel-border-width: 0;
+  -barlevel-background-color: #c9cedb; -barlevel-active-background-color: -st-accent-color;
+}
+.chromeos-tarefas-campo { margin-top: 6px; }
+.chromeos-tarefa, .chromeos-tarefa:checked { color: #1b1b1f; background-color: transparent; }
+.chromeos-tarefa:hover, .chromeos-tarefa:focus { background-color: #dfe6f3; }
+.chromeos-tarefa-feita { color: #5b5e66; text-decoration: line-through; }
+
 /* <github> */
 /* Tela de bloqueio. Fica sobre o papel de parede escurecido: a mesma nos dois estilos. */
 .beira-bloqueio-sombra { background-color: black; }

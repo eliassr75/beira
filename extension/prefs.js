@@ -129,6 +129,13 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
         settings.bind('memory-warning', memoria, 'active', LIGADO);
         group.add(memoria);
 
+        const recursos = new Adw.SwitchRow({
+            title: tr('Uso do computador'),
+            subtitle: tr('Mostra um ícone na barra com a memória, o processador e os apps que mais pesam.'),
+        });
+        settings.bind('resource-monitor', recursos, 'active', LIGADO);
+        group.add(recursos);
+
         const tote = new Adw.SwitchRow({
             title: tr('Downloads e capturas'),
             subtitle: tr('Mostra um botão ao lado da data para capturar ou gravar a tela e achar os arquivos recentes.'),
@@ -290,6 +297,13 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
         });
         settings.bind('calendar-summary', resumo, 'active', LIGADO);
         group.add(resumo);
+
+        const tarefas = new Adw.SwitchRow({
+            title: tr('Lista de tarefas'),
+            subtitle: tr('Fica no menu da data, abaixo dos compromissos.'),
+        });
+        settings.bind('task-list', tarefas, 'active', LIGADO);
+        group.add(tarefas);
 
         const contas = new Adw.ActionRow({
             title: tr('Compromissos'),

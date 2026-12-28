@@ -478,6 +478,24 @@ const EN = {
     'Silenciar o som de {}': 'Mute {}',
     'Volume dos apps': 'App volume',
     'Outro som': 'Other sound',
+    'Uso do computador': 'Computer usage',
+    'Mostra um ícone na barra com a memória, o processador e os apps que mais pesam.':
+        'Shows a shelf icon with memory, processor and the heaviest apps.',
+    'Ver tudo': 'See all',
+    'Memória no disco (swap)': 'Memory on disk (swap)',
+    'Processador': 'Processor',
+    'Armazenamento': 'Storage',
+    'O que mais usa memória': 'Using the most memory',
+    'Nenhum app pesado aberto.': 'No heavy apps open.',
+    '{} de {}': '{} of {}',
+    '{} livres': '{} free',
+    'Parar': 'Stop',
+    'Lista de tarefas': 'Task list',
+    'Fica no menu da data, abaixo dos compromissos.': 'Sits in the date menu, below your events.',
+    'Tarefas': 'Tasks',
+    'Limpar feitas': 'Clear completed',
+    'Nova tarefa': 'New task',
+    'Apagar {}': 'Delete {}',
 };
 
 const [idioma] = GLib.get_language_names();

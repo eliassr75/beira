@@ -2,7 +2,7 @@
 # Roda todos os testes, com as partes independentes em paralelo.
 # Com LOJA=1, testa o pacote do site de extensões, sem o que ele não tem.
 cd "$(dirname "$0")"; export LANGUAGE=pt_BR SAIDA_BASE=${SAIDA_BASE:-$(mktemp -d)}; mkdir -p "$SAIDA_BASE"
-CASOS='barra apps ciclos janelas opcoes avisos minimizar icones launcher super previas tote clipboard menus busca emojis foco contador monitores memoria servicos programas cores retomar mesas celular ociosos acordado luz cantos resumo pastas volumes texto atalhos dicas alternar indicador captura atualizar bateria nota boasvindas visaogeral ingles loja bloqueio bloqueio-falhas bloqueio-desligado encaixes encaixes-teclado encaixes-sozinha encaixes-monitores'
+CASOS='barra apps ciclos janelas opcoes avisos minimizar icones launcher super previas tote clipboard menus busca emojis foco contador monitores memoria recursos tarefas servicos programas cores retomar mesas celular ociosos acordado luz cantos resumo pastas volumes texto atalhos dicas alternar indicador captura atualizar bateria nota boasvindas visaogeral ingles loja bloqueio bloqueio-falhas bloqueio-desligado encaixes encaixes-teclado encaixes-sozinha encaixes-monitores'
 SOLTOS='logica conta textos tons'; FORA='instalacao atualizacao portal'
 if [ "${LOJA:-0}" = 1 ]; then CASOS=$(tr ' ' '\n' <<<"$CASOS" | grep -vxE 'atualizar|icones|bloqueio|bloqueio-falhas'); FORA=''; fi
 gjs -m logica.test.js >"$SAIDA_BASE/logica.txt" 2>&1; R=$?

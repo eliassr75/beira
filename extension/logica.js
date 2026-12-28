@@ -246,6 +246,19 @@ export function lerMemoria(meminfo, pressao) {
     };
 }
 
+// Tempo total e parado do processador, da primeira linha de /proc/stat. Os
+// campos de máquinas virtuais já estão somados nos dois primeiros.
+export function lerCpu(stat) {
+    const campos = stat.match(/^cpu +(.+)$/m)?.[1].split(' ').slice(0, 8).map(Number) ?? [];
+    return {total: campos.reduce((a, b) => a + b, 0), parado: (campos[3] ?? 0) + (campos[4] ?? 0)};
+}
+
+// De 0 a 1, entre duas leituras; null enquanto não dá para saber.
+export function usoDaCpu(antes, agora) {
+    const total = agora.total - (antes?.total ?? agora.total);
+    return total > 0 ? Math.max(0, Math.min(1, 1 - (agora.parado - antes.parado) / total)) : null;
+}
+
 export function apertoDeMemoria({total, livre, trocaTotal, trocaLivre, espera}) {
     const folga = livre / total;
     if (folga < 0.08 || folga < 0.15 && espera >= 10)

@@ -34,10 +34,12 @@ import {Pastas} from './pastas.js';
 import {Previas} from './previas.js';
 import {Programas} from './programas.js';
 import {Reabridor} from './reabrir.js';
+import {Recursos} from './recursos.js';
 import {Resumo} from './resumo.js';
 import {Retomar} from './retomar.js';
 import {Servicos} from './servicos.js';
 import {Shelf} from './shelf.js';
+import {Tarefas} from './tarefas.js';
 import {TeclaSuper} from './teclasuper.js';
 // <github>
 import {TelaDeBloqueio} from './telabloqueio.js';
@@ -141,6 +143,10 @@ export default class ChromeosShelfExtension extends Extension {
         this._encaixes.enable();
         this._memoria = new Memoria(this._settings);
         this._memoria.enable();
+        this._recursos = new Recursos(this._settings, {
+            memoria: this._memoria, aoMudar: () => this._shelf.organizar(),
+        });
+        this._recursos.enable();
         this._servicos = new Servicos(this._settings);
         this._servicos.enable();
         this._programas = new Programas(this._settings, {
@@ -168,6 +174,8 @@ export default class ChromeosShelfExtension extends Extension {
         this._cantos.enable();
         this._resumo = new Resumo(this._settings);
         this._resumo.enable();
+        this._tarefas = new Tarefas(this._settings);
+        this._tarefas.enable();
         this._papel = new Papel(this._settings, this.dir);
         this._papel.enable();
         this._mesas = new Mesas(this._settings, () => this._shelf.organizar());
@@ -205,6 +213,16 @@ export default class ChromeosShelfExtension extends Extension {
         dash.height = 0;
         // Oculta, ela não tem ícones carregados para medir e geraria erros.
         dash._adjustIconSize = () => {};
+    }
+
+    // O GNOME não abre a segunda janela de configurações: traz a que já existe.
+    openPreferences() {
+        const aberta = global.display.list_all_windows().find(j =>
+            j.get_wm_class() === 'org.gnome.Shell.Extensions' && j.get_title() === this.metadata.name);
+        if (aberta)
+            Main.activateWindow(aberta);
+        else
+            super.openPreferences();
     }
 
     disable() {
@@ -250,6 +268,8 @@ export default class ChromeosShelfExtension extends Extension {
         this._mesas = null;
         this._papel.disable();
         this._papel = null;
+        this._tarefas.disable();
+        this._tarefas = null;
         this._resumo.disable();
         this._resumo = null;
         this._cantos.disable();
@@ -266,6 +286,8 @@ export default class ChromeosShelfExtension extends Extension {
         this._programas = null;
         this._servicos.disable();
         this._servicos = null;
+        this._recursos.disable();
+        this._recursos = null;
         this._memoria.disable();
         this._memoria = null;
         this._encaixes.disable();

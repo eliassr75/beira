@@ -125,6 +125,18 @@
       <default>true</default>
       <summary>Avisar quando a memória estiver acabando</summary>
     </key>
+    <key name="resource-monitor" type="b">
+      <default>false</default>
+      <summary>Mostrar na barra o uso de memória, processador e disco</summary>
+    </key>
+    <key name="task-list" type="b">
+      <default>false</default>
+      <summary>Mostrar uma lista de tarefas no menu da data</summary>
+    </key>
+    <key name="tasks" type="a(bs)">
+      <default>[]</default>
+      <summary>As tarefas: se já foi feita e o texto</summary>
+    </key>
     <key name="service-toggles" type="as">
       <default>[]</default>
       <summary>Serviços do usuário com um botão nas configurações rápidas</summary>

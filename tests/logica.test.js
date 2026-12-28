@@ -1,4 +1,4 @@
-import {combina, teclasDoAtalho, atalhoPrincipal, arrumarTexto, dentroDoHorario, segundosDeCpu, passoDaOciosidade, tempoLegivel, horaLegivel, temperaturaDaLuz, intensidadeDaLuz, pesquisaNaWeb, enderecoDeSite, proximosEventos, quandoComeca, lerSessao, emFracao, deFracao, appsParaReabrir, tomarVaga, listaDeNomes, nomeDaMesa, mudarNomeDaMesa, nomeDeMesaNova, lerMemoria, apertoDeMemoria, passoDoAviso, unidadeDoProcesso, somarPorApp, tamanhoLegivel, formatos, retanguloDaCelula, celulaLivre, minutosRestantes, textoDoContador, buscarEmojis, comRecente, lerFixados, comNovoItem, resumoDoTexto, acaoDoClique, corDaBarra, tamanhoDoIcone, textoSobre, emLinhas, haQuanto, miniatura, previasQueCabem, gradeDeJanelas, esperaDaProcura, passoDaBateria} from '../extension/logica.js';
+import {combina, teclasDoAtalho, atalhoPrincipal, arrumarTexto, dentroDoHorario, segundosDeCpu, passoDaOciosidade, tempoLegivel, horaLegivel, temperaturaDaLuz, intensidadeDaLuz, pesquisaNaWeb, enderecoDeSite, proximosEventos, quandoComeca, lerSessao, emFracao, deFracao, appsParaReabrir, tomarVaga, listaDeNomes, nomeDaMesa, mudarNomeDaMesa, nomeDeMesaNova, lerMemoria, lerCpu, usoDaCpu, apertoDeMemoria, passoDoAviso, unidadeDoProcesso, somarPorApp, tamanhoLegivel, formatos, retanguloDaCelula, celulaLivre, minutosRestantes, textoDoContador, buscarEmojis, comRecente, lerFixados, comNovoItem, resumoDoTexto, acaoDoClique, corDaBarra, tamanhoDoIcone, textoSobre, emLinhas, haQuanto, miniatura, previasQueCabem, gradeDeJanelas, esperaDaProcura, passoDaBateria} from '../extension/logica.js';
 let falhas = 0;
 function igual(nome, obtido, esperado) {
     const ok = obtido === esperado;
@@ -100,6 +100,12 @@ const GIB = 1024 ** 3;
 const lida = lerMemoria('MemTotal:       15281028 kB\nMemFree: 1 kB\nMemAvailable:    9522028 kB\nSwapTotal:      33554428 kB\nSwapFree:        9105912 kB\n',
     'some avg10=1.50 avg60=0.61 avg300=0.58 total=1\nfull avg10=0.25 avg60=0.38 avg300=0.45 total=1\n');
 igual('le a memoria', [lida.total, lida.livre, lida.trocaTotal, lida.trocaLivre, lida.espera].join(), [15281028 * 1024, 9522028 * 1024, 33554428 * 1024, 9105912 * 1024, 0.25].join());
+const cpu1 = lerCpu('cpu  100 0 50 800 50 0 0 0 40 0\ncpu0 1 2 3 4\n'), cpu2 = lerCpu('cpu  160 0 90 880 70 0 0 0 90 0\n');
+igual('le o processador, sem contar maquinas virtuais duas vezes', [cpu1.total, cpu1.parado].join(), '1000,850');
+igual('uso entre duas leituras', usoDaCpu(cpu1, cpu2), 0.5);
+igual('primeira leitura: ainda nao sabe', usoDaCpu(null, cpu1), null);
+igual('leituras iguais: ainda nao sabe', usoDaCpu(cpu1, cpu1), null);
+igual('sem /proc/stat', usoDaCpu(lerCpu(''), lerCpu('')), null);
 igual('sem medida de espera, usa zero', lerMemoria('MemTotal: 100 kB\nMemAvailable: 50 kB\n', '').espera, 0);
 const mem = (livre, espera = 0, trocaLivre = 10, trocaTotal = 32) => apertoDeMemoria(
     {total: 16 * GIB, livre: livre * GIB, espera, trocaLivre: trocaLivre * GIB, trocaTotal: trocaTotal * GIB});

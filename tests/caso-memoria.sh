@@ -5,9 +5,9 @@ W="global.get_window_actors().map(a=>a.meta_window)"
 R=$(mktemp -d); unidade(){ mkdir -p "$R/$1"; printf 'anon %s\nfile 999999999999\nshmem 0\n' "$(($2*1048576))" >"$R/$1/memory.stat"; echo $(($3*1048576)) >"$R/$1/memory.swap.current"; }
 unidade app-um-11.scope 1500 0; unidade app-extra.Um-11.scope 500 0; unidade app-dois-22.scope 3000 100; unidade imagens.service 10 18000; unidade dbus.service 9000 0; unidade app-leve-33.scope 50 0
 medida(){ echo "{total:16*2**30,livre:$1*2**30,trocaTotal:32*2**30,trocaLivre:$2*2**30,espera:0}"; }
-prepara(){ js "let n=$N; global.paradas=[]; n._raiz='$R'; n._medir=()=>global.medida; n._unidadeDe=pid=>{let w=$W.find(w=>w.get_pid()===pid); return w?.title.includes('Um')?'app-um-11.scope':w?.title.includes('Dois')?'app-dois-22.scope':null}; n._servicoDaPessoa=async nome=>nome==='imagens.service'?'Imagens':null; n._pararServico=nome=>global.paradas.push(nome); n._estado={}; 1" >/dev/null; }
+prepara(){ js "let n=$N; global.paradas=[]; n._raiz='$R'; n.medir=()=>global.medida; n._unidadeDe=pid=>{let w=$W.find(w=>w.get_pid()===pid); return w?.title.includes('Um')?'app-um-11.scope':w?.title.includes('Dois')?'app-dois-22.scope':null}; n._servicoDaPessoa=async nome=>nome==='imagens.service'?'Imagens':null; n._pararServico=nome=>global.paradas.push(nome); n._estado={}; 1" >/dev/null; }
 mede(){ js "global.medida=$(medida "$1" "$2"); $N._verificar(); 1" >/dev/null; sleep .4; }
-afirma 'ligado, le a memoria de verdade' "let m=$N._medir(); [m.total>2**30,m.livre>0,m.livre<m.total,$N._id>0].join()" true,true,true,true
+afirma 'ligado, le a memoria de verdade' "let m=$N.medir(); [m.total>2**30,m.livre>0,m.livre<m.total,$N._id>0].join()" true,true,true,true
 janela org.cros.Um 1; janela org.cros.Dois 2; sleep 3
 js "global.medida=$(medida 9 20); 1" >/dev/null; prepara
 mede 9 20; mede 9 20; afirma 'com folga, nada' "$A.length" 0

@@ -96,6 +96,8 @@ Os itens com ⚙️ vêm desligados ou precisam de um passo antes. Os principais
 - **Mensagens não lidas:** o número aparece no ícone dos apps que o informam.
 - **Memória acabando:** avisa antes de o computador travar e oferece fechar o que mais pesa. Nada é fechado sem o seu clique.
 - **Compromissos:** o menu da data mostra os próximos dias, a partir das contas on-line do sistema.
+- **Uso do computador** ⚙️: um ícone na barra mostra memória, swap, processador e armazenamento, com os apps que mais pesam e um botão para fechar cada um.
+- **Tarefas** ⚙️: uma lista simples no menu da data.
 - **Clima** ⚙️: aparece no mesmo menu, depois que você escolhe a cidade.
 - **Celular** ⚙️: mostra a bateria e envia arquivos, com o [GSConnect](https://github.com/GSConnect/gnome-shell-extension-gsconnect) no computador e o KDE Connect no Android.
 
