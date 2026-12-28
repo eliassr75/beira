@@ -13,6 +13,16 @@ $G org.gnome.desktop.interface color-scheme "${ESQUEMA:-prefer-dark}"
 [ "$(basename "$CASOS")" = caso-encaixes-monitores.sh ] && MONITORES="--virtual-monitor 1920x1080 --virtual-monitor 800x1280"
 # A janela de boas-vindas ficaria na frente de todos os testes.
 [ "${SEM_EXTENSAO:-0}" = 0 ] && [ "${BOAS_VINDAS:-0}" = 0 ] && gsettings --schemadir "$XDG_DATA_HOME/gnome-shell/extensions/$UUID/schemas" set org.gnome.shell.extensions.chromeos-shelf welcome-shown true
+# Bloquear a tela usa o login do sistema: estes casos só rodam com um de mentira, num barramento próprio.
+if [[ "$(basename "$CASOS")" = caso-bloqueio* ]]; then
+    printf '<busconfig><type>system</type><listen>unix:path=%s/sistema</listen><auth>EXTERNAL</auth><policy context="default"><allow user="*"/><allow own="*"/><allow send_type="method_call"/><allow send_destination="*"/><allow receive_type="method_call"/><allow receive_type="signal"/><allow receive_type="method_return"/><allow receive_type="error"/></policy></busconfig>' "$XDG_RUNTIME_DIR" >"$XDG_RUNTIME_DIR/sistema.conf"
+    export DBUS_SYSTEM_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/sistema" XDG_SESSION_ID=teste LOGIN="$XDG_RUNTIME_DIR/login.log"
+    dbus-daemon --config-file="$XDG_RUNTIME_DIR/sistema.conf" --nofork --nopidfile >>"$SAIDA/dbus.log" 2>&1 &
+    for _ in $(seq 40); do [ -S "$XDG_RUNTIME_DIR/sistema" ] && break; sleep .1; done
+    gjs -m "$RAIZ/tests/login-falso.js" "$XDG_RUNTIME_DIR" >>"$SAIDA/dbus.log" 2>&1 &
+    for _ in $(seq 60); do grep -q pronto "$LOGIN" 2>/dev/null && break; sleep .1; done
+    grep -q pronto "$LOGIN" 2>/dev/null || { echo 'FALHA sem o login de mentira, a tela nao sera bloqueada'; echo 'falhas: 1'; exit 1; }
+fi
 iniciar(){ gnome-shell --headless --no-x11 --unsafe-mode --wayland-display=cros-test ${MONITORES:---virtual-monitor 1920x1080} >>"$SAIDA/shell.log" 2>&1 &
 PID=$!; }
 : >"$SAIDA/shell.log"; iniciar

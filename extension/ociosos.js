@@ -7,6 +7,7 @@ import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
 import {guardar, retomar} from './bloqueio.js';
 import {descreverServico, iniciarServico, ler, medirUnidade, pararServico, raizDosApps} from './consumo.js';
 import {passoDaOciosidade, segundosDeCpu, tamanhoLegivel} from './logica.js';
+import {ICONE} from './servicos.js';
 import {tr} from './textos.js';
 
 const INTERVALO = 60;
@@ -115,7 +116,7 @@ export class Ociosos {
 
     _avisar(nome, title, body, acoes) {
         this._avisos.get(nome)?.destroy();
-        const fonte = new MessageTray.Source({title: tr('Programas parados'), iconName: 'system-run-symbolic'});
+        const fonte = new MessageTray.Source({title: tr('Programas parados'), icon: ICONE});
         Main.messageTray.add(fonte);
         const aviso = new MessageTray.Notification({source: fonte, title, body});
         acoes.forEach(([rotulo, acao]) => aviso.addAction(rotulo, acao));

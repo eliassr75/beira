@@ -12,9 +12,10 @@
   border-radius: 999px;
 }
 /* O mesmo espaço dos ícones de apps na bandeja. */
-#panel.chromeos-shelf .panel-button { -natural-hpadding: 10px; }
+#panel.chromeos-shelf .panel-button { -natural-hpadding: 7px; }
 #panel.chromeos-shelf .panel-button.clock-display, #panel.chromeos-shelf .panel-button.chromeos-pilula { -natural-hpadding: 12px; }
-#panel.chromeos-shelf .panel-button > .system-status-icon { padding: 0; margin: 0; }
+#panel.chromeos-shelf .panel-button .system-status-icon { padding: 0; margin: 0; }
+#panel.chromeos-shelf .panel-button .panel-status-indicators-box > .system-status-icon { margin: 0 4px; }
 #panel.chromeos-shelf .system-status-icon { color: #e3e2e6 !important; }
 #panel.chromeos-shelf .panel-button:hover, #panel.chromeos-shelf .panel-button:focus { box-shadow: inset 0 0 0 100px rgba(255,255,255,0.10); }
 #panel.chromeos-shelf .panel-button:active, #panel.chromeos-shelf .panel-button:checked { box-shadow: inset 0 0 0 100px rgba(255,255,255,0.10); }
@@ -292,4 +293,21 @@
 .chromeos-programa-chave { padding: 4px; border-radius: 999px; }
 .chromeos-programa-chave:hover, .chromeos-programa-chave:focus { background-color: #3a3b41; }
 .chromeos-programa-erro { margin: 0 6px 8px 6px; padding: 10px; border-radius: 12px; font-family: monospace; font-size: 0.85em; color: #a9abb3; background-color: #1b1b1f; }
-.chromeos-programas-ponto { width: 7px; height: 7px; margin-right: 5px; margin-bottom: 3px; border-radius: 999px; background-color: -st-accent-color; }
+.chromeos-programas-ponto { width: 6px; height: 6px; border-radius: 999px; background-color: -st-accent-color; }
+
+/* <github> */
+/* Tela de bloqueio. Fica sobre o papel de parede escurecido: a mesma nos dois estilos. */
+.beira-bloqueio-sombra { background-color: black; }
+.beira-bloqueio .unlock-dialog-clock { color: white; spacing: 10px; text-shadow: 0 1px 10px rgba(0,0,0,0.55); }
+.beira-bloqueio .unlock-dialog-clock .unlock-dialog-clock-time { font-size: 8.4em; font-weight: 500; }
+.beira-bloqueio .unlock-dialog-clock .unlock-dialog-clock-date { font-size: 1.7em; font-weight: 500; }
+.beira-bloqueio .unlock-dialog-clock .unlock-dialog-clock-hint { margin-top: 28px; padding: 9px 20px; border-radius: 999px; font-weight: 500; text-shadow: none; background-color: rgba(48,49,54,0.88); }
+.beira-bloqueio .login-dialog-prompt-layout { padding: 28px 24px 16px 24px; border-radius: 28px; background-color: rgba(48,49,54,0.88); }
+/* O GNOME usa a mesma classe na caixa de dentro. */
+.beira-bloqueio .login-dialog-prompt-layout .login-dialog-prompt-layout { padding: 0; border-radius: 0; background-color: transparent; }
+.beira-bloqueio .login-dialog-prompt-entry { padding: 11px 18px; border-radius: 999px; background-color: rgba(255,255,255,0.12); color: white; }
+.beira-bloqueio .login-dialog-prompt-entry:hover { background-color: rgba(255,255,255,0.16); color: white; }
+.beira-bloqueio .login-dialog-prompt-entry StLabel.hint-text { color: rgba(255,255,255,0.75); }
+.beira-bloqueio .unlock-dialog-notifications-container .message, .beira-bloqueio .unlock-dialog-notifications-container .unlock-dialog-notification-source { border-radius: 20px; background-color: rgba(48,49,54,0.88); }
+#panel.beira-bloqueio .panel-button { color: white; }
+/* </github> */

@@ -38,6 +38,7 @@ O nome, a descrição e o endereço vêm de `loja/metadata.json`.
 | Copiar texto da tela | Super+Shift+T já vem ligado | atalho vem desligado |
 | Leitor de texto e GSConnect | botão que instala | comando ou página para instalar |
 | Fonte do ChromeOS e ícones redondos | sim | não |
+| Visual da tela de bloqueio | opção nas configurações | não: o site é rígido com o que fica ativo na tela bloqueada |
 | Relatório de problemas | versões, opções e erros | versões e opções |
 | Correção do modo escuro no login | sim | não |
 | Histórico de cópias ao bloquear a tela | continua | é apagado, menos os fixados |

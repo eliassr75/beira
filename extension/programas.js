@@ -172,7 +172,7 @@ export class Programas extends Escolhidos {
     _montar(dados) {
         this._botao = new PanelMenu.Button(0.5, tr('Programas em segundo plano'));
         const caixa = new St.Widget({layout_manager: new Clutter.BinLayout(), y_align: Clutter.ActorAlign.CENTER});
-        this._icone = new St.Icon({icon_name: ICONE, style_class: 'system-status-icon'});
+        this._icone = new St.Icon({gicon: ICONE, style_class: 'system-status-icon'});
         this._ponto = new St.Widget({
             style_class: 'chromeos-programas-ponto', x_expand: true, y_expand: true,
             x_align: Clutter.ActorAlign.END, y_align: Clutter.ActorAlign.END,
@@ -211,7 +211,7 @@ export class Programas extends Escolhidos {
 
     _atualizar() {
         const falhou = this._programas.some(p => p.estado === 'failed');
-        this._icone.icon_name = falhou ? 'dialog-warning-symbolic' : ICONE;
+        this._icone.gicon = falhou ? new Gio.ThemedIcon({name: 'dialog-warning-symbolic'}) : ICONE;
         this._ponto.visible = !falhou && this._programas.some(p => estaLigado(p.estado));
         if (this._botao.menu.isOpen)
             this._medir();

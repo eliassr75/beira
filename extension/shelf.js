@@ -8,12 +8,15 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as Panel from 'resource:///org/gnome/shell/ui/panel.js';
 
 const CLASSE = 'chromeos-shelf';
+// A mesma folga da folha de estilo.
+const FOLGA = 7;
 
 // Leva o painel original para a base da tela e reorganiza seus itens.
 export class Shelf {
     constructor(settings) {
         this._settings = settings;
         this._injections = new InjectionManager();
+        this._apertados = new Set();
     }
 
     enable() {
@@ -64,12 +67,46 @@ export class Shelf {
         St.ThemeContext.get_for_stage(global.stage).connectObject('notify::scale-factor',
             () => this._posicionar(), this);
 
+        const direita = Main.panel._rightBox;
+        direita.connectObject('child-added', (_d, caixa) => this._apertar(caixa.child), this);
+        direita.get_children().forEach(caixa => this._apertar(caixa.child));
+
         this._organizar();
         this._posicionar();
     }
 
+    // A bandeja do Ubuntu fixa a folga no próprio ícone, e isso ganha da folha
+    // de estilo: sem ajuste, os apps ficariam mais espaçados que o resto.
+    _apertar(botao) {
+        if (!botao || this._apertados.has(botao))
+            return;
+        const ajustar = () => {
+            if (!botao.style?.includes('-natural-hpadding'))
+                return;
+            botao._natHPadding = FOLGA * St.ThemeContext.get_for_stage(global.stage).scaleFactor;
+            botao.queue_relayout();
+        };
+        this._apertados.add(botao);
+        botao.connectObject('style-changed', ajustar,
+            'destroy', () => this._apertados.delete(botao), this._apertados);
+        ajustar();
+    }
+
+    _soltarFolgas() {
+        Main.panel._rightBox.disconnectObject(this);
+        for (const botao of this._apertados) {
+            botao.disconnectObject(this._apertados);
+            if (botao.style?.includes('-natural-hpadding')) {
+                botao._natHPadding = botao.get_theme_node().get_length('-natural-hpadding');
+                botao.queue_relayout();
+            }
+        }
+        this._apertados.clear();
+    }
+
     disable() {
         this._injections.clear();
+        this._soltarFolgas();
         this._settings.disconnectObject(this);
         St.ThemeContext.get_for_stage(global.stage).disconnectObject(this);
         for (const indicator of this._indicadores()) {

@@ -10,6 +10,8 @@ js "$S.set_strv('service-toggles',['gerador.service'])" >/dev/null
 espera 'de inicio, segue nas configuracoes rapidas' "[$NAS,!!$P].join()" 1,false
 js "$S.set_string('service-place','icon')" >/dev/null; espera 'icone proprio: sai de la e vem para a barra' "[$NAS,!!$P].join()" 0,true
 afirma 'fica ao lado dos downloads' "let c=Main.panel._rightBox.get_children(); let p=Main.panel.statusArea; c.indexOf(p['chromeos-tote'].container)-c.indexOf($P.container)" 1
+js "$S.set_boolean('clipboard-history',true); $S.set_boolean('quick-note',true); 1" >/dev/null; sleep .6
+afirma 'icones com o mesmo espaco, dentro ou fora de uma caixa' "let p=Main.panel.statusArea; [...new Set(['nota','historico','programas','tote'].map(n=>p['chromeos-'+n].container.width))].join()" 34
 afirma 'desligado: sem ponto e sem Abrir' "[$N._ponto.visible,$L.abrir.visible,$L.motivo.visible,$L.titulo].join()" 'false,false,false,Gerador de teste'
 js "$N._raiz='$R'; $P.menu.open(); 1" >/dev/null; sleep .8; foto programas-desligado
 afirma 'menu acima da barra' "let a=$P.menu.actor; let [x,y]=a.get_transformed_position(); [y+a.height<=1034,x+a.width<=1920].join()" true,true
@@ -22,12 +24,12 @@ js "$P.menu.close()" >/dev/null; sleep .5; afirma 'fechado, para de medir' "$N._
 js "$L.chave.emit('clicked',1)" >/dev/null; espera 'a chave desliga' "[$ESTADO,$N._ponto.visible].join()" false,Desligado,false
 # erro
 touch "$U/falhar"; js "$P.menu.open(); $L.chave.emit('clicked',1); 1" >/dev/null
-espera 'falhou: o icone muda e oferece o motivo' "[$L.detalhe.text,$N._icone.icon_name,$L.motivo.visible,$N._ponto.visible].join()" 'Parou com erro,dialog-warning-symbolic,true,false'
+espera 'falhou: o icone muda e oferece o motivo' "[$L.detalhe.text,$N._icone.gicon.names?.[0],$L.motivo.visible,$N._ponto.visible].join()" 'Parou com erro,dialog-warning-symbolic,true,false'
 js "$L.motivo.emit('clicked',1)" >/dev/null; espera 'mostra o que o programa disse' "[$L.erro.visible,$L.erro.text.includes('memoria insuficiente')].join()" true,true; sleep .3; foto programas-erro
 grep -q -- '--user --unit gerador.service' "$R/pedido" && echo 'ok    so as mensagens dele' || { echo 'FALHA pedido ao journal'; FALHAS=$((FALHAS+1)); }
 afirma 'o menu continua dentro da tela' "let a=$P.menu.actor; let [x,y]=a.get_transformed_position(); [y>=0,y+a.height<=1034].join()" true,true
 js "$L.motivo.emit('clicked',1)" >/dev/null; sleep .3; afirma 'clicar de novo esconde' "$L.erro.visible" false
-rm "$U/falhar"; js "$L.chave.emit('clicked',1)" >/dev/null; espera 'ligar de novo limpa o erro' "[$L.detalhe.text,$L.motivo.visible,$N._icone.icon_name].join()" 'Ligado, 1,0 GB,false,system-run-symbolic'
+rm "$U/falhar"; js "$L.chave.emit('clicked',1)" >/dev/null; espera 'ligar de novo limpa o erro' "[$L.detalhe.text,$L.motivo.visible,$N._icone.gicon.file?.get_basename()].join()" 'Ligado, 1,0 GB,false,beira-programas-symbolic.svg'
 # atalho de mesmo nome
 printf '[Desktop Entry]\nType=Application\nName=Meu Gerador\nIcon=org.gnome.Settings\nExec=touch %s/abriu\n' "$R" >"$XDG_DATA_HOME/applications/gerador.desktop"
 espera 'com atalho: nome dele e Abrir' "[$L?.titulo,$L?.abrir.visible].join()" 'Meu Gerador,true'

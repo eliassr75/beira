@@ -1,6 +1,7 @@
 import Gio from 'gi://Gio';
 import GObject from 'gi://GObject';
 import Shell from 'gi://Shell';
+import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as QuickSettings from 'resource:///org/gnome/shell/ui/quickSettings.js';
@@ -17,7 +18,10 @@ export const ESTADOS = {
     failed: tr('Parou com erro'),
 };
 const LIGADOS = ['active', 'reloading', 'activating'];
-export const ICONE = 'system-run-symbolic';
+// Desenho próprio: em alguns temas, o de executar parece um vídeo.
+export const ICONE = new Gio.FileIcon({
+    file: Gio.File.new_for_uri(import.meta.url).get_parent().get_child('icones/beira-programas-symbolic.svg'),
+});
 
 export const estaLigado = estado => LIGADOS.includes(estado);
 
@@ -27,9 +31,8 @@ export function identidade(nome, titulo) {
     const app = Shell.AppSystem.get_default().lookup_app(nome.replace(/\.service$/, '.desktop'));
     const icone = app?.get_icon();
     const [doApp] = icone instanceof Gio.ThemedIcon ? icone.get_names() : [];
-    const gicon = doApp
-        ? Gio.ThemedIcon.new_from_names([`${doApp}-symbolic`, ICONE])
-        : new Gio.ThemedIcon({name: ICONE});
+    const simples = `${doApp}-symbolic`;
+    const gicon = doApp && new St.IconTheme().has_icon(simples) ? new Gio.ThemedIcon({name: simples}) : ICONE;
     return {app, gicon, nome: app?.get_name() ?? titulo};
 }
 

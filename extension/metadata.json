@@ -3,7 +3,7 @@
   "name": "Beira",
   "description": "Uma dock unificada para o Ubuntu, inspirada no ChromeOS. Leve e sem blur. / A unified dock for Ubuntu, inspired by ChromeOS.",
   "shell-version": ["50"],
-  "session-modes": ["user"],
+  "session-modes": ["user", "unlock-dialog"],
   "settings-schema": "org.gnome.shell.extensions.chromeos-shelf",
-  "version-name": "1.4"
+  "version-name": "1.5"
 }

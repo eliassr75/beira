@@ -14,8 +14,9 @@ import zipfile
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent
-FORA = {'atualizar.js', 'icones.js', 'gschemas.compiled'}
-MARCA = re.compile(r'^[ \t]*(?://|<!--) <github>(?: -->)?\n.*?^[ \t]*(?://|<!--) </github>(?: -->)?\n', re.M | re.S)
+FORA = {'atualizar.js', 'icones.js', 'telabloqueio.js', 'gschemas.compiled'}
+ABRE, FECHA = r'^[ \t]*(?://|<!--|/\*) ', r'(?: -->| \*/)?\n'
+MARCA = re.compile(f'{ABRE}<github>{FECHA}.*?{ABRE}</github>{FECHA}', re.M | re.S)
 # O site não aceita atalho padrão que mexa na área de transferência.
 ATALHO = ("""<default><![CDATA[['<Super><Shift>t']]]></default>""", '<default>[]</default>')
 SO_NO_SHELL = {'Clutter', 'Meta', 'St', 'Shell', 'Mtk', 'Cogl'}

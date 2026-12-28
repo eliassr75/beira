@@ -215,6 +215,10 @@
       <summary>Mostrar a captura de tela no canto, com ações</summary>
     </key>
     <!-- <github> -->
+    <key name="lock-screen-style" type="b">
+      <default>false</default>
+      <summary>Tela de bloqueio com o visual da Beira</summary>
+    </key>
     <key name="update-check" type="b">
       <default>true</default>
       <summary>Procurar uma versão nova uma vez por dia</summary>

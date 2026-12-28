@@ -39,6 +39,9 @@ import {Retomar} from './retomar.js';
 import {Servicos} from './servicos.js';
 import {Shelf} from './shelf.js';
 import {TeclaSuper} from './teclasuper.js';
+// <github>
+import {TelaDeBloqueio} from './telabloqueio.js';
+// </github>
 import {Texto} from './texto.js';
 import {Tote} from './tote.js';
 import {TrocaDeMenus} from './troca.js';
@@ -56,7 +59,36 @@ export default class ChromeosShelfExtension extends Extension {
             throw new Error(tr('A Beira já está ligada em outra instalação ({}). Remova uma das duas.', outra));
 
         this._settings = this.getSettings();
+        // <github>
+        this._telaBloqueio = new TelaDeBloqueio(this._settings);
+        Main.sessionMode.connectObject('updated', () => this._aoMudarSessao(), this);
+        // Outra extensão que se desliga no bloqueio faz o GNOME religar esta.
+        if (Main.sessionMode.isLocked) {
+            this._telaBloqueio.vestir();
+            return;
+        }
+        // </github>
+        this._ligarBarra();
+    }
 
+    // <github>
+    // Com a tela bloqueada, a barra se desliga inteira, com os atalhos e menus.
+    // Só o visual da tela de bloqueio continua.
+    _aoMudarSessao() {
+        const bloqueada = Main.sessionMode.isLocked;
+        if (bloqueada && this._ligada) {
+            this._desligarBarra();
+        } else if (!bloqueada && !this._ligada) {
+            this._telaBloqueio.soltarBarra();
+            this._ligarBarra();
+        }
+        if (bloqueada)
+            this._telaBloqueio.vestir();
+    }
+
+    // </github>
+    _ligarBarra() {
+        this._ligada = true;
         this._shelf = new Shelf(this._settings);
         this._shelf.enable();
         this._troca = new TrocaDeMenus();
@@ -176,6 +208,20 @@ export default class ChromeosShelfExtension extends Extension {
     }
 
     disable() {
+        // <github>
+        // A extensão continua ativa na tela de bloqueio (unlock-dialog) só para o
+        // visual dela. A barra já se desligou ao bloquear.
+        Main.sessionMode.disconnectObject(this);
+        this._telaBloqueio.despir();
+        this._telaBloqueio = null;
+        // </github>
+        if (this._ligada)
+            this._desligarBarra();
+        this._settings = null;
+    }
+
+    _desligarBarra() {
+        this._ligada = false;
         this._retomar.disable();
         this._retomar = null;
         this._reabridor.disable();
@@ -261,6 +307,5 @@ export default class ChromeosShelfExtension extends Extension {
         this._troca = null;
         this._shelf.disable();
         this._shelf = null;
-        this._settings = null;
     }
 }

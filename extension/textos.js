@@ -357,6 +357,9 @@ const EN = {
         'For anything that runs without a window, such as a server or an image generator.',
     'Abrir o guia': 'Open the guide',
     'Mostrar em': 'Show in',
+    'Tela de bloqueio': 'Lock screen',
+    'Mostra o papel de parede nítido, com o relógio e a senha no visual da barra. Vale no próximo bloqueio.':
+        'Shows the wallpaper without blur, with the clock and password styled like the shelf. Applies the next time you lock.',
     'Ícone próprio': 'Its own icon',
     'O ícone fica ao lado dos downloads e abre a lista dos escolhidos.':
         'The icon sits next to downloads and opens the list of chosen programs.',

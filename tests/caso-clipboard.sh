@@ -44,7 +44,7 @@ js "let g=new Uint8Array(40*1024*1024).fill(65); imports.gi.St.Clipboard.get_def
 afirma 'texto de 40 MB fica fora' "$I[0].texto" filme.mkv
 js "global.lido=null; let MO=imports.gi.Gio.MemoryOutputStream; let nr=MO.new_resizable; MO.new_resizable=()=>{let o=nr.call(MO); global.lido=o; return o}; $H._ler().then(()=>{MO.new_resizable=nr}); 1" >/dev/null; sleep .5
 afirma 'e a leitura para no limite' "global.lido.get_data_size()" 262145
-js "global.q=null; imports.gi.St.Clipboard.get_default().get_content(imports.gi.St.ClipboardType.CLIPBOARD,'text/plain;charset=utf-8',(c,b)=>{global.q=b.get_size()}); 1" >/dev/null; sleep .5
+js "global.q=null; imports.gi.St.Clipboard.get_default().get_content(imports.gi.St.ClipboardType.CLIPBOARD,'text/plain;charset=utf-8',(c,b)=>{global.q=b.get_size()}); 1" >/dev/null; for _ in $(seq 40); do [ "$(val 'global.q')" != null ] && break; sleep .15; done
 afirma 'mas continua colando inteiro' "global.q" 41943040
 js "let g2=new Uint8Array(9*1024*1024).fill(1); imports.gi.St.Clipboard.get_default().set_content(imports.gi.St.ClipboardType.CLIPBOARD,'image/png',new imports.gi.GLib.Bytes(g2)); 1" >/dev/null; sleep .6
 afirma 'imagem acima de 8 MB fica fora' "$I[0].texto" filme.mkv

@@ -10,7 +10,12 @@ gjs -m "$RAIZ/tests/indicador.js" dois >/dev/null 2>&1 & I2=$!
 LARG="Main.panel._rightBox.get_children().filter(c=>c.visible&&c.width>0&&![$P.dateMenu.container,$P.quickSettings.container].includes(c)).map(c=>c.width).join()"
 for _ in $(seq 60); do [ "$(val "$LARG.split(',').length")" = 4 ] && break; sleep .5; done; sleep .5
 mouse 600 300; foto menus
-afirma 'mesmo espaco em todos os icones da barra' "$LARG" 40,40,40,40
+afirma 'mesmo espaco em todos os icones da barra' "$LARG" 34,34,34,34
+BAND="Main.panel._rightBox.get_children().filter(c=>c.child?.style?.includes('hpadding')).map(c=>c.child._natHPadding).join()"
+afirma 'inclusive quando o estilo do icone muda' "Main.panel._rightBox.get_children().filter(c=>c.child?.style?.includes('hpadding')).forEach(c=>{c.child.add_style_class_name('x'); c.child.get_theme_node()}); $BAND" 7,7
+js "$EXT.disable(); 1" >/dev/null; sleep .5; afirma 'desativar devolve a folga da bandeja' "$BAND" 10,10
+js "$EXT.enable(); 1" >/dev/null; for _ in $(seq 40); do [ "$(val "$LARG.split(',').length")" = 4 ] && break; sleep .2; done
+afirma 'e ativar aperta de novo' "$LARG" 34,34,34,34; mouse 600 300
 mouse $(centro "$TO"); botao 1; afirma 'clique abre' "$AB" 0100
 mouse $(centro "$P.dateMenu"); sleep .4; afirma 'passar o mouse nao troca de menu' "$AB" 0100
 mouse $(centro "$HI"); afirma 'nem voltando por outro icone' "$AB" 0100

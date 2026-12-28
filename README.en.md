@@ -119,6 +119,7 @@ Right-click an empty area of the shelf and choose **Shelf settings**. Besides tu
 
 - the shelf height, the icon size and the position of the apps;
 - the color, which can follow your wallpaper, and the opacity;
+- a lock screen that matches the shelf, leaving the password field untouched (off by default);
 - whether the shelf hides when a window covers it;
 - the font, between the system's and ChromeOS's.
 

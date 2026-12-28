@@ -498,6 +498,14 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
         settings.bind('wallpaper-accent', destaque, 'active', LIGADO);
         settings.bind('wallpaper-colors', destaque, 'sensitive', Gio.SettingsBindFlags.GET);
         group.add(destaque);
+        // <github>
+        const bloqueio = new Adw.SwitchRow({
+            title: tr('Tela de bloqueio'),
+            subtitle: tr('Mostra o papel de parede nítido, com o relógio e a senha no visual da barra. Vale no próximo bloqueio.'),
+        });
+        settings.bind('lock-screen-style', bloqueio, 'active', Gio.SettingsBindFlags.DEFAULT);
+        group.add(bloqueio);
+        // </github>
         const linha = new Adw.ActionRow({title: tr('Cor da barra')});
         const botao = new Gtk.ColorDialogButton({
             dialog: new Gtk.ColorDialog({title: tr('Cor da barra'), with_alpha: false}),
