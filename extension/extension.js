@@ -8,6 +8,7 @@ import {Barras} from './barras.js';
 import {Cantos} from './cantos.js';
 import {Celular} from './celular.js';
 import {Contadores} from './contadores.js';
+import {Dicas} from './dicas.js';
 import {Encaixes} from './encaixes.js';
 import {Foco} from './foco.js';
 import {Grupos} from './grupos.js';
@@ -108,6 +109,8 @@ export default class ChromeosShelfExtension extends Extension {
         this._mesas.enable();
         this._celular = new Celular(this._settings, () => this._shelf.organizar());
         this._celular.enable();
+        this._dicas = new Dicas();
+        this._dicas.enable();
         // Depois das mesas, para cada janela voltar à sua.
         this._retomar = new Retomar(this._settings, this._reabridor);
         this._retomar.enable();
@@ -125,6 +128,8 @@ export default class ChromeosShelfExtension extends Extension {
         this._retomar = null;
         this._reabridor.disable();
         this._reabridor = null;
+        this._dicas.disable();
+        this._dicas = null;
         this._celular.disable();
         this._celular = null;
         this._mesas.disable();
