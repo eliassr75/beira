@@ -12,6 +12,8 @@ N="$T/pacote/beira-main/extension/metadata.json"
 dbus-run-session -- "$RAIZ/instalar.sh" >/dev/null 2>&1
 P(){ dbus-run-session -- "$E/ferramentas/atualizar.py" "$@" 2>"$T/erro"; }
 numero 1.9 "$E/metadata.json"; numero 1.9 "$N"; empacotar
+"$E/ferramentas/relatorio.py" >"$T/relatorio"
+ver 'relatorio com a versao e sem a pasta da pessoa' 'grep -q "^Beira: 1.9" "$T/relatorio" && ! grep -qF "$HOME" "$T/relatorio" && ! grep -qw "$(id -un)" "$T/relatorio"'
 ver 'mesma versao: nada a fazer' '[ -z "$(P procurar)" ]'
 ver 'mesma versao: nao reinstala' '! P instalar && grep -q "mais recente" "$T/erro"'
 numero 1.8 "$N"; ver 'versao antiga nao conta' '[ -z "$(P procurar)" ]'

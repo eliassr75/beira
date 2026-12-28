@@ -45,6 +45,7 @@ function listar(settings) {
             {nome: launcher ? 'Abrir o launcher' : 'Ver todas as janelas', teclas: ['Super']},
             item('Ver todos os atalhos', null, ATALHO),
             item(historico ? 'Histórico de cópias e emojis' : 'Notificações e calendário', SHELL, 'toggle-message-tray'),
+            ...settings.get_boolean('quick-note') ? [item('Nota rápida', null, 'note-shortcut')] : [],
             item('Copiar texto da tela', null, 'text-shortcut'),
             numerado('Abrir um app fixado na barra', 'switch-to-application-1'),
             numerado('Abrir outra janela de um app fixado', 'open-new-window-application-1'),

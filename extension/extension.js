@@ -7,6 +7,8 @@ import {Atalhos} from './atalhos.js';
 import {Atualizar} from './atualizar.js';
 import {Avisos} from './avisos.js';
 import {Barras} from './barras.js';
+import {Bateria} from './bateria.js';
+import {BoasVindas} from './boasvindas.js';
 import {Cantos} from './cantos.js';
 import {Captura} from './captura.js';
 import {Celular} from './celular.js';
@@ -20,6 +22,7 @@ import {Indicador} from './indicador.js';
 import {Luz} from './luz.js';
 import {Memoria} from './memoria.js';
 import {Mesas} from './mesas.js';
+import {Nota} from './nota.js';
 import {Ociosos} from './ociosos.js';
 import {Papel} from './papel.js';
 import {Pastas} from './pastas.js';
@@ -124,6 +127,15 @@ export default class ChromeosShelfExtension extends Extension {
         this._captura.enable();
         this._atualizar = new Atualizar(this._settings, this.dir);
         this._atualizar.enable();
+        this._nota = new Nota(this._settings, {
+            aoMudar: () => this._shelf.organizar(),
+            aoAbrir: () => this._barras.principal.autohide.revelar(),
+        });
+        this._nota.enable();
+        this._bateria = new Bateria(this._settings);
+        this._bateria.enable();
+        this._boasVindas = new BoasVindas(this._settings, () => this.openPreferences());
+        this._boasVindas.enable();
         // Depois das mesas, para cada janela voltar à sua.
         this._retomar = new Retomar(this._settings, this._reabridor);
         this._retomar.enable();
@@ -141,6 +153,12 @@ export default class ChromeosShelfExtension extends Extension {
         this._retomar = null;
         this._reabridor.disable();
         this._reabridor = null;
+        this._boasVindas.disable();
+        this._boasVindas = null;
+        this._bateria.disable();
+        this._bateria = null;
+        this._nota.disable();
+        this._nota = null;
         this._atualizar.disable();
         this._atualizar = null;
         this._captura.disable();

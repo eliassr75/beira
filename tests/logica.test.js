@@ -1,4 +1,4 @@
-import {combina, teclasDoAtalho, atalhoPrincipal, arrumarTexto, dentroDoHorario, segundosDeCpu, passoDaOciosidade, tempoLegivel, horaLegivel, temperaturaDaLuz, intensidadeDaLuz, pesquisaNaWeb, enderecoDeSite, proximosEventos, quandoComeca, lerSessao, emFracao, deFracao, appsParaReabrir, tomarVaga, listaDeNomes, nomeDaMesa, mudarNomeDaMesa, nomeDeMesaNova, lerMemoria, apertoDeMemoria, passoDoAviso, unidadeDoProcesso, somarPorApp, tamanhoLegivel, formatos, retanguloDaCelula, celulaLivre, minutosRestantes, textoDoContador, buscarEmojis, comRecente, lerFixados, comNovoItem, resumoDoTexto, acaoDoClique, corDaBarra, tamanhoDoIcone, textoSobre, emLinhas, haQuanto, miniatura, previasQueCabem, gradeDeJanelas, esperaDaProcura} from '../extension/logica.js';
+import {combina, teclasDoAtalho, atalhoPrincipal, arrumarTexto, dentroDoHorario, segundosDeCpu, passoDaOciosidade, tempoLegivel, horaLegivel, temperaturaDaLuz, intensidadeDaLuz, pesquisaNaWeb, enderecoDeSite, proximosEventos, quandoComeca, lerSessao, emFracao, deFracao, appsParaReabrir, tomarVaga, listaDeNomes, nomeDaMesa, mudarNomeDaMesa, nomeDeMesaNova, lerMemoria, apertoDeMemoria, passoDoAviso, unidadeDoProcesso, somarPorApp, tamanhoLegivel, formatos, retanguloDaCelula, celulaLivre, minutosRestantes, textoDoContador, buscarEmojis, comRecente, lerFixados, comNovoItem, resumoDoTexto, acaoDoClique, corDaBarra, tamanhoDoIcone, textoSobre, emLinhas, haQuanto, miniatura, previasQueCabem, gradeDeJanelas, esperaDaProcura, passoDaBateria} from '../extension/logica.js';
 let falhas = 0;
 function igual(nome, obtido, esperado) {
     const ok = obtido === esperado;
@@ -30,6 +30,13 @@ igualJson('alt+tab: linhas equilibradas', gradeDeJanelas(7, 1728, 864, MEDIDAS),
 igual('alt+tab: muitas encolhem', gradeDeJanelas(40, 1728, 864, MEDIDAS).largura < 280, true);
 igual('alt+tab: tela estreita', gradeDeJanelas(3, 100, 100, MEDIDAS).colunas, 1);
 igual('alt+tab: nenhuma janela', gradeDeJanelas(0, 1728, 864, MEDIDAS).colunas, 1);
+const bateria = (nivel, descarregando, ligada) => passoDaBateria({nivel, descarregando, ligada, limite: 35});
+igual('bateria: acima do limite', bateria(36, true, false), null);
+igual('bateria: no limite liga', bateria(35, true, false), 'ligar');
+igual('bateria: carregando nao liga', bateria(20, false, false), null);
+igual('bateria: perto do limite nao fica indo e voltando', bateria(38, true, true), null);
+igual('bateria: carregador solta', bateria(20, false, true), 'soltar');
+igual('bateria: limite mudou para baixo solta', bateria(41, true, true), 'soltar');
 igual('procura: primeira vez', esperaDaProcura(2e9, 0, false), 90);
 igual('procura: um dia depois da ultima', esperaDaProcura(2e9, 2e9 - 3600, false), 82800);
 igual('procura: relogio estava adiantado', esperaDaProcura(2e9, 2e9 + 1e8, false), 90);

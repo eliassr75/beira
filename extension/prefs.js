@@ -9,6 +9,7 @@ import GWeather from 'gi://GWeather?version=4.0';
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 const GSCONNECT = 'gsconnect@andyholmes.github.io';
+const PROBLEMAS = 'https://github.com/eliassr75/beira/issues/new?template=problema.md';
 const LIGADO = Gio.SettingsBindFlags.DEFAULT;
 
 export default class ChromeosShelfPreferences extends ExtensionPreferences {
@@ -26,11 +27,12 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
         const servicos = this._servicos(settings);
         if (servicos)
             page.add(servicos);
+        page.add(this._bateria(settings));
         page.add(this._celular(settings));
         page.add(this._texto());
         page.add(this._notificacoes(settings));
         page.add(this._aparencia(settings));
-        page.add(this._versao(settings));
+        page.add(this._versao(settings, window));
         page.add(this._restaurar(window));
         window.add(page);
     }
@@ -126,6 +128,13 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
         settings.bind('clipboard-history', historico, 'active', LIGADO);
         group.add(historico);
 
+        const nota = new Adw.SwitchRow({
+            title: 'Nota rápida',
+            subtitle: 'Mostra na barra um bloquinho que salva sozinho. Super+Shift+N também abre.',
+        });
+        settings.bind('quick-note', nota, 'active', LIGADO);
+        group.add(nota);
+
         const mesas = new Adw.SwitchRow({
             title: 'Mesas com nome',
             subtitle: 'Mostra ao lado do launcher a área de trabalho atual, para trocar, criar e dar nome. As mesas vazias deixam de sumir sozinhas.',
@@ -148,6 +157,21 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
         linha.connect('notify::selected', () => settings.set_enum(chave, linha.selected));
         settings.connect(`changed::${chave}`, () => (linha.selected = settings.get_enum(chave)));
         return linha;
+    }
+
+    _bateria(settings) {
+        const group = new Adw.PreferencesGroup({title: 'Bateria'});
+        const ligar = new Adw.SwitchRow({
+            title: 'Economia de bateria',
+            subtitle: 'Liga o modo de economia no nível escolhido e volta ao anterior quando você liga o carregador.',
+        });
+        settings.bind('battery-saver', ligar, 'active', LIGADO);
+        group.add(ligar);
+        const nivel = this._numero(settings, 'battery-saver-level', 'Ligar quando chegar a',
+            'Em porcentagem. Sem esta opção, o GNOME só economiza com a bateria no fim.', 10, 80, 5);
+        settings.bind('battery-saver', nivel, 'sensitive', Gio.SettingsBindFlags.GET);
+        group.add(nivel);
+        return group;
     }
 
     _celular(settings) {
@@ -511,7 +535,7 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
         return linha;
     }
 
-    _versao(settings) {
+    _versao(settings, window) {
         const group = new Adw.PreferencesGroup({title: 'Versão'});
         const avisar = new Adw.SwitchRow({
             title: 'Avisar sobre versões novas',
@@ -546,7 +570,66 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
         });
         linha.add_suffix(botao);
         group.add(linha);
+
+        const problema = new Adw.ActionRow({
+            title: 'Relatar um problema',
+            subtitle: 'Junta as versões e os erros da barra para você conferir antes. Nada é enviado sozinho.',
+        });
+        const relatar = new Gtk.Button({label: 'Ver relatório…', valign: Gtk.Align.CENTER});
+        relatar.connect('clicked', () => {
+            relatar.sensitive = false;
+            this._ferramenta(['relatorio.py'], (erro, saida) => {
+                relatar.sensitive = true;
+                if (erro === null)
+                    this._relatorio(window, `${saida.trim()}\n\n${this._opcoesMudadas(settings)}`);
+                else
+                    window.add_toast(new Adw.Toast({title: `Não foi possível montar o relatório: ${erro}`}));
+            });
+        });
+        problema.add_suffix(relatar);
+        group.add(problema);
         return group;
+    }
+
+    // Só ligado, desligado, números e escolhas: textos podem ter algo pessoal.
+    _opcoesMudadas(settings) {
+        const esquema = settings.settings_schema;
+        const mudadas = esquema.list_keys().filter(chave => {
+            const tipo = esquema.get_key(chave).get_value_type().dup_string();
+            const escolha = esquema.get_key(chave).get_range().deepUnpack()[0] === 'enum';
+            return settings.get_user_value(chave) !== null && (['b', 'i'].includes(tipo) || escolha);
+        }).map(chave => `${chave}: ${settings.get_value(chave).deepUnpack()}`);
+        const monitores = Gdk.Display.get_default().get_monitors().get_n_items();
+        return [`Monitores: ${monitores}`, 'Opções mudadas:', ...mudadas.length ? mudadas : ['nenhuma']].join('\n');
+    }
+
+    _relatorio(window, texto) {
+        const campo = new Gtk.TextView({
+            editable: false, monospace: true, wrap_mode: Gtk.WrapMode.WORD_CHAR,
+            top_margin: 12, bottom_margin: 12, left_margin: 12, right_margin: 12,
+        });
+        campo.buffer.text = texto;
+        const dialogo = new Adw.AlertDialog({
+            heading: 'Relatório',
+            body: 'Confira o texto: no GitHub, ele fica público. Depois de colar, apague o que não quiser mostrar.',
+            extra_child: new Gtk.ScrolledWindow({
+                child: campo, height_request: 320, width_request: 460, css_classes: ['card'],
+            }),
+            close_response: 'fechar',
+        });
+        dialogo.add_response('fechar', 'Fechar');
+        dialogo.add_response('copiar', 'Copiar');
+        dialogo.add_response('github', 'Copiar e abrir o GitHub');
+        dialogo.set_response_appearance('github', Adw.ResponseAppearance.SUGGESTED);
+        dialogo.connect('response', (_d, resposta) => {
+            if (resposta === 'fechar')
+                return;
+            window.get_clipboard().set(texto);
+            window.add_toast(new Adw.Toast({title: 'Relatório copiado'}));
+            if (resposta === 'github')
+                Gtk.show_uri(window, PROBLEMAS, Gdk.CURRENT_TIME);
+        });
+        dialogo.present(window);
     }
 
     _restaurar(window) {

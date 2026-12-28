@@ -238,3 +238,14 @@
 .chromeos-captura-imagem:hover, .chromeos-captura-imagem:focus { background-color: #3a3b41; }
 .chromeos-captura-acoes { spacing: 12px; }
 .chromeos-captura-dica { height: 1.4em; font-size: 0.9em; color: #a9abb3; }
+
+/* Nota rápida e boas-vindas */
+.chromeos-nota-rolagem { height: 300px; border-radius: 14px; background-color: #1b1b1f; }
+.chromeos-nota-campo {
+  padding: 12px 14px; border: none; border-radius: 14px; box-shadow: none;
+  background-color: transparent; color: #e3e2e6; caret-color: #e3e2e6;
+}
+.chromeos-nota-campo:focus, .chromeos-nota-campo:hover { background-color: transparent; border: none; box-shadow: none; }
+.chromeos-nota-campo StLabel.hint-text { color: #a9abb3; }
+.chromeos-boasvindas-titulo { font-size: 1.6em; font-weight: 500; color: #e3e2e6; }
+.chromeos-boasvindas-texto { width: 460px; padding-bottom: 8px; text-align: center; color: #a9abb3; }

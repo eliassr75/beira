@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Uso: tests/rodar.sh <script-de-casos.sh>   Roda num GNOME invisível, com configuração e D-Bus próprios.
 set -u
+[ "$(basename "${1:-}")" = caso-boasvindas.sh ] && export BOAS_VINDAS=1
 RAIZ=$(cd "$(dirname "$0")/.." && pwd); CASOS=$(realpath "$1")
 export RAIZ CASOS SAIDA=${SAIDA:-$(mktemp -d)} UUID=chromeos-shelf@local
 T=$(mktemp -d); mkdir -p "$T"/{config,data/applications,data/gnome-shell/extensions,cache,state,run} "$SAIDA"; chmod 700 "$T/run"

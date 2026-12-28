@@ -10,6 +10,7 @@ const EMBALO = 300;
 const FOLGA = 6;
 const TEXTOS = {
     'chromeos-historico': 'Cópias e emojis (Super+V)',
+    'chromeos-nota': 'Nota rápida (Super+Shift+N)',
     'chromeos-tote': 'Downloads e capturas',
 };
 

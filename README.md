@@ -38,7 +38,7 @@ Se o terminal disser que o `git` não foi encontrado, instale-o com `sudo apt in
 
 ## Recursos
 
-Os itens com ⚙️ vêm desligados ou precisam de um passo antes, em [Configurações da barra](#personalizar).
+Os itens com ⚙️ vêm desligados ou precisam de um passo antes. Os principais aparecem na tela de boas-vindas, no primeiro uso; os outros, em [Configurações da barra](#personalizar).
 
 ### Launcher e busca
 
@@ -71,6 +71,7 @@ Os itens com ⚙️ vêm desligados ou precisam de um passo antes, em [Configura
 - **Capturas e downloads:** um botão ao lado da data captura ou grava a tela e mostra os arquivos recentes.
 - **Depois da captura:** a imagem aparece no canto, com botões para abrir, copiar o texto, mostrar na pasta ou apagar.
 - **Histórico de cópias** ⚙️: os últimos 20 textos, imagens e arquivos copiados. Fixe os que você cola sempre.
+- **Nota rápida** ⚙️: um bloquinho na barra que salva sozinho.
 - **Emojis** ⚙️: ficam na mesma janela do histórico, com busca em português.
 - **Texto da tela** ⚙️: copia o texto de imagens e vídeos. O leitor se instala por um botão nas configurações.
 
@@ -81,6 +82,7 @@ Os itens com ⚙️ vêm desligados ou precisam de um passo antes, em [Configura
 ### Configurações rápidas
 
 - **Modo foco:** silencia as notificações por 25 ou 50 minutos e mostra o tempo na barra.
+- **Economia de bateria** ⚙️: liga o modo de economia no nível que você escolher, e o anterior volta quando você liga o carregador.
 - **Não dormir:** impede a tela de apagar por um tempo ou até você desligar.
 - **Luz noturna:** ajusta a intensidade e, se você quiser, liga na hora, sem esperar anoitecer.
 - **Volume e brilho:** o indicador das teclas aparece logo acima da barra, no mesmo visual.
@@ -102,6 +104,7 @@ Os itens com ⚙️ vêm desligados ou precisam de um passo antes, em [Configura
 | --- | --- |
 | `Super+Z` | Escolhe onde encaixar a janela atual |
 | `Super+V` | Abre o histórico de cópias e os emojis ⚙️ |
+| `Super+Shift+N` | Abre a nota rápida ⚙️ |
 | `Super+Shift+T` | Copia o texto de um pedaço da tela ⚙️ |
 | `Ctrl+Alt+/` | Mostra todos os atalhos do teclado, inclusive os seus |
 
@@ -149,17 +152,18 @@ A barra não envia nada enquanto você digita. Para saber se há versão nova, e
 | --- | --- |
 | Histórico de cópias | Só na memória; some ao sair da sessão. O que os gerenciadores de senha marcam como secreto fica de fora |
 | Itens fixados | `~/.local/share/chromeos-shelf/fixados.json` |
+| Nota rápida | `~/.local/share/chromeos-shelf/nota.txt` |
 | Apps a reabrir | `~/.local/state/chromeos-shelf/sessao.json`, só com o nome dos apps e a posição das janelas |
 | Texto lido da tela | A leitura é feita no seu computador, com o Tesseract |
 
 > [!WARNING]
-> Os itens fixados são gravados sem criptografia. Não fixe senhas.
+> Os itens fixados e a nota rápida são gravados sem criptografia. Não guarde senhas neles.
 
 ## Remover
 
 Em **Configurações da barra**, use **Restaurar visual original**. A dock, a barra superior, a fonte e os ícones anteriores voltam.
 
-Os itens fixados continuam gravados; para apagá-los, exclua a pasta `~/.local/share/chromeos-shelf`. As pastas de apps também ficam, na grade do GNOME.
+Os itens fixados e a nota rápida continuam gravados; para apagá-los, exclua a pasta `~/.local/share/chromeos-shelf`. As pastas de apps também ficam, na grade do GNOME.
 
 Se a tela ficar inutilizável, abra um terminal com `Ctrl+Alt+F3`, entre com seu usuário e rode:
 
@@ -174,6 +178,10 @@ Se a tela ficar inutilizável, abra um terminal com `Ctrl+Alt+F3`, entre com seu
 - Nas capturas feitas com `Shift+Print` e `Alt+Print`, o aviso continua sendo o do GNOME.
 - Ao reabrir apps, o que volta dentro de cada um depende dele.
 - Na tela sensível ao toque, use `Super+Z` para encaixar janelas; o arraste foi feito para mouse e touchpad.
+
+## Relatar um problema
+
+Em **Configurações da barra**, use **Ver relatório…**. Ele junta as versões e os erros da barra, sem o nome do seu usuário, para você conferir e colar numa [nova issue](https://github.com/eliassr75/beira/issues/new?template=problema.md). Nada é enviado sozinho.
 
 ## Desenvolvimento
 

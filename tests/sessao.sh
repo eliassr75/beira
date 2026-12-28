@@ -11,6 +11,8 @@ $G org.gnome.desktop.search-providers disabled "['org.gnome.Nautilus.desktop']"
 $G org.gnome.desktop.interface color-scheme "${ESQUEMA:-prefer-dark}"
 [ "$(basename "$CASOS")" = caso-monitores.sh ] && MONITORES="--virtual-monitor 1920x1080 --virtual-monitor 1280x800"
 [ "$(basename "$CASOS")" = caso-encaixes-monitores.sh ] && MONITORES="--virtual-monitor 1920x1080 --virtual-monitor 800x1280"
+# A janela de boas-vindas ficaria na frente de todos os testes.
+[ "${SEM_EXTENSAO:-0}" = 0 ] && [ "${BOAS_VINDAS:-0}" = 0 ] && gsettings --schemadir "$XDG_DATA_HOME/gnome-shell/extensions/$UUID/schemas" set org.gnome.shell.extensions.chromeos-shelf welcome-shown true
 iniciar(){ gnome-shell --headless --no-x11 --unsafe-mode --wayland-display=cros-test ${MONITORES:---virtual-monitor 1920x1080} >>"$SAIDA/shell.log" 2>&1 &
 PID=$!; }
 : >"$SAIDA/shell.log"; iniciar

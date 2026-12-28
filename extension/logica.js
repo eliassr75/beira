@@ -62,6 +62,15 @@ export function gradeDeJanelas(janelas, larguraLivre, alturaLivre, {borda, titul
     return grade;
 }
 
+// Depois de ligar, só solta com folga, para não ficar indo e voltando.
+const FOLGA_DA_BATERIA = 5;
+
+export function passoDaBateria({nivel, descarregando, limite, ligada}) {
+    if (ligada)
+        return !descarregando || nivel > limite + FOLGA_DA_BATERIA ? 'soltar' : null;
+    return descarregando && nivel <= limite ? 'ligar' : null;
+}
+
 const DIA = 24 * 60 * 60;
 
 // Segundos até procurar versão nova: um dia depois da última vez, mas nunca

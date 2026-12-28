@@ -212,5 +212,26 @@
       <default>''</default>
       <summary>Última versão nova que já foi avisada</summary>
     </key>
+    <key name="quick-note" type="b">
+      <default>false</default>
+      <summary>Mostrar na barra uma nota que salva sozinha</summary>
+    </key>
+    <key name="note-shortcut" type="as">
+      <default><![CDATA[['<Super><Shift>n']]]></default>
+      <summary>Atalho que abre a nota rápida</summary>
+    </key>
+    <key name="battery-saver" type="b">
+      <default>false</default>
+      <summary>Ligar a economia de energia num nível da bateria</summary>
+    </key>
+    <key name="battery-saver-level" type="i">
+      <range min="10" max="80"/>
+      <default>35</default>
+      <summary>Nível da bateria, em porcentagem, em que a economia liga</summary>
+    </key>
+    <key name="welcome-shown" type="b">
+      <default>false</default>
+      <summary>Se a tela de boas-vindas já foi vista</summary>
+    </key>
   </schema>
 </schemalist>
