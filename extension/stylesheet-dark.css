@@ -249,3 +249,40 @@
 .chromeos-nota-campo StLabel.hint-text { color: #a9abb3; }
 .chromeos-boasvindas-titulo { font-size: 1.6em; font-weight: 500; color: #e3e2e6; }
 .chromeos-boasvindas-texto { width: 460px; padding-bottom: 8px; text-align: center; color: #a9abb3; }
+
+/* Visão geral das janelas, com o visual do launcher */
+#overviewGroup { background-color: #1b1b1f; }
+#overviewGroup .search-entry, #overviewGroup .app-folder-dialog .folder-name-entry {
+  background-color: #303136; color: #e3e2e6; caret-color: #e3e2e6;
+}
+#overviewGroup .search-entry { padding: 8px 16px; }
+#overviewGroup .search-entry:hover, #overviewGroup .search-entry:focus,
+#overviewGroup .app-folder-dialog .folder-name-entry:hover, #overviewGroup .app-folder-dialog .folder-name-entry:focus { background-color: #303136; color: #e3e2e6; }
+#overviewGroup .search-entry .search-entry-icon, #overviewGroup .search-entry StLabel.hint-text,
+#overviewGroup .app-folder-dialog .folder-name-entry StLabel.hint-text { color: #a9abb3; }
+#overviewGroup .search-section-content { background-color: #26272b; border: 1px solid #37383d; color: #e3e2e6; }
+#overviewGroup .search-statustext, #overviewGroup .list-search-result-description,
+#overviewGroup .list-search-provider-details { color: #a9abb3; }
+#overviewGroup .list-search-result, #overviewGroup .search-provider-icon { color: #e3e2e6; border-radius: 16px; }
+#overviewGroup .overview-tile, #overviewGroup .grid-search-result { color: #e3e2e6; border-radius: 16px; }
+#overviewGroup .app-folder { background-color: #26272b; }
+#overviewGroup .list-search-result:hover, #overviewGroup .list-search-result:focus, #overviewGroup .list-search-result:selected,
+#overviewGroup .search-provider-icon:hover, #overviewGroup .search-provider-icon:focus,
+#overviewGroup .overview-tile:hover, #overviewGroup .overview-tile:focus, #overviewGroup .overview-tile:selected,
+#overviewGroup .grid-search-result:hover, #overviewGroup .grid-search-result:focus, #overviewGroup .grid-search-result:selected { background-color: #3a3b41; color: #e3e2e6; }
+#overviewGroup .list-search-result:active, #overviewGroup .search-provider-icon:active,
+#overviewGroup .overview-tile:active, #overviewGroup .grid-search-result:active { background-color: #4a4c54; color: #e3e2e6; }
+#overviewGroup .overview-tile:drop { background-color: #3a3b41; box-shadow: inset 0 0 0 2px -st-accent-color; }
+#overviewGroup .app-grid-running-dot { background-color: -st-accent-color; }
+#overviewGroup .app-folder-dialog {
+  background-color: #26272b; border: 1px solid #37383d; border-radius: 28px; box-shadow: 0 2px 6px 0 rgba(0, 0, 0, 0.25); color: #e3e2e6;
+}
+#overviewGroup .app-folder-dialog .icon-button { background-color: #303136; color: #e3e2e6; }
+#overviewGroup .app-folder-dialog .icon-button:hover, #overviewGroup .app-folder-dialog .icon-button:focus { background-color: #44464d; }
+#overviewGroup .page-indicator .page-indicator-icon { background-color: #e3e2e6; }
+#overviewGroup .page-navigation-arrow { background-color: #303136; color: #e3e2e6; }
+#overviewGroup .page-navigation-arrow:hover { background-color: #44464d; }
+#overviewGroup .window-caption { background-color: #26272b; color: #e3e2e6; border: 1px solid #37383d; }
+#overviewGroup .window-close { background-color: #303136; color: #e3e2e6; }
+#overviewGroup .window-close:hover, #overviewGroup .window-close:active { background-color: #44464d; }
+#overviewGroup .workspace-thumbnails .workspace-thumbnail { background-color: #303136; border-radius: 6px; }

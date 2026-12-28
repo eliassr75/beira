@@ -55,6 +55,7 @@ Os itens com ⚙️ vêm desligados ou precisam de um passo antes. Os principais
 ### Janelas
 
 - **Prévias:** passe o mouse no ícone de um app para ver, abrir ou fechar as janelas dele.
+- **Visão geral das janelas:** a tela de janelas, busca e apps do GNOME usa as mesmas cores da barra, no claro e no escuro.
 - **Alt+Tab:** mostra as janelas em miniatura. Dá para escolher com as setas ou o mouse, e `W` fecha a janela marcada.
 - **Encaixe:** arraste uma janela até perto do topo e escolha metade, dois terços ou canto. A barra sugere outra para o espaço que sobrou.
 - **Continuar de onde parou:** ao entrar na sessão, oferece reabrir os apps no mesmo lugar.
