@@ -56,4 +56,13 @@ js "$N._busca.set_text(''); 1" >/dev/null; sleep .4
 A=($(centro "$N._todos[0]")); mouse ${A[0]} ${A[1]}; aperta 1; mouse $((A[0]+20)) ${A[1]}; mouse $((A[0]+60)) $((A[1]-10)); sleep .3
 js "$EXT.disable(); 1" >/dev/null; sleep .4; aperta 0; sleep .8; afirma 'desativar no meio de um arraste' "Main.modalCount" 0
 js "$EXT.enable(); 1" >/dev/null; sleep 1; js "$M.open(); 1" >/dev/null; sleep .6; afirma 'a pasta continua la' "$LISTA" 'Util:1+0'
-if grep -nE "$UUID|this.bin is undefined|already disposed|JS ERROR" "$SAIDA/shell.log" | head -8 | grep .; then echo 'FALHA erros no log'; FALHAS=$((FALHAS+1)); else echo 'ok    log sem erros da extensao'; fi
+# com a grade do GNOME ja montada, que tem um icone para a mesma pasta
+js "$M.close(); Main.overview.showApps(); 1" >/dev/null; sleep 1.5; js "global.nova=$F.criar(global.ids.slice(2,4),'Grade'); 1" >/dev/null; sleep 1
+GRADE="Main.overview._overview.controls.appDisplay._folderIcons.map(i=>i.id)"
+afirma 'a pasta aparece na grade do GNOME' "$GRADE.includes(global.nova)" true
+js "Main.overview.hide(); 1" >/dev/null; sleep .8; js "$F.desfazer(global.nova); 1" >/dev/null; sleep .8
+# Fechada, a grade so se atualiza na proxima vez que abre.
+js "Main.overview.showApps(); 1" >/dev/null; sleep 1.2
+afirma 'desfeita, some da grade do GNOME' "$GRADE.includes(global.nova)" false
+afirma 'e nao deixa dados' "new imports.gi.Gio.Settings({schema_id:'$AF.folder',path:'/org/gnome/desktop/app-folders/folders/'+global.nova+'/'}).get_user_value('name')" null
+if grep -nE "$UUID|this.bin is undefined|already disposed|been already disposed|CLUTTER_IS_TEXT|JS ERROR" "$SAIDA/shell.log" | head -8 | grep .; then echo 'FALHA erros no log'; FALHAS=$((FALHAS+1)); else echo 'ok    log sem erros da extensao'; fi

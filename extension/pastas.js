@@ -106,8 +106,10 @@ export class Pastas extends Signals.EventEmitter {
         const pasta = this._pastas.get(id);
         if (!pasta)
             return;
-        this._raiz.set_strv('folder-children', this._raiz.get_strv('folder-children').filter(p => p !== id));
+        // Nesta ordem: fora da lista, o ícone dela na grade do GNOME já foi
+        // destruído, mas ainda tentaria acompanhar as mudanças.
         pasta.settings_schema.list_keys().forEach(chave => pasta.reset(chave));
+        this._raiz.set_strv('folder-children', this._raiz.get_strv('folder-children').filter(p => p !== id));
     }
 }
 
