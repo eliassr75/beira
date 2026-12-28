@@ -14,6 +14,7 @@ import {Emojis} from './emojis.js';
 import {Fixados} from './fixados.js';
 import {comNovoItem, resumoDoTexto} from './logica.js';
 import {desenhar} from './miniatura.js';
+import {tr} from './textos.js';
 
 const PAPEL = 'chromeos-historico';
 const ATALHO = 'toggle-message-tray';
@@ -205,13 +206,13 @@ export class Historico {
     }
 
     _criarBotao() {
-        this._botao = new PanelMenu.Button(0.5, 'Histórico de cópias');
+        this._botao = new PanelMenu.Button(0.5, tr('Histórico de cópias'));
         this._botao.add_child(new St.Icon({
             icon_name: 'edit-paste-symbolic', style_class: 'system-status-icon',
         }));
 
         const topo = new St.BoxLayout({style_class: 'chromeos-tote-titulo', x_expand: true});
-        this._abas = ['Copiados', 'Emojis'].map((label, i) => {
+        this._abas = [tr('Copiados'), 'Emojis'].map((label, i) => {
             const aba = new St.Button({
                 style_class: 'chromeos-tote-pasta chromeos-aba', label, can_focus: true, toggle_mode: true,
             });
@@ -221,7 +222,7 @@ export class Historico {
         });
         topo.add_child(new St.Widget({x_expand: true}));
         this._limparBotao = new St.Button({
-            style_class: 'chromeos-tote-pasta', label: 'Limpar', can_focus: true,
+            style_class: 'chromeos-tote-pasta', label: tr('Limpar'), can_focus: true,
         });
         this._limparBotao.connect('clicked', () => {
             this._itens = [];
@@ -230,7 +231,7 @@ export class Historico {
         topo.add_child(this._limparBotao);
 
         this._vazio = new St.Label({
-            style_class: 'chromeos-tote-vazio', text: 'O que você copiar aparece aqui.',
+            style_class: 'chromeos-tote-vazio', text: tr('O que você copiar aparece aqui.'),
         });
         this._lista = new St.BoxLayout({
             style_class: 'chromeos-tote-lista', orientation: Clutter.Orientation.VERTICAL, x_expand: true,
@@ -286,7 +287,7 @@ export class Historico {
         const fixados = this._fixados.itens;
         this._linhas = [...fixados, ...this._itens].map(item => this._linha(item));
         this._linhas.forEach(({ator}, i) => {
-            const titulo = fixados.length ? {0: 'Fixados', [fixados.length]: 'Recentes'}[i] : null;
+            const titulo = fixados.length ? {0: tr('Fixados'), [fixados.length]: tr('Recentes')}[i] : null;
             if (titulo)
                 this._lista.add_child(new St.Label({style_class: 'chromeos-tote-titulo', text: titulo}));
             this._lista.add_child(ator);
@@ -306,7 +307,7 @@ export class Historico {
         if (item.tipo === 'imagem') {
             const imagem = new Clutter.Actor({x_align: Clutter.ActorAlign.START, x_expand: true});
             abrir.child = imagem;
-            abrir.accessible_name = 'Imagem';
+            abrir.accessible_name = tr('Imagem');
             desenhar(imagem, Gio.MemoryInputStream.new_from_bytes(item.bytes), 200, 90, this._imagens)
                 .catch(e => {
                     if (!e.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
@@ -332,7 +333,7 @@ export class Historico {
         abrir.connect('key-focus-in', () => ensureActorVisibleInScrollView(this._rolagem, abrir));
 
         const remover = new St.Button({
-            style_class: 'chromeos-tote-acao', accessible_name: 'Remover do histórico',
+            style_class: 'chromeos-tote-acao', accessible_name: tr('Remover do histórico'),
             y_align: Clutter.ActorAlign.CENTER,
             child: new St.Icon({icon_name: 'window-close-symbolic', icon_size: 14}),
         });
@@ -349,7 +350,7 @@ export class Historico {
     _botaoFixar(item) {
         const fixado = this._fixados.itens.includes(item);
         const botao = new St.Button({
-            style_class: 'chromeos-tote-acao', accessible_name: fixado ? 'Desafixar' : 'Fixar',
+            style_class: 'chromeos-tote-acao', accessible_name: fixado ? tr('Desafixar') : tr('Fixar'),
             y_align: Clutter.ActorAlign.CENTER,
             child: new St.Icon({icon_name: 'view-pin-symbolic', icon_size: 14}),
         });

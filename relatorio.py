@@ -15,6 +15,12 @@ MAXIMO = 10
 TAMANHO = 1500
 
 
+# Em português ou, nos outros idiomas, em inglês.
+def t(pt, en):
+    idioma = next((v for c in ('LANGUAGE', 'LC_ALL', 'LC_MESSAGES', 'LANG') if (v := os.environ.get(c))), '')
+    return pt if idioma.startswith('pt') else en
+
+
 def rodar(*comando):
     try:
         return subprocess.run(comando, capture_output=True, text=True, timeout=20, check=False).stdout.strip()
@@ -66,10 +72,11 @@ def erros():
 
 
 print(f'Beira: {beira() or "?"}')
-print(f'Sistema: {sistema() or "?"}')
+print(f'{t("Sistema", "System")}: {sistema() or "?"}')
 print(f'GNOME: {rodar("gnome-shell", "--version").removeprefix("GNOME Shell ") or "?"}')
-print(f'Sessão: {os.environ.get("XDG_SESSION_TYPE", "?")}')
+print(f'{t("Sessão", "Session")}: {os.environ.get("XDG_SESSION_TYPE", "?")}')
 lista = erros()
-print(f'\nErros da barra desde que o computador foi ligado: {len(lista) or "nenhum"}')
+titulo = t('Erros da barra desde que o computador foi ligado', 'Shelf errors since the computer was turned on')
+print(f'\n{titulo}: {len(lista) or t("nenhum", "none")}')
 for texto, (vezes, quando) in list(lista.items())[-MAXIMO:]:
     print(f'\n[{datetime.fromtimestamp(quando):%d/%m %H:%M}, {vezes}x] {texto}')

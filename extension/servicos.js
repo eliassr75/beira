@@ -7,13 +7,14 @@ import * as QuickSettings from 'resource:///org/gnome/shell/ui/quickSettings.js'
 
 import {descreverServico, iniciarServico, medirUnidade, pararServico, raizDosApps, seguirServico} from './consumo.js';
 import {tamanhoLegivel} from './logica.js';
+import {tr} from './textos.js';
 
 const ESTADOS = {
-    active: 'Ligado',
-    reloading: 'Ligado',
-    activating: 'Ligando…',
-    deactivating: 'Desligando…',
-    failed: 'Parou com erro',
+    active: tr('Ligado'),
+    reloading: tr('Ligado'),
+    activating: tr('Ligando…'),
+    deactivating: tr('Desligando…'),
+    failed: tr('Parou com erro'),
 };
 const LIGADOS = ['active', 'reloading', 'activating'];
 const ICONE = 'system-run-symbolic';
@@ -35,7 +36,7 @@ class ChromeosShelfBlocoDeServico extends QuickSettings.QuickMenuToggle {
         this._nome = nome;
         this._app = app;
         this.menu.setHeader(gicon, this.title);
-        this.menu.addAction('Abrir', () => {
+        this.menu.addAction(tr('Abrir'), () => {
             Main.panel.closeQuickSettings();
             app?.activate();
         });
@@ -57,7 +58,7 @@ class ChromeosShelfBlocoDeServico extends QuickSettings.QuickMenuToggle {
     _mostrar(estado) {
         this._estado = estado;
         this.checked = LIGADOS.includes(estado);
-        this.subtitle = ESTADOS[estado] ?? 'Desligado';
+        this.subtitle = ESTADOS[estado] ?? tr('Desligado');
     }
 
     mostrarMemoria(raiz) {

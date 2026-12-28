@@ -4,6 +4,8 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
+import {tr} from './textos.js';
+
 // Menu do botão direito numa área vazia da barra ou no launcher.
 export class MenuDaBarra {
     constructor(settings, launcher, abrirPreferencias, barra, acoes) {
@@ -15,12 +17,12 @@ export class MenuDaBarra {
         this._manager = new PopupMenu.PopupMenuManager(barra.painel);
         this._manager.addMenu(this.menu);
 
-        this._ocultar = new PopupMenu.PopupSwitchMenuItem('Ocultar automaticamente', false);
+        this._ocultar = new PopupMenu.PopupSwitchMenuItem(tr('Ocultar automaticamente'), false);
         this._ocultar.connect('toggled', (_item, ligado) => settings.set_boolean('autohide', ligado));
         this.menu.addMenuItem(this._ocultar);
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         acoes.forEach(({nome, acao}) => this.menu.addAction(nome, acao));
-        this.menu.addAction('Configurações da barra', abrirPreferencias);
+        this.menu.addAction(tr('Configurações da barra'), abrirPreferencias);
 
         this._gestos = [barra.painel, launcher].map(ator => {
             const gesto = new Clutter.ClickGesture({

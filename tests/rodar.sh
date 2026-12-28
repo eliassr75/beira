@@ -3,6 +3,8 @@
 set -u
 [ "$(basename "${1:-}")" = caso-boasvindas.sh ] && export BOAS_VINDAS=1
 RAIZ=$(cd "$(dirname "$0")/.." && pwd); CASOS=$(realpath "$1")
+# Os testes esperam os textos em português; caso-ingles.sh, em inglês.
+export LANGUAGE=pt_BR; [ "$(basename "${1:-}")" = caso-ingles.sh ] && export LANGUAGE=en
 export RAIZ CASOS SAIDA=${SAIDA:-$(mktemp -d)} UUID=chromeos-shelf@local
 T=$(mktemp -d); mkdir -p "$T"/{config,data/applications,data/gnome-shell/extensions,cache,state,run} "$SAIDA"; chmod 700 "$T/run"
 trap 'fusermount3 -uz "$T/run/doc" 2>/dev/null; rm -rf "$T"' EXIT

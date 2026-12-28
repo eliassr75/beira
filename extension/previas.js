@@ -7,6 +7,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {previasQueCabem} from './logica.js';
 import {reflexo} from './miniatura.js';
+import {tr} from './textos.js';
 
 const ESPERA_ABRIR = 400;
 const ESPERA_FECHAR = 250;
@@ -186,7 +187,7 @@ export class Previas {
         titulo.clutter_text.ellipsize = Pango.EllipsizeMode.END;
         const fechar = new St.Button({
             style_class: 'chromeos-previa-fechar',
-            accessible_name: 'Fechar janela',
+            accessible_name: tr('Fechar janela'),
             y_align: Clutter.ActorAlign.CENTER,
             child: new St.Icon({icon_name: 'window-close-symbolic', icon_size: 14}),
         });

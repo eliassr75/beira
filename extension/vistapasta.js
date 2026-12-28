@@ -2,6 +2,8 @@ import Clutter from 'gi://Clutter';
 import Pango from 'gi://Pango';
 import St from 'gi://St';
 
+import {tr} from './textos.js';
+
 // Uma pasta aberta no launcher: voltar, dar nome, desfazer e os apps dela.
 export class VistaDaPasta {
     constructor({voltar, renomear, desfazer, arrasto, tirar}) {
@@ -26,7 +28,7 @@ export class VistaDaPasta {
         this.pasta = pasta;
         this._topo = new St.BoxLayout({style_class: 'chromeos-pasta-topo', x_expand: true});
         const voltar = new St.Button({
-            style_class: 'chromeos-tote-acao', accessible_name: 'Voltar para todos os apps', can_focus: true,
+            style_class: 'chromeos-tote-acao', accessible_name: tr('Voltar para todos os apps'), can_focus: true,
             track_hover: true, y_align: Clutter.ActorAlign.CENTER,
             child: new St.Icon({icon_name: 'go-previous-symbolic', icon_size: 16}),
         });
@@ -46,7 +48,7 @@ export class VistaDaPasta {
 
     _botaoDesfazer() {
         const botao = new St.Button({
-            style_class: 'chromeos-tote-pasta', label: 'Desfazer pasta', can_focus: true, track_hover: true,
+            style_class: 'chromeos-tote-pasta', label: tr('Desfazer pasta'), can_focus: true, track_hover: true,
             y_align: Clutter.ActorAlign.CENTER,
         });
         let perguntou = false;
@@ -56,7 +58,7 @@ export class VistaDaPasta {
                 return;
             }
             perguntou = true;
-            botao.label = 'Os apps voltam para a lista. Desfazer?';
+            botao.label = tr('Os apps voltam para a lista. Desfazer?');
         });
         return botao;
     }
@@ -69,7 +71,7 @@ export class VistaDaPasta {
         caixa.add_child(new St.Icon({icon_name: 'document-edit-symbolic', icon_size: 14}));
         const botao = new St.Button({
             style_class: 'chromeos-pasta-nome', child: caixa, can_focus: true, track_hover: true,
-            accessible_name: `Mudar o nome de ${this.pasta.nome}`,
+            accessible_name: tr('Mudar o nome de {}', this.pasta.nome),
         });
         botao.connect('clicked', () => this._editar());
         this._nome.child?.destroy();

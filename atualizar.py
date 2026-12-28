@@ -24,12 +24,18 @@ INSTALADA = DADOS / 'gnome-shell/extensions' / UUID / 'metadata.json'
 LIMITE = 50 * 1024 ** 2
 
 
+# Em português ou, nos outros idiomas, em inglês.
+def t(pt, en):
+    idioma = next((v for c in ('LANGUAGE', 'LC_ALL', 'LC_MESSAGES', 'LANG') if (v := os.environ.get(c))), '')
+    return pt if idioma.startswith('pt') else en
+
+
 def baixar(endereco):
     pedido = urllib.request.Request(endereco, headers={'User-Agent': 'Beira'})
     with urllib.request.urlopen(pedido, timeout=30) as resposta:
         conteudo = resposta.read(LIMITE + 1)
     if len(conteudo) > LIMITE:
-        raise ValueError('o arquivo baixado é grande demais')
+        raise ValueError(t('o arquivo baixado é grande demais', 'the downloaded file is too big'))
     return conteudo
 
 
@@ -37,7 +43,7 @@ def versao(texto):
     dados = json.loads(texto)
     nome = dados['version-name']
     if dados['uuid'] != UUID or not re.fullmatch(r'\d{1,4}(\.\d{1,4}){1,2}', nome):
-        raise ValueError('a resposta não parece ser da Beira')
+        raise ValueError(t('a resposta não parece ser da Beira', 'the response doesn’t look like Beira'))
     return nome
 
 
@@ -59,12 +65,12 @@ def instalar():
             tar.extractall(Path(pasta, 'novo'), filter='data')
         [raiz] = Path(pasta, 'novo').iterdir()
         if not mais_nova((raiz / 'extension/metadata.json').read_text()):
-            raise ValueError('você já tem a versão mais recente')
+            raise ValueError(t('você já tem a versão mais recente', 'you already have the latest version'))
         feito = subprocess.run(['bash', str(raiz / 'instalar.sh')], stdout=subprocess.DEVNULL,
                                stderr=subprocess.PIPE, text=True, check=False)
         if feito.returncode:
             linhas = [l for l in feito.stderr.splitlines() if l.strip() and l != 'Nada foi alterado.']
-            raise ValueError(linhas[-1] if linhas else 'o instalador falhou')
+            raise ValueError(linhas[-1] if linhas else t('o instalador falhou', 'the installer failed'))
 
 
 try:
@@ -75,6 +81,7 @@ try:
     else:
         sys.exit(__doc__)
 except urllib.error.URLError:
-    sys.exit('não foi possível falar com o GitHub. Verifique a internet')
+    sys.exit(t('não foi possível falar com o GitHub. Verifique a internet',
+               'couldn’t reach GitHub. Check your internet connection'))
 except (OSError, ValueError, KeyError, tarfile.TarError) as erro:
     sys.exit(str(erro))

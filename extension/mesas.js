@@ -6,6 +6,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 
 import {mudarNomeDaMesa, nomeDaMesa, nomeDeMesaNova} from './logica.js';
+import {tr} from './textos.js';
 
 const PAPEL = 'chromeos-mesas';
 const MAXIMO = 8;
@@ -85,7 +86,7 @@ export class Mesas {
     }
 
     _criar() {
-        this._botao = new PanelMenu.Button(0, 'Mesas');
+        this._botao = new PanelMenu.Button(0, tr('Mesas'));
         this._rotulo = new St.Label({y_align: Clutter.ActorAlign.CENTER, style_class: 'chromeos-mesa-atual'});
         this._botao.add_child(this._rotulo);
         this._botao.connect('scroll-event', (_a, evento) => Main.wm.handleWorkspaceScroll(evento));
@@ -129,7 +130,7 @@ export class Mesas {
         this._nomes.forEach((nome, i) =>
             this._lista.add_child(i === this._editando ? this._campo(nome, i) : this._linha(nome, i)));
         if (this._quantas < MAXIMO) {
-            const nova = this._opcao('list-add-symbolic', 'Nova mesa');
+            const nova = this._opcao('list-add-symbolic', tr('Nova mesa'));
             nova.connect('clicked', () => this._adicionar());
             this._lista.add_child(nova);
         }
@@ -161,12 +162,12 @@ export class Mesas {
             global.workspace_manager.get_workspace_by_index(i)?.activate(global.get_current_time());
         });
         linha.add_child(ir);
-        linha.add_child(this._acao('document-edit-symbolic', `Mudar o nome de ${nome}`, () => {
+        linha.add_child(this._acao('document-edit-symbolic', tr('Mudar o nome de {}', nome), () => {
             this._editando = i;
             this._listar();
         }));
         if (this._quantas > 1)
-            linha.add_child(this._acao('user-trash-symbolic', `Remover ${nome}`, () => this._apagar(i)));
+            linha.add_child(this._acao('user-trash-symbolic', tr('Remover {}', nome), () => this._apagar(i)));
         return linha;
     }
 

@@ -8,6 +8,8 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 
+import {tr} from './textos.js';
+
 const PAPEL = 'chromeos-nota';
 const ATALHO = 'note-shortcut';
 const ESPERA_GRAVAR = 800;
@@ -43,24 +45,24 @@ export class Nota {
     }
 
     _ligar() {
-        this._botao = new PanelMenu.Button(0.5, 'Nota rápida');
+        this._botao = new PanelMenu.Button(0.5, tr('Nota rápida'));
         this._botao.add_child(new St.Icon({icon_name: 'document-edit-symbolic', style_class: 'system-status-icon'}));
 
         const topo = new St.BoxLayout({style_class: 'chromeos-tote-titulo', x_expand: true});
-        topo.add_child(new St.Label({text: 'Nota rápida', y_align: Clutter.ActorAlign.CENTER}));
+        topo.add_child(new St.Label({text: tr('Nota rápida'), y_align: Clutter.ActorAlign.CENTER}));
         this._estado = new St.Label({
             style_class: 'chromeos-tote-detalhe', x_expand: true, y_align: Clutter.ActorAlign.CENTER,
         });
         topo.add_child(this._estado);
-        const copiar = new St.Button({style_class: 'chromeos-tote-pasta', label: 'Copiar tudo', can_focus: true});
+        const copiar = new St.Button({style_class: 'chromeos-tote-pasta', label: tr('Copiar tudo'), can_focus: true});
         copiar.connect('clicked', () => {
             St.Clipboard.get_default().set_text(St.ClipboardType.CLIPBOARD, this._campo.text);
-            this._estado.text = 'Copiada';
+            this._estado.text = tr('Copiada');
         });
         topo.add_child(copiar);
 
         this._campo = new St.Entry({
-            style_class: 'chromeos-nota-campo', hint_text: 'Escreva aqui. Salva sozinho.',
+            style_class: 'chromeos-nota-campo', hint_text: tr('Escreva aqui. Salva sozinho.'),
             can_focus: true, x_expand: true,
         });
         const texto = this._campo.clutter_text;
@@ -140,7 +142,7 @@ export class Nota {
             texto = new TextDecoder('utf-8', {fatal: true}).decode(conteudo);
         } catch (e) {
             if (!e.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.NOT_FOUND)) {
-                erro = 'Não foi possível ler a nota';
+                erro = tr('Não foi possível ler a nota');
                 console.warn(`${erro}: ${e.message}`);
             }
         }
@@ -180,9 +182,9 @@ export class Nota {
             this._arquivo.replace_contents(new TextEncoder().encode(text), null, false,
                 Gio.FileCreateFlags.PRIVATE | Gio.FileCreateFlags.REPLACE_DESTINATION, null);
             this._gravado = text;
-            this._estado.text = 'Salva';
+            this._estado.text = tr('Salva');
         } catch (e) {
-            this._estado.text = 'Não foi possível salvar';
+            this._estado.text = tr('Não foi possível salvar');
             console.warn(`Nota rápida: ${e.message}`);
         }
     }

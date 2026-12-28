@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+export LANGUAGE=pt_BR
 # Instala e restaura com configuração isolada; o estado final tem de ser igual ao inicial.
 RAIZ=$(cd "$(dirname "$0")/.." && pwd); T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; export RAIZ T
 XDG_CONFIG_HOME="$T/c" XDG_DATA_HOME="$T/d" XDG_STATE_HOME="$T/s" XDG_CACHE_HOME="$T/k" dbus-run-session -- bash -c '

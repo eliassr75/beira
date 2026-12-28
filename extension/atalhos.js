@@ -8,6 +8,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as ModalDialog from 'resource:///org/gnome/shell/ui/modalDialog.js';
 
 import {atalhoPrincipal, combina, teclasDoAtalho} from './logica.js';
+import {tr} from './textos.js';
 
 const ATALHO = 'keys-shortcut';
 const JANELAS = 'org.gnome.desktop.wm.keybindings';
@@ -35,68 +36,68 @@ function listar(settings) {
     // Os nove primeiros apps são nove atalhos iguais, menos no número.
     const numerado = (nome, chave) => {
         const {teclas} = item(nome, SHELL, chave);
-        return {nome, teclas: teclas.at(-1) === '1' ? [...teclas.slice(0, -1), '1 a 9'] : teclas};
+        return {nome, teclas: teclas.at(-1) === '1' ? [...teclas.slice(0, -1), tr('1 a 9')] : teclas};
     };
     const launcher = settings.get_boolean('super-launcher');
     const historico = settings.get_boolean('clipboard-history');
 
     const grupos = [
-        ['Barra e launcher', [
-            {nome: launcher ? 'Abrir o launcher' : 'Ver todas as janelas', teclas: ['Super']},
-            item('Ver todos os atalhos', null, ATALHO),
-            item(historico ? 'Histórico de cópias e emojis' : 'Notificações e calendário', SHELL, 'toggle-message-tray'),
-            ...settings.get_boolean('quick-note') ? [item('Nota rápida', null, 'note-shortcut')] : [],
-            item('Copiar texto da tela', null, 'text-shortcut'),
-            numerado('Abrir um app fixado na barra', 'switch-to-application-1'),
-            numerado('Abrir outra janela de um app fixado', 'open-new-window-application-1'),
-            item('Configurações rápidas', SHELL, 'toggle-quick-settings'),
-            item('Todos os apps em tela cheia', SHELL, 'toggle-application-view'),
-            item('Ir para a notificação aberta', SHELL, 'focus-active-notification'),
+        [tr('Barra e launcher'), [
+            {nome: launcher ? tr('Abrir o launcher') : tr('Ver todas as janelas'), teclas: ['Super']},
+            item(tr('Ver todos os atalhos'), null, ATALHO),
+            item(historico ? tr('Histórico de cópias e emojis') : tr('Notificações e calendário'), SHELL, 'toggle-message-tray'),
+            ...settings.get_boolean('quick-note') ? [item(tr('Nota rápida'), null, 'note-shortcut')] : [],
+            item(tr('Copiar texto da tela'), null, 'text-shortcut'),
+            numerado(tr('Abrir um app fixado na barra'), 'switch-to-application-1'),
+            numerado(tr('Abrir outra janela de um app fixado'), 'open-new-window-application-1'),
+            item(tr('Configurações rápidas'), SHELL, 'toggle-quick-settings'),
+            item(tr('Todos os apps em tela cheia'), SHELL, 'toggle-application-view'),
+            item(tr('Ir para a notificação aberta'), SHELL, 'focus-active-notification'),
         ]],
-        ['Janelas', [
-            ...settings.get_boolean('snap-layouts') ? [item('Escolher o encaixe da janela', null, 'snap-shortcut')] : [],
-            item('Encaixar à esquerda', MUTTER, 'toggle-tiled-left'),
-            item('Encaixar à direita', MUTTER, 'toggle-tiled-right'),
-            item('Maximizar', JANELAS, 'maximize'),
-            item('Maximizar ou restaurar', JANELAS, 'toggle-maximized'),
-            item('Restaurar o tamanho', JANELAS, 'unmaximize'),
-            item('Minimizar', JANELAS, 'minimize'),
-            item('Fechar', JANELAS, 'close'),
-            item('Mostrar a área de trabalho', JANELAS, 'show-desktop'),
-            item('Alternar entre janelas', JANELAS, 'switch-windows'),
-            item('Alternar entre apps', JANELAS, 'switch-applications'),
-            item('Alternar entre janelas do mesmo app', JANELAS, 'switch-group'),
-            item('Mover com o teclado', JANELAS, 'begin-move'),
-            item('Redimensionar com o teclado', JANELAS, 'begin-resize'),
-            item('Menu da janela', JANELAS, 'activate-window-menu'),
+        [tr('Janelas'), [
+            ...settings.get_boolean('snap-layouts') ? [item(tr('Escolher o encaixe da janela'), null, 'snap-shortcut')] : [],
+            item(tr('Encaixar à esquerda'), MUTTER, 'toggle-tiled-left'),
+            item(tr('Encaixar à direita'), MUTTER, 'toggle-tiled-right'),
+            item(tr('Maximizar'), JANELAS, 'maximize'),
+            item(tr('Maximizar ou restaurar'), JANELAS, 'toggle-maximized'),
+            item(tr('Restaurar o tamanho'), JANELAS, 'unmaximize'),
+            item(tr('Minimizar'), JANELAS, 'minimize'),
+            item(tr('Fechar'), JANELAS, 'close'),
+            item(tr('Mostrar a área de trabalho'), JANELAS, 'show-desktop'),
+            item(tr('Alternar entre janelas'), JANELAS, 'switch-windows'),
+            item(tr('Alternar entre apps'), JANELAS, 'switch-applications'),
+            item(tr('Alternar entre janelas do mesmo app'), JANELAS, 'switch-group'),
+            item(tr('Mover com o teclado'), JANELAS, 'begin-move'),
+            item(tr('Redimensionar com o teclado'), JANELAS, 'begin-resize'),
+            item(tr('Menu da janela'), JANELAS, 'activate-window-menu'),
         ]],
-        ['Áreas de trabalho e monitores', [
-            item('Área anterior', JANELAS, 'switch-to-workspace-left'),
-            item('Próxima área', JANELAS, 'switch-to-workspace-right'),
-            item('Levar a janela para a área anterior', JANELAS, 'move-to-workspace-left'),
-            item('Levar a janela para a próxima área', JANELAS, 'move-to-workspace-right'),
-            item('Levar a janela para o monitor à esquerda', JANELAS, 'move-to-monitor-left'),
-            item('Levar a janela para o monitor à direita', JANELAS, 'move-to-monitor-right'),
-            item('Trocar o modo dos monitores', MUTTER, 'switch-monitor'),
+        [tr('Áreas de trabalho e monitores'), [
+            item(tr('Área anterior'), JANELAS, 'switch-to-workspace-left'),
+            item(tr('Próxima área'), JANELAS, 'switch-to-workspace-right'),
+            item(tr('Levar a janela para a área anterior'), JANELAS, 'move-to-workspace-left'),
+            item(tr('Levar a janela para a próxima área'), JANELAS, 'move-to-workspace-right'),
+            item(tr('Levar a janela para o monitor à esquerda'), JANELAS, 'move-to-monitor-left'),
+            item(tr('Levar a janela para o monitor à direita'), JANELAS, 'move-to-monitor-right'),
+            item(tr('Trocar o modo dos monitores'), MUTTER, 'switch-monitor'),
         ]],
-        ['Captura de tela', [
-            item('Capturar ou gravar', SHELL, 'show-screenshot-ui'),
-            item('Gravar a tela', SHELL, 'show-screen-recording-ui'),
-            item('Fotografar a tela inteira', SHELL, 'screenshot'),
-            item('Fotografar a janela', SHELL, 'screenshot-window'),
+        [tr('Captura de tela'), [
+            item(tr('Capturar ou gravar'), SHELL, 'show-screenshot-ui'),
+            item(tr('Gravar a tela'), SHELL, 'show-screen-recording-ui'),
+            item(tr('Fotografar a tela inteira'), SHELL, 'screenshot'),
+            item(tr('Fotografar a janela'), SHELL, 'screenshot-window'),
         ]],
-        ['Sistema', [
-            item('Bloquear a tela', TECLAS, 'screensaver'),
-            item('Sair da sessão', TECLAS, 'logout'),
-            item('Abrir o terminal', TECLAS, 'terminal'),
-            item('Abrir a pasta pessoal', TECLAS, 'home'),
-            item('Executar um comando', JANELAS, 'panel-run-dialog'),
-            item('Trocar o idioma do teclado', JANELAS, 'switch-input-source'),
-            item('Lupa', TECLAS, 'magnifier'),
-            item('Leitor de tela', TECLAS, 'screenreader'),
-            item('Ajuda', TECLAS, 'help'),
+        [tr('Sistema'), [
+            item(tr('Bloquear a tela'), TECLAS, 'screensaver'),
+            item(tr('Sair da sessão'), TECLAS, 'logout'),
+            item(tr('Abrir o terminal'), TECLAS, 'terminal'),
+            item(tr('Abrir a pasta pessoal'), TECLAS, 'home'),
+            item(tr('Executar um comando'), JANELAS, 'panel-run-dialog'),
+            item(tr('Trocar o idioma do teclado'), JANELAS, 'switch-input-source'),
+            item(tr('Lupa'), TECLAS, 'magnifier'),
+            item(tr('Leitor de tela'), TECLAS, 'screenreader'),
+            item(tr('Ajuda'), TECLAS, 'help'),
         ]],
-        ['Criados por você', (fonte(TECLAS)?.get_strv('custom-keybindings') ?? []).map(path => {
+        [tr('Criados por você'), (fonte(TECLAS)?.get_strv('custom-keybindings') ?? []).map(path => {
             const s = new Gio.Settings({schema_id: `${TECLAS}.custom-keybinding`, path});
             return {nome: s.get_string('name'), teclas: teclasDoAtalho(s.get_string('binding'))};
         })],
@@ -130,7 +131,7 @@ export class Atalhos {
         dialogo.connect('destroy', () => (this._dialogo = null));
 
         this._busca = new St.Entry({
-            style_class: 'chromeos-busca', hint_text: 'Buscar atalhos', can_focus: true, x_expand: true,
+            style_class: 'chromeos-busca', hint_text: tr('Buscar atalhos'), can_focus: true, x_expand: true,
             primary_icon: new St.Icon({icon_name: 'edit-find-symbolic', icon_size: 16}),
         });
         this._lista = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, x_expand: true});
@@ -140,7 +141,7 @@ export class Atalhos {
         });
         dialogo.contentLayout.add_child(this._busca);
         dialogo.contentLayout.add_child(this._rolagem);
-        dialogo.addButton({label: 'Fechar', action: () => dialogo.close(), key: Clutter.KEY_Escape});
+        dialogo.addButton({label: tr('Fechar'), action: () => dialogo.close(), key: Clutter.KEY_Escape});
         dialogo.setInitialKeyFocus(this._busca.clutter_text);
 
         this._grupos = listar(this._settings);
@@ -175,7 +176,7 @@ export class Atalhos {
         }
         if (!this._lista.get_n_children()) {
             this._lista.add_child(new St.Label({
-                style_class: 'chromeos-tote-vazio', text: 'Nenhum atalho encontrado.', x_expand: true,
+                style_class: 'chromeos-tote-vazio', text: tr('Nenhum atalho encontrado.'), x_expand: true,
             }));
         }
         this._rolagem.vadjustment.value = 0;

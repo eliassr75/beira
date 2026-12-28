@@ -6,6 +6,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
 
 import {appsParaReabrir, lerSessao, listaDeNomes} from './logica.js';
+import {tr} from './textos.js';
 
 const ESPERA = 10;
 const DESISTIU = 90;
@@ -154,12 +155,12 @@ export class Retomar {
         Main.messageTray.add(fonte);
         this._aviso = new MessageTray.Notification({
             source: fonte,
-            title: 'Continuar de onde parou?',
-            body: `Clique para reabrir ${listaDeNomes(apps.map(a => a.get_name()))}.`,
+            title: tr('Continuar de onde parou?'),
+            body: tr('Clique para reabrir {}.', listaDeNomes(apps.map(a => a.get_name()))),
         });
         const reabrir = () => this._reabrir().catch(e => console.error(e));
-        this._aviso.addAction('Reabrir', reabrir);
-        this._aviso.addAction('Agora não', () => {});
+        this._aviso.addAction(tr('Reabrir'), reabrir);
+        this._aviso.addAction(tr('Agora não'), () => {});
         this._aviso.connect('activated', reabrir);
         this._aviso.connect('destroy', () => (this._aviso = null));
         fonte.addNotification(this._aviso);

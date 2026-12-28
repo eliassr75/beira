@@ -9,6 +9,7 @@ import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as QuickSettings from 'resource:///org/gnome/shell/ui/quickSettings.js';
 
 import {minutosRestantes} from './logica.js';
+import {tr} from './textos.js';
 
 const PAPEL = 'chromeos-foco';
 const ICONE = 'preferences-system-time-symbolic';
@@ -22,10 +23,10 @@ const agora = () => Math.floor(Date.now() / 1000);
 const BlocoDeFoco = GObject.registerClass(
 class ChromeosShelfBlocoDeFoco extends QuickSettings.QuickMenuToggle {
     _init(foco) {
-        super._init({title: 'Modo foco', iconName: ICONE, toggleMode: false});
-        this.menu.setHeader(ICONE, 'Modo foco', 'Silencia as notificações por um tempo');
+        super._init({title: tr('Modo foco'), iconName: ICONE, toggleMode: false});
+        this.menu.setHeader(ICONE, tr('Modo foco'), tr('Silencia as notificações por um tempo'));
         for (const minutos of DURACOES)
-            this.menu.addAction(`${minutos} minutos`, () => foco.iniciar(minutos));
+            this.menu.addAction(tr('{} minutos', minutos), () => foco.iniciar(minutos));
         this.connect('clicked', () => foco.alternar());
     }
 });
@@ -45,14 +46,14 @@ export class Foco {
         this._indicador.quickSettingsItems.push(this._bloco);
         Main.panel.statusArea.quickSettings.addExternalIndicator(this._indicador);
 
-        this._botao = new PanelMenu.Button(0.5, 'Modo foco');
+        this._botao = new PanelMenu.Button(0.5, tr('Modo foco'));
         const caixa = new St.BoxLayout({style_class: 'chromeos-foco'});
         this._tempo = new St.Label({y_align: Clutter.ActorAlign.CENTER});
         caixa.add_child(new St.Icon({icon_name: ICONE, style_class: 'system-status-icon'}));
         caixa.add_child(this._tempo);
         this._botao.add_child(caixa);
-        this._botao.menu.addAction(`Mais ${MAIS} minutos`, () => this._mais(MAIS));
-        this._botao.menu.addAction('Terminar agora', () => this.parar());
+        this._botao.menu.addAction(tr('Mais {} minutos', MAIS), () => this._mais(MAIS));
+        this._botao.menu.addAction(tr('Terminar agora'), () => this.parar());
         this._botao.hide();
         Main.panel.addToStatusArea(PAPEL, this._botao, 0, 'right');
         this._aoMudar();
@@ -128,7 +129,7 @@ export class Foco {
         if (fim && falta <= 0) {
             this.parar();
             if (-falta < ATRASO_MAXIMO)
-                Main.notify('Tempo de foco concluído', 'As notificações voltaram ao normal.');
+                Main.notify(tr('Tempo de foco concluído'), tr('As notificações voltaram ao normal.'));
             return;
         }
         const ativo = fim > 0;
@@ -140,7 +141,7 @@ export class Foco {
         }
         const texto = `${minutosRestantes(falta)} min`;
         this._tempo.text = texto;
-        this._bloco.subtitle = `Faltam ${texto}`;
+        this._bloco.subtitle = tr('Faltam {}', texto);
         // Só acorda quando o número de minutos muda.
         this._id = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, falta % 60 || 60, () => {
             this._id = 0;

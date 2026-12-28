@@ -5,6 +5,7 @@ import St from 'gi://St';
 import {ensureActorVisibleInScrollView} from 'resource:///org/gnome/shell/misc/animationUtils.js';
 
 import {buscarEmojis, comRecente, emLinhas} from './logica.js';
+import {emPortugues, tr} from './textos.js';
 
 const COLUNAS = 9;
 const RECENTES = 18;
@@ -30,7 +31,7 @@ export class Emojis {
             orientation: Clutter.Orientation.VERTICAL, x_expand: true, visible: false,
         });
         this._busca = new St.Entry({
-            style_class: 'chromeos-busca', hint_text: 'Buscar emojis', can_focus: true, x_expand: true,
+            style_class: 'chromeos-busca', hint_text: tr('Buscar emojis'), can_focus: true, x_expand: true,
             primary_icon: new St.Icon({icon_name: 'edit-find-symbolic', icon_size: 16}),
         });
         this._barra = new St.BoxLayout({style_class: 'chromeos-emojis-grupos', x_expand: true});
@@ -39,7 +40,7 @@ export class Emojis {
             style_class: 'chromeos-emojis-rolagem', overlay_scrollbars: true, child: this._lista,
         });
         this._vazio = new St.Label({
-            style_class: 'chromeos-tote-vazio', text: 'Nenhum emoji encontrado.', visible: false,
+            style_class: 'chromeos-tote-vazio', text: tr('Nenhum emoji encontrado.'), visible: false,
         });
         this._nome = new St.Label({style_class: 'chromeos-emojis-nome'});
         for (const parte of [this._busca, this._barra, this._vazio, this._rolagem, this._nome])
@@ -59,7 +60,7 @@ export class Emojis {
             return;
         this._leitura = new Gio.Cancellable();
         const leitura = this._leitura;
-        const arquivo = Gio.File.new_for_uri(import.meta.url).get_parent().get_child('emojis.json');
+        const arquivo = Gio.File.new_for_uri(import.meta.url).get_parent().get_child(emPortugues ? 'emojis.json' : 'emojis-en.json');
         try {
             const conteudo = await new Promise((resolve, reject) => {
                 arquivo.load_contents_async(leitura, (a, res) => {
@@ -124,7 +125,7 @@ export class Emojis {
         } else {
             const recentes = this._grupo === 0 ? this._recentes() : [];
             if (recentes.length)
-                this._grade(recentes, 'Usados recentemente');
+                this._grade(recentes, tr('Usados recentemente'));
             const {nome, itens} = this._dados[this._grupo];
             this._grade(itens, nome);
         }

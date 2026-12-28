@@ -4,6 +4,7 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {proximosEventos, quandoComeca} from './logica.js';
+import {tr} from './textos.js';
 
 const DIAS = 7;
 const MAXIMO = 3;
@@ -90,7 +91,7 @@ export class Resumo {
             style_class: 'events-box', orientation: Clutter.Orientation.VERTICAL, x_expand: true,
         });
         this._secao.add_child(dentro);
-        dentro.add_child(new St.Label({style_class: 'events-title', text: 'Próximos dias'}));
+        dentro.add_child(new St.Label({style_class: 'events-title', text: tr('Próximos dias')}));
         const lista = new St.BoxLayout({
             style_class: 'events-list', orientation: Clutter.Orientation.VERTICAL, x_expand: true,
         });

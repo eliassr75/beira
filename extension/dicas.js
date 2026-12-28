@@ -3,15 +3,17 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {tr} from './textos.js';
+
 const ESPERA = 400;
 const ANIMACAO = 120;
 // Quem passa de um ícone para outro em seguida não espera de novo.
 const EMBALO = 300;
 const FOLGA = 6;
 const TEXTOS = {
-    'chromeos-historico': 'Cópias e emojis (Super+V)',
-    'chromeos-nota': 'Nota rápida (Super+Shift+N)',
-    'chromeos-tote': 'Downloads e capturas',
+    'chromeos-historico': tr('Cópias e emojis (Super+V)'),
+    'chromeos-nota': tr('Nota rápida (Super+Shift+N)'),
+    'chromeos-tote': tr('Downloads e capturas'),
 };
 
 // O nome de cada ícone da direita, antes da data, ao parar o mouse nele.

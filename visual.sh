@@ -11,10 +11,12 @@ I=org.gnome.desktop.interface; FONTE='Google Sans Flex'; TEMA=Tela-circle
 OFL=https://raw.githubusercontent.com/google/fonts/main/ofl/googlesansflex
 TELA=https://codeload.github.com/vinceliuice/Tela-circle-icon-theme/tar.gz/ee3cf47bcb05c3d99a0860b54254d2ff3d1d2c69
 SHA=a9ac770798857d5e8ac593ced42b22e40a7c08cec98319f92b0eccc2783a77ba
+# Em português ou, nos outros idiomas, em inglês.
+dizer(){ case "${LANGUAGE:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}" in pt*) echo "$1" ;; *) echo "$2" ;; esac; }
 texto(){ gsettings get "$I" "$1" | sed "s/^'//; s/'\$//"; }
 
 preparar(){
-    [ -d "$ESQUEMAS" ] || { echo "Instale a barra antes, com ./instalar.sh" >&2; exit 1; }
+    [ -d "$ESQUEMAS" ] || { dizer "Instale a barra antes, com ./instalar.sh" "Install the shelf first, with ./instalar.sh" >&2; exit 1; }
     T=$(mktemp -d); trap 'rm -rf "${T:?}"' EXIT
     mkdir -p "$BACKUP"
 }
@@ -89,11 +91,11 @@ desfazer(){
     rmdir --ignore-fail-on-non-empty "$DADOS/fonts" "$ICONES" 2>/dev/null || true
     fc-cache || true
     rm -rf "${BACKUP:?}"
-    echo "Fonte e ícones anteriores de volta."
+    dizer "Fonte e ícones anteriores de volta." "Previous font and icons are back."
 }
 
 case "${1:-}" in
-aplicar) (icones); (fonte); echo "Fonte e ícones aplicados." ;;
+aplicar) (icones); (fonte); dizer "Fonte e ícones aplicados." "Font and icons applied." ;;
 icones|fonte|sem-fonte|desfazer) "$1" ;;
-*) echo "uso: $0 icones|fonte|sem-fonte|aplicar|desfazer" >&2; exit 2 ;;
+*) dizer "uso: $0 icones|fonte|sem-fonte|aplicar|desfazer" "usage: $0 icones|fonte|sem-fonte|aplicar|desfazer" >&2; exit 2 ;;
 esac

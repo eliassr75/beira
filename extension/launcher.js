@@ -3,13 +3,14 @@ import GObject from 'gi://GObject';
 import St from 'gi://St';
 
 import {Painel} from './painel.js';
+import {tr} from './textos.js';
 
 export const Launcher = GObject.registerClass(
 class ChromeosShelfLauncher extends St.Button {
     _init(settings, pecas) {
         super._init({
             style_class: 'chromeos-launcher',
-            accessible_name: 'Aplicativos',
+            accessible_name: tr('Aplicativos'),
             can_focus: true,
             y_align: Clutter.ActorAlign.CENTER,
             child: new St.Widget({

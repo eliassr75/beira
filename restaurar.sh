@@ -5,6 +5,8 @@ if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then exec dbus-run-session -- "$0" "$
 RAIZ=$(cd "$(dirname "$0")" && pwd); UUID=chromeos-shelf@local
 DESTINO=${XDG_DATA_HOME:-$HOME/.local/share}/gnome-shell/extensions/$UUID
 BACKUP=${XDG_STATE_HOME:-$HOME/.local/state}/chromeos-shelf
+# Em português ou, nos outros idiomas, em inglês.
+dizer(){ case "${LANGUAGE:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}" in pt*) echo "$1" ;; *) echo "$2" ;; esac; }
 "$RAIZ/visual.sh" desfazer
 # Com a barra em uso, ela mesma devolve isto ao ser desativada; por TTY, não.
 E=org.gnome.shell.extensions.chromeos-shelf
@@ -38,4 +40,4 @@ for d in xdg-desktop-portal.service.d graphical-session.target.d; do
 done
 systemctl --user daemon-reload || true
 rm -rf "$DESTINO" "$BACKUP"
-echo "Restaurado. Saia da sessão e entre de novo para concluir."
+dizer "Restaurado. Saia da sessão e entre de novo para concluir." "Restored. Log out and back in to finish."

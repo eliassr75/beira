@@ -4,7 +4,7 @@
 
 Ela junta a dock e a barra superior do Ubuntu 26.04 numa só, na beira de baixo da tela, com o mesmo peso da dock original.
 
-*Beira ("edge" in Portuguese) is a lightweight, unified dock for Ubuntu 26.04 (GNOME 50), inspired by ChromeOS. The interface is in Brazilian Portuguese.*
+[English](README.en.md)
 
 <p>
 <picture>
@@ -73,7 +73,7 @@ Os itens com ⚙️ vêm desligados ou precisam de um passo antes. Os principais
 - **Depois da captura:** a imagem aparece no canto, com botões para abrir, copiar o texto, mostrar na pasta ou apagar.
 - **Histórico de cópias** ⚙️: os últimos 20 textos, imagens e arquivos copiados. Fixe os que você cola sempre.
 - **Nota rápida** ⚙️: um bloquinho na barra que salva sozinho.
-- **Emojis** ⚙️: ficam na mesma janela do histórico, com busca em português.
+- **Emojis** ⚙️: ficam na mesma janela do histórico, com busca em português ou inglês.
 - **Texto da tela** ⚙️: copia o texto de imagens e vídeos. O leitor se instala por um botão nas configurações.
 
 | Histórico de cópias | Emojis | Arquivos recentes |
@@ -120,7 +120,7 @@ Clique com o botão direito numa área vazia da barra e escolha **Configuraçõe
 - se a barra se esconde quando uma janela passa por cima;
 - a fonte, entre a do sistema e a do ChromeOS.
 
-A barra acompanha sozinha o modo claro e o escuro.
+A barra acompanha sozinha o modo claro e o escuro, e o idioma do sistema: português ou, em qualquer outro, inglês.
 
 ### Ícones redondos (opcional)
 
@@ -185,6 +185,8 @@ Se a tela ficar inutilizável, abra um terminal com `Ctrl+Alt+F3`, entre com seu
 Em **Configurações da barra**, use **Ver relatório…**. Ele junta as versões e os erros da barra, sem o nome do seu usuário, para você conferir e colar numa [nova issue](https://github.com/eliassr75/beira/issues/new?template=problema.md). Nada é enviado sozinho.
 
 ## Desenvolvimento
+
+Os textos são escritos em português no código, dentro de `tr()`, e a tradução para o inglês fica em `extension/textos.js`. Um teste avisa quando falta alguma.
 
 Para publicar uma versão, aumente `version-name` em `extension/metadata.json`: é por esse número, no ramo `main`, que as barras instaladas sabem que há novidade.
 

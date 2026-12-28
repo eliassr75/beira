@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+export LANGUAGE=pt_BR
 # Procura e instala uma versão nova a partir de um pacote local, sem usar a internet.
 RAIZ=$(cd "$(dirname "$0")/.." && pwd); T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; export RAIZ T; F=0
 export XDG_CONFIG_HOME="$T/c" XDG_DATA_HOME="$T/d" XDG_STATE_HOME="$T/s" XDG_CACHE_HOME="$T/k"

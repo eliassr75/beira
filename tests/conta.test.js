@@ -1,7 +1,7 @@
 import {calcular} from '../extension/conta.js';
 let falhas = 0;
-function conta(entrada, esperado) {
-    const obtido = calcular(entrada)?.texto ?? null;
+function conta(entrada, esperado, pt = true) {
+    const obtido = calcular(entrada, pt)?.texto ?? null;
     if (obtido !== esperado) falhas++;
     print(obtido === esperado ? `ok    ${entrada} -> ${esperado}` : `FALHA ${entrada}: obtido ${obtido}, esperado ${esperado}`);
 }
@@ -40,6 +40,17 @@ conta('100 km/h em m/s', '27,7777777778 m/s');
 conta('1 gb em mb', '1.000 MB');
 conta('2 m2 em cm2', '20.000 cm²');
 conta('2+3 km em m', '5.000 m');
+// Em inglês, a vírgula separa os milhares.
+const ingles = (entrada, esperado) => conta(entrada, esperado, false);
+ingles('1,234.5 + 1', '1,235.5');
+ingles('1,000*2', '2,000');
+ingles('1.234*1000', '1,234');
+ingles('2.5*4', '10');
+ingles('3/2', '1.5');
+ingles('15% of 200', '30');
+ingles('5 miles to km', '8.04672 km');
+ingles('2 pounds in grams', '907.18474 grams');
+ingles('3 hours to minutes', '180 minutes');
 conta('10 km em kg', null);
 for (const nada of ['', '2024', '-5', '10%', '(2)', 'chrome', '3d', 'x', 'e', '2+', '2+a', '1/0', '(2+3', '2 3+1', '27/12/2026',
     '1,2,3+1', '10 km em', '10 km', 'constructor(2)', '2 constructor em m', '('.repeat(5000) + '1+1', '9^9^9^9'])

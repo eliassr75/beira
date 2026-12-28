@@ -10,6 +10,7 @@ import {Slider} from 'resource:///org/gnome/shell/ui/slider.js';
 
 import {dentroDoHorario, horaLegivel, intensidadeDaLuz, temperaturaDaLuz} from './logica.js';
 import {aoMontar, desistir} from './rapidas.js';
+import {tr} from './textos.js';
 
 const ICONE = 'night-light-symbolic';
 // O GNOME só aceita prévias de até 120 s: renovando antes, ela não acaba.
@@ -23,18 +24,18 @@ let antesDaHora = false;
 const BlocoDaLuz = GObject.registerClass(
 class ChromeosShelfBlocoDaLuz extends QuickSettings.QuickMenuToggle {
     _init(cor) {
-        super._init({title: 'Luz noturna', iconName: ICONE, toggleMode: true});
-        this.menu.setHeader(ICONE, 'Luz noturna', 'Deixa as cores mais quentes à noite');
+        super._init({title: tr('Luz noturna'), iconName: ICONE, toggleMode: true});
+        this.menu.setHeader(ICONE, tr('Luz noturna'), tr('Deixa as cores mais quentes à noite'));
         const item = new PopupMenu.PopupBaseMenuItem({activate: false});
         this.intensidade = new Slider(0);
-        this.intensidade.accessible_name = 'Intensidade da luz noturna';
+        this.intensidade.accessible_name = tr('Intensidade da luz noturna');
         this.intensidade.x_expand = true;
         this.intensidade.y_align = Clutter.ActorAlign.CENTER;
         item.add_child(this.intensidade);
         this.menu.addMenuItem(item);
-        this.jaLigada = new PopupMenu.PopupSwitchMenuItem('Aplicar agora, sem esperar o horário', false);
+        this.jaLigada = new PopupMenu.PopupSwitchMenuItem(tr('Aplicar agora, sem esperar o horário'), false);
         this.menu.addMenuItem(this.jaLigada);
-        this.menu.addSettingsAction('Horário da luz noturna', 'gnome-display-panel.desktop');
+        this.menu.addSettingsAction(tr('Horário da luz noturna'), 'gnome-display-panel.desktop');
         cor.bind('night-light-enabled', this, 'checked', Gio.SettingsBindFlags.DEFAULT);
     }
 });
@@ -176,11 +177,11 @@ export class Luz {
         let quando = null;
         if (ligada) {
             if (antesDaHora || this._doGnome._proxy.NightLightActive)
-                quando = 'Ligada';
+                quando = tr('Ligada');
             else if (this._cor.get_boolean('night-light-schedule-automatic'))
-                quando = 'Ao anoitecer';
+                quando = tr('Ao anoitecer');
             else
-                quando = `Às ${horaLegivel(this._cor.get_double('night-light-schedule-from'))}`;
+                quando = tr('Às {}', horaLegivel(this._cor.get_double('night-light-schedule-from')));
         }
         this._bloco.subtitle = quando;
         this._bloco.jaLigada.visible = ligada && !noHorario;

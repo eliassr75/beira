@@ -37,6 +37,7 @@ import {Texto} from './texto.js';
 import {Tote} from './tote.js';
 import {TrocaDeMenus} from './troca.js';
 import {Volumes} from './volumes.js';
+import {tr} from './textos.js';
 
 export default class ChromeosShelfExtension extends Extension {
     enable() {
@@ -66,10 +67,10 @@ export default class ChromeosShelfExtension extends Extension {
             pastas: this._pastas,
             // No menu do botão direito e na busca do launcher.
             acoes: [{
-                nome: 'Copiar texto da tela', icone: 'insert-text-symbolic', termos: 'ocr ler imagem',
+                nome: tr('Copiar texto da tela'), icone: 'insert-text-symbolic', termos: 'ocr ler imagem read image',
                 acao: () => this._texto.copiar(),
             }, {
-                nome: 'Atalhos do teclado', icone: 'input-keyboard-symbolic', termos: 'teclas ajuda',
+                nome: tr('Atalhos do teclado'), icone: 'input-keyboard-symbolic', termos: 'teclas ajuda keys help',
                 acao: () => this._atalhos.abrir(),
             }],
         });

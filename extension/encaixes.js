@@ -11,6 +11,7 @@ import {TilePreview} from 'resource:///org/gnome/shell/ui/windowManager.js';
 
 import {celulaLivre, emLinhas, formatos, retanguloDaCelula} from './logica.js';
 import {reflexo} from './miniatura.js';
+import {tr} from './textos.js';
 
 const ATALHO = 'snap-shortcut';
 const NOME = 'chromeosEncaixes';
@@ -147,7 +148,7 @@ class Painel {
         const caixa = this._caixa(e);
         const ator = new St.Button({
             style_class: 'chromeos-celula flutuante', can_focus: true, track_hover: true,
-            accessible_name: 'Janela flutuante', width: caixa.width, height: caixa.height,
+            accessible_name: tr('Janela flutuante'), width: caixa.width, height: caixa.height,
             child: new St.Widget({
                 style_class: 'chromeos-celula-janela',
                 width: 30 * e, height: 20 * e, x_expand: true, y_expand: true,
@@ -197,7 +198,7 @@ class Sugestao {
             x_align: Clutter.ActorAlign.CENTER, y_align: Clutter.ActorAlign.CENTER,
         });
         conteudo.add_child(new St.Label({
-            style_class: 'chromeos-sugestao-titulo', text: 'Completar com',
+            style_class: 'chromeos-sugestao-titulo', text: tr('Completar com'),
             x_align: Clutter.ActorAlign.CENTER,
         }));
 

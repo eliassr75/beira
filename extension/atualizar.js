@@ -6,6 +6,7 @@ import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
 import * as SystemActions from 'resource:///org/gnome/shell/misc/systemActions.js';
 
 import {esperaDaProcura} from './logica.js';
+import {tr} from './textos.js';
 
 const NOVIDADES = 'https://github.com/eliassr75/beira/commits/main';
 
@@ -60,19 +61,19 @@ export class Atualizar {
         if (!versao || versao === this._settings.get_string('update-notified'))
             return;
         this._settings.set_string('update-notified', versao);
-        this._avisar(`Beira ${versao} disponível`, 'A instalação leva alguns segundos e mantém suas configurações.',
-            ['Atualizar', () => this.instalar()],
-            ['O que mudou', () => Gio.AppInfo.launch_default_for_uri(NOVIDADES, global.create_app_launch_context(0, -1))]);
+        this._avisar(tr('Beira {} disponível', versao), tr('A instalação leva alguns segundos e mantém suas configurações.'),
+            [tr('Atualizar'), () => this.instalar()],
+            [tr('O que mudou'), () => Gio.AppInfo.launch_default_for_uri(NOVIDADES, global.create_app_launch_context(0, -1))]);
     }
 
     async instalar() {
         try {
             await this._rodar('instalar');
-            this._avisar('Beira atualizada', 'Saia da sessão e entre de novo para usar a versão nova.',
-                ['Sair agora…', () => SystemActions.getDefault().activateLogout()]);
+            this._avisar(tr('Beira atualizada'), tr('Saia da sessão e entre de novo para usar a versão nova.'),
+                [tr('Sair agora…'), () => SystemActions.getDefault().activateLogout()]);
         } catch (e) {
-            this._avisar('Não foi possível atualizar a Beira', e.message,
-                ['Tentar de novo', () => this.instalar()]);
+            this._avisar(tr('Não foi possível atualizar a Beira'), e.message,
+                [tr('Tentar de novo'), () => this.instalar()]);
         }
     }
 
@@ -94,7 +95,7 @@ export class Atualizar {
         if (acao === 'procurar')
             this._procura = null;
         if (!processo.get_successful())
-            throw new Error(erro.trim().split('\n').at(-1) || 'erro desconhecido');
+            throw new Error(erro.trim().split('\n').at(-1) || tr('erro desconhecido'));
         return saida;
     }
 

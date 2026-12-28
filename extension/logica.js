@@ -1,5 +1,7 @@
 // Regras puras, sem dependência do Shell, para poderem ser testadas com gjs.
 
+import {LOCAL, emPortugues, tr} from './textos.js';
+
 export function acaoDoClique(janelas, focada) {
     if (janelas === 0)
         return 'abrir';
@@ -111,14 +113,14 @@ export function miniatura(moldura, total, largura, altura) {
 export function haQuanto(segundos) {
     const minutos = Math.floor(segundos / 60);
     if (minutos < 1)
-        return 'agora';
+        return tr('agora');
     if (minutos < 60)
-        return `há ${minutos} min`;
+        return tr('há {} min', minutos);
     const horas = Math.floor(minutos / 60);
     if (horas < 24)
-        return `há ${horas} h`;
+        return tr('há {} h', horas);
     const dias = Math.floor(horas / 24);
-    return dias === 1 ? 'há 1 dia' : `há ${dias} dias`;
+    return dias === 1 ? tr('há 1 dia') : tr('há {} dias', dias);
 }
 
 // O item novo vai para o topo; um igual sai de onde estava. Imagens têm um
@@ -177,22 +179,22 @@ export function textoDoContador(quantidade) {
 }
 
 const METADES = [
-    {parte: [0, 0, 1 / 2, 1], nome: 'Metade esquerda', emPe: 'Metade de cima'},
-    {parte: [1 / 2, 0, 1 / 2, 1], nome: 'Metade direita', emPe: 'Metade de baixo'},
+    {parte: [0, 0, 1 / 2, 1], nome: tr('Metade esquerda'), emPe: tr('Metade de cima')},
+    {parte: [1 / 2, 0, 1 / 2, 1], nome: tr('Metade direita'), emPe: tr('Metade de baixo')},
 ];
 const MAIOR_ANTES = [
-    {parte: [0, 0, 2 / 3, 1], nome: 'Dois terços à esquerda', emPe: 'Dois terços em cima'},
-    {parte: [2 / 3, 0, 1 / 3, 1], nome: 'Um terço à direita', emPe: 'Um terço embaixo'},
+    {parte: [0, 0, 2 / 3, 1], nome: tr('Dois terços à esquerda'), emPe: tr('Dois terços em cima')},
+    {parte: [2 / 3, 0, 1 / 3, 1], nome: tr('Um terço à direita'), emPe: tr('Um terço embaixo')},
 ];
 const MAIOR_DEPOIS = [
-    {parte: [0, 0, 1 / 3, 1], nome: 'Um terço à esquerda', emPe: 'Um terço em cima'},
-    {parte: [1 / 3, 0, 2 / 3, 1], nome: 'Dois terços à direita', emPe: 'Dois terços embaixo'},
+    {parte: [0, 0, 1 / 3, 1], nome: tr('Um terço à esquerda'), emPe: tr('Um terço em cima')},
+    {parte: [1 / 3, 0, 2 / 3, 1], nome: tr('Dois terços à direita'), emPe: tr('Dois terços embaixo')},
 ];
 const CANTOS = [
-    {parte: [0, 0, 1 / 2, 1 / 2], nome: 'Canto superior esquerdo'},
-    {parte: [1 / 2, 0, 1 / 2, 1 / 2], nome: 'Canto superior direito'},
-    {parte: [0, 1 / 2, 1 / 2, 1 / 2], nome: 'Canto inferior esquerdo'},
-    {parte: [1 / 2, 1 / 2, 1 / 2, 1 / 2], nome: 'Canto inferior direito'},
+    {parte: [0, 0, 1 / 2, 1 / 2], nome: tr('Canto superior esquerdo')},
+    {parte: [1 / 2, 0, 1 / 2, 1 / 2], nome: tr('Canto superior direito')},
+    {parte: [0, 1 / 2, 1 / 2, 1 / 2], nome: tr('Canto inferior esquerdo')},
+    {parte: [1 / 2, 1 / 2, 1 / 2, 1 / 2], nome: tr('Canto inferior direito')},
 ];
 
 // Os formatos de encaixe, em frações [x, y, largura, altura] da área livre. Num
@@ -294,7 +296,7 @@ export function somarPorApp(unidades) {
 
 export function tamanhoLegivel(bytes) {
     const mega = bytes / 1024 ** 2;
-    return mega < 1000 ? `${Math.round(mega)} MB` : `${(mega / 1024).toFixed(1).replace('.', ',')} GB`;
+    return mega < 1000 ? `${Math.round(mega)} MB` : `${(mega / 1024).toFixed(1).replace('.', emPortugues ? ',' : '.')} GB`;
 }
 
 // ---- Continuar de onde parou ----
@@ -347,13 +349,13 @@ export function tomarVaga(vagas, app) {
 export function listaDeNomes(nomes, maximo = 3) {
     const sobra = nomes.length - maximo;
     if (sobra > 0)
-        return `${nomes.slice(0, maximo).join(', ')} e mais ${sobra}`;
-    return nomes.length > 1 ? `${nomes.slice(0, -1).join(', ')} e ${nomes.at(-1)}` : nomes[0] ?? '';
+        return tr('{} e mais {}', nomes.slice(0, maximo).join(', '), sobra);
+    return nomes.length > 1 ? tr('{} e {}', nomes.slice(0, -1).join(', '), nomes.at(-1)) : nomes[0] ?? '';
 }
 
 // ---- Mesas ----
 
-export const nomeDaMesa = (nomes, i) => nomes[i]?.trim() || `Mesa ${i + 1}`;
+export const nomeDaMesa = (nomes, i) => nomes[i]?.trim() || tr('Mesa {}', i + 1);
 
 export function mudarNomeDaMesa(nomes, quantas, i, novo) {
     const todos = Array.from({length: quantas}, (_v, n) => nomeDaMesa(nomes, n));
@@ -363,9 +365,9 @@ export function mudarNomeDaMesa(nomes, quantas, i, novo) {
 
 export function nomeDeMesaNova(nomes) {
     let n = nomes.length + 1;
-    while (nomes.includes(`Mesa ${n}`))
+    while (nomes.includes(tr('Mesa {}', n)))
         n++;
-    return `Mesa ${n}`;
+    return tr('Mesa {}', n);
 }
 
 // ---- Programas parados ----
@@ -408,6 +410,8 @@ export function tempoLegivel(segundos) {
 export function horaLegivel(hora) {
     const minutos = Math.round(hora * 60) % 1440;
     const resto = minutos % 60;
+    if (!emPortugues)
+        return new Date(2000, 0, 1, 0, minutos).toLocaleTimeString(LOCAL, {hour: 'numeric', minute: '2-digit'});
     return `${Math.floor(minutos / 60)}h${resto ? String(resto).padStart(2, '0') : ''}`;
 }
 
@@ -462,11 +466,11 @@ export function proximosEventos(eventos, agora, dias, maximo) {
 
 export function quandoComeca({date, end}, agora) {
     const amanha = meiaNoite(agora, 1).getTime() === meiaNoite(date).getTime();
-    const dia = amanha ? 'Amanhã' : date.toLocaleDateString('pt-BR', {weekday: 'long', day: 'numeric'});
+    const dia = amanha ? tr('Amanhã') : date.toLocaleDateString(LOCAL, {weekday: 'long', day: 'numeric'});
     const nome = dia[0].toUpperCase() + dia.slice(1);
     const oDiaTodo = date.getTime() === meiaNoite(date).getTime() && end - date >= 23 * 3600 * 1000;
-    return oDiaTodo ? `${nome}, o dia todo`
-        : `${nome}, ${date.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'})}`;
+    return oDiaTodo ? tr('{}, o dia todo', nome)
+        : `${nome}, ${date.toLocaleTimeString(LOCAL, {hour: emPortugues ? '2-digit' : 'numeric', minute: '2-digit'})}`;
 }
 
 const semAcento = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -482,8 +486,8 @@ export function combina(texto, busca) {
 
 const TECLAS = {
     Primary: 'Ctrl', Control: 'Ctrl', Ctrl: 'Ctrl', Left: '←', Right: '→', Up: '↑', Down: '↓',
-    space: 'Espaço', slash: '/', Escape: 'Esc', Return: 'Enter', Print: 'Print Screen', Page_Up: 'Page Up',
-    Page_Down: 'Page Down', Above_Tab: 'Tecla acima do Tab', equal: '=', minus: '-', plus: '+', comma: ',',
+    space: tr('Espaço'), slash: '/', Escape: 'Esc', Return: 'Enter', Print: 'Print Screen', Page_Up: 'Page Up',
+    Page_Down: 'Page Down', Above_Tab: tr('Tecla acima do Tab'), equal: '=', minus: '-', plus: '+', comma: ',',
     period: '.', BackSpace: 'Backspace',
 };
 const ORDEM = ['Super', 'Ctrl', 'Alt', 'Shift'];

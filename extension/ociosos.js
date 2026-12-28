@@ -6,6 +6,7 @@ import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
 
 import {descreverServico, iniciarServico, ler, medirUnidade, pararServico, raizDosApps} from './consumo.js';
 import {passoDaOciosidade, segundosDeCpu, tamanhoLegivel} from './logica.js';
+import {tr} from './textos.js';
 
 const INTERVALO = 60;
 // Desligar algo menor que isto não faria diferença.
@@ -104,19 +105,19 @@ export class Ociosos {
         const quanto = tamanhoLegivel(bytes);
         if (this._modo === 'stop') {
             this._pararServico(nome);
-            this._avisar(nome, `${quem} foi desligado`,
-                `Estava parado há ${minutos} min e ocupava ${quanto}.`,
-                [['Ligar de novo', () => this._iniciarServico(nome)]]);
+            this._avisar(nome, tr('{} foi desligado', quem),
+                tr('Estava parado há {} min e ocupava {}.', minutos, quanto),
+                [[tr('Ligar de novo'), () => this._iniciarServico(nome)]]);
         } else {
-            this._avisar(nome, `${quem} está parado há ${minutos} min`,
-                `Ele ocupa ${quanto}. Quer desligar para liberar a memória?`,
-                [['Desligar', () => this._pararServico(nome)], ['Manter ligado', () => {}]]);
+            this._avisar(nome, tr('{} está parado há {} min', quem, minutos),
+                tr('Ele ocupa {}. Quer desligar para liberar a memória?', quanto),
+                [[tr('Desligar'), () => this._pararServico(nome)], [tr('Manter ligado'), () => {}]]);
         }
     }
 
     _avisar(nome, title, body, acoes) {
         this._avisos.get(nome)?.destroy();
-        const fonte = new MessageTray.Source({title: 'Programas parados', iconName: 'system-run-symbolic'});
+        const fonte = new MessageTray.Source({title: tr('Programas parados'), iconName: 'system-run-symbolic'});
         Main.messageTray.add(fonte);
         const aviso = new MessageTray.Notification({source: fonte, title, body});
         acoes.forEach(([rotulo, acao]) => aviso.addAction(rotulo, acao));

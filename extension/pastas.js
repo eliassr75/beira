@@ -4,6 +4,8 @@ import Shell from 'gi://Shell';
 
 import * as Signals from 'resource:///org/gnome/shell/misc/signals.js';
 
+import {tr} from './textos.js';
+
 const ESQUEMA = 'org.gnome.desktop.app-folders';
 
 // As pastas de apps do próprio GNOME: as mesmas aparecem na grade dele.
@@ -115,5 +117,5 @@ export class Pastas extends Signals.EventEmitter {
 
 function nomeDaPasta(pasta) {
     const nome = pasta.get_string('name');
-    return (pasta.get_boolean('translate') && Shell.util_get_translated_folder_name(nome)) || nome || 'Pasta';
+    return (pasta.get_boolean('translate') && Shell.util_get_translated_folder_name(nome)) || nome || tr('Pasta');
 }

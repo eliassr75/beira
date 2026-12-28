@@ -5,13 +5,15 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as ModalDialog from 'resource:///org/gnome/shell/ui/modalDialog.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
+import {tr} from './textos.js';
+
 // O que vem desligado, porque muda a barra ou um costume da pessoa.
 const OPCOES = [
-    ['clipboard-history', 'edit-paste-symbolic', 'Histórico de cópias e emojis', 'Super+V mostra o que você copiou.'],
-    ['quick-note', 'document-edit-symbolic', 'Nota rápida', 'Super+Shift+N abre um bloquinho na barra.'],
-    ['named-desks', 'view-grid-symbolic', 'Mesas com nome', 'Dá nome às áreas de trabalho e mostra a atual.'],
-    ['super-launcher', 'view-app-grid-symbolic', 'Tecla Super abre o launcher', 'No lugar da visão geral das janelas.'],
-    ['battery-saver', 'battery-low-symbolic', 'Economia de bateria', 'Liga antes de a bateria ficar no fim.'],
+    ['clipboard-history', 'edit-paste-symbolic', tr('Histórico de cópias e emojis'), tr('Super+V mostra o que você copiou.')],
+    ['quick-note', 'document-edit-symbolic', tr('Nota rápida'), tr('Super+Shift+N abre um bloquinho na barra.')],
+    ['named-desks', 'view-grid-symbolic', tr('Mesas com nome'), tr('Dá nome às áreas de trabalho e mostra a atual.')],
+    ['super-launcher', 'view-app-grid-symbolic', tr('Tecla Super abre o launcher'), tr('No lugar da visão geral das janelas.')],
+    ['battery-saver', 'battery-low-symbolic', tr('Economia de bateria'), tr('Liga antes de a bateria ficar no fim.')],
 ];
 
 // Uma vez só, apresenta o que a barra faz e vem desligado.
@@ -48,23 +50,23 @@ export class BoasVindas {
         dialogo.connect('destroy', () => (this._dialogo = null));
         const {contentLayout} = dialogo;
         contentLayout.add_child(new St.Label({
-            style_class: 'chromeos-boasvindas-titulo', text: 'Boas-vindas à Beira', x_align: Clutter.ActorAlign.CENTER,
+            style_class: 'chromeos-boasvindas-titulo', text: tr('Boas-vindas à Beira'), x_align: Clutter.ActorAlign.CENTER,
         }));
         const texto = new St.Label({
             style_class: 'chromeos-boasvindas-texto', x_align: Clutter.ActorAlign.CENTER,
-            text: 'Estes recursos vêm desligados. Ligue os que quiser; dá para mudar depois, clicando com o botão direito na barra.',
+            text: tr('Estes recursos vêm desligados. Ligue os que quiser; dá para mudar depois, clicando com o botão direito na barra.'),
         });
         texto.clutter_text.line_wrap = true;
         contentLayout.add_child(texto);
         this._linhas = OPCOES.map(opcao => this._linha(...opcao));
         this._linhas.forEach(linha => contentLayout.add_child(linha));
         dialogo.addButton({
-            label: 'Mais opções', action: () => {
+            label: tr('Mais opções'), action: () => {
                 this._concluir();
                 this._abrirPreferencias();
             },
         });
-        dialogo.addButton({label: 'Começar', action: () => this._concluir(), default: true, key: Clutter.KEY_Escape});
+        dialogo.addButton({label: tr('Começar'), action: () => this._concluir(), default: true, key: Clutter.KEY_Escape});
         // Sem o controle do teclado e do mouse, tenta na próxima sessão.
         if (!dialogo.open())
             dialogo.destroy();

@@ -1,43 +1,45 @@
 // Contas e conversões digitadas na busca. Sem dependência do Shell e sem
 // eval: o texto é lido por um analisador próprio.
 
+import {emPortugues} from './textos.js';
+
 const MAXIMO = 100;
 
 // [símbolo ou null, fator, nomes]; com símbolo, o resultado usa o símbolo.
 const GRANDEZAS = {
     comprimento: [
         ['mm', 0.001, 'mm'], ['cm', 0.01, 'cm'], ['m', 1, 'm'], ['km', 1000, 'km'],
-        ['mi', 1609.344, 'mi'], ['pol', 0.0254, 'pol'], ['in', 0.0254, 'in'], ['pés', 0.3048, 'ft'], ['jd', 0.9144, 'jd yd'],
-        [null, 0.001, 'milimetro milimetros'], [null, 0.01, 'centimetro centimetros'],
-        [null, 1, 'metro metros'], [null, 1000, 'quilometro quilometros'],
+        ['mi', 1609.344, 'mi'], ['pol', 0.0254, 'pol'], ['in', 0.0254, 'in'], [emPortugues ? 'pés' : 'ft', 0.3048, 'ft'], ['jd', 0.9144, 'jd yd'],
+        [null, 0.001, 'milimetro milimetros millimeter millimeters millimetre millimetres'], [null, 0.01, 'centimetro centimetros centimeter centimeters centimetre centimetres'],
+        [null, 1, 'metro metros meter meters metre metres'], [null, 1000, 'quilometro quilometros kilometer kilometers kilometre kilometres'],
         [null, 1609.344, 'milha milhas mile miles'], [null, 0.0254, 'polegada polegadas inch inches'],
         [null, 0.3048, 'pe pes foot feet'], [null, 0.9144, 'jarda jardas yard yards'],
     ],
     massa: [
         ['mg', 1e-6, 'mg'], ['g', 0.001, 'g'], ['kg', 1, 'kg'], ['t', 1000, 't'],
         ['lb', 0.45359237, 'lb lbs'], ['oz', 0.028349523125, 'oz'],
-        [null, 0.001, 'grama gramas'], [null, 1, 'quilo quilos quilograma quilogramas'],
-        [null, 1000, 'tonelada toneladas'], [null, 0.45359237, 'libra libras'],
-        [null, 0.028349523125, 'onca oncas'],
+        [null, 0.001, 'grama gramas gram grams'], [null, 1, 'quilo quilos quilograma quilogramas kilo kilos kilogram kilograms'],
+        [null, 1000, 'tonelada toneladas tonne tonnes'], [null, 0.45359237, 'libra libras pound pounds'],
+        [null, 0.028349523125, 'onca oncas ounce ounces'],
     ],
     volume: [
         ['ml', 0.001, 'ml'], ['L', 1, 'l'], ['m³', 1000, 'm3 m³'],
-        [null, 1, 'litro litros'], [null, 0.001, 'mililitro mililitros'],
-        [null, 3.785411784, 'galao galoes gal'],
+        [null, 1, 'litro litros liter liters litre litres'], [null, 0.001, 'mililitro mililitros milliliter milliliters millilitre millilitres'],
+        [null, 3.785411784, 'galao galoes gal gallon gallons'],
     ],
     area: [
         ['cm²', 1e-4, 'cm2 cm²'], ['m²', 1, 'm2 m²'], ['km²', 1e6, 'km2 km²'], ['ha', 1e4, 'ha'],
-        ['pés²', 0.09290304, 'ft2 ft²'], [null, 1e4, 'hectare hectares'],
+        [emPortugues ? 'pés²' : 'ft²', 0.09290304, 'ft2 ft²'], [null, 1e4, 'hectare hectares'],
         [null, 4046.8564224, 'acre acres'],
     ],
     tempo: [
         ['ms', 0.001, 'ms'], ['s', 1, 's'], ['min', 60, 'min'], ['h', 3600, 'h'],
-        [null, 1, 'segundo segundos'], [null, 60, 'minuto minutos'], [null, 3600, 'hora horas'],
-        [null, 86400, 'dia dias'], [null, 604800, 'semana semanas'],
+        [null, 1, 'segundo segundos second seconds'], [null, 60, 'minuto minutos minute minutes'], [null, 3600, 'hora horas hour hours'],
+        [null, 86400, 'dia dias day days'], [null, 604800, 'semana semanas week weeks'],
     ],
     velocidade: [
         ['m/s', 1, 'm/s'], ['km/h', 1 / 3.6, 'km/h kmh'], ['mph', 0.44704, 'mph'],
-        [null, 1852 / 3600, 'no nos'],
+        [null, 1852 / 3600, 'no nos knot knots'],
     ],
     dados: [
         ['B', 1, 'b'], ['kB', 1e3, 'kb'], ['MB', 1e6, 'mb'], ['GB', 1e9, 'gb'], ['TB', 1e12, 'tb'],
@@ -65,6 +67,9 @@ for (const [simbolo, [nomes, para, de]] of Object.entries(TEMPERATURAS)) {
         UNIDADES.set(nome, {grandeza: 'temperatura', simbolo, para, de});
 }
 
+// Em inglês, a vírgula separa os milhares e o ponto, os decimais.
+const trocarSinais = texto => texto.replace(/[.,]/g, c => c === ',' ? '.' : ',');
+
 function numero(texto) {
     if (/^\d+$/.test(texto))
         return Number(texto);
@@ -78,7 +83,8 @@ function numero(texto) {
 }
 
 class Analisador {
-    constructor(texto) {
+    constructor(texto, pt) {
+        this._pt = pt;
         this._partes = texto.match(/\d[\d.,]*|[a-z]+|\S/g) ?? [];
         this._i = 0;
         this.operacoes = 0;
@@ -111,7 +117,7 @@ class Analisador {
     _produto() {
         let a = this._sinal();
         let op;
-        while ((op = this._aceita('*', 'x', '×', '/', '÷', ...a.porcento ? ['de'] : []))) {
+        while ((op = this._aceita('*', 'x', '×', '/', '÷', ...a.porcento ? ['de', 'of'] : []))) {
             const b = this._sinal();
             a = {valor: '/÷'.includes(op) ? a.valor / b.valor : a.valor * b.valor};
             this.operacoes++;
@@ -150,25 +156,27 @@ class Analisador {
             this.operacoes++;
             return Math.sqrt(this._basico());
         }
-        return numero(this._partes[this._i++] ?? '');
+        const parte = this._partes[this._i++] ?? '';
+        return numero(this._pt ? parte : trocarSinais(parte));
     }
 }
 
-function resolver(texto) {
-    const analisador = new Analisador(texto);
+function resolver(texto, pt) {
+    const analisador = new Analisador(texto, pt);
     const valor = analisador.resolver();
     return {valor, operacoes: analisador.operacoes};
 }
 
-function resultado(valor, unidade = '') {
+function resultado(valor, pt, unidade = '') {
     if (!Number.isFinite(valor))
         return null;
+    const local = pt ? 'pt-BR' : 'en-US';
     const exato = Number(valor.toPrecision(12));
     const grande = Math.abs(exato) >= 1e15 || exato !== 0 && Math.abs(exato) < 1e-9;
     const simples = grande
-        ? String(exato).replace('.', ',')
-        : exato.toLocaleString('pt-BR', {maximumSignificantDigits: 12, useGrouping: false});
-    const texto = grande ? simples : exato.toLocaleString('pt-BR', {maximumSignificantDigits: 12});
+        ? String(exato).replace('.', pt ? ',' : '.')
+        : exato.toLocaleString(local, {maximumSignificantDigits: 12, useGrouping: false});
+    const texto = grande ? simples : exato.toLocaleString(local, {maximumSignificantDigits: 12});
     return {texto: unidade ? `${texto} ${unidade}` : texto, copiar: simples};
 }
 
@@ -177,7 +185,7 @@ const CONVERSAO = /^([\d\s.,+\-*/x×÷^()%]*[\d)])\s*([^\d\s].*?)\s+(?:em|para|p
 const DATA = /^\d{1,2}\/\d{1,2}\/\d{2,4}$/;
 
 // Devolve {texto, copiar}, ou null quando o texto não é uma conta.
-export function calcular(entrada) {
+export function calcular(entrada, pt = emPortugues) {
     const texto = entrada.trim().toLowerCase().replace(/^=/, '').trim();
     if (!texto || texto.length > MAXIMO || DATA.test(texto))
         return null;
@@ -188,10 +196,10 @@ export function calcular(entrada) {
             const para = UNIDADES.get(semAcento(conversao[3]));
             if (!de || de.grandeza !== para?.grandeza)
                 return null;
-            return resultado(para.de(de.para(resolver(conversao[1]).valor)), para.simbolo ?? conversao[3]);
+            return resultado(para.de(de.para(resolver(conversao[1], pt).valor)), pt, para.simbolo ?? conversao[3]);
         }
-        const {valor, operacoes} = resolver(texto);
-        return operacoes ? resultado(valor) : null;
+        const {valor, operacoes} = resolver(texto, pt);
+        return operacoes ? resultado(valor, pt) : null;
     } catch (e) {
         if (e instanceof SyntaxError)
             return null;

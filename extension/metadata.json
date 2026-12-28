@@ -1,9 +1,9 @@
 {
   "uuid": "chromeos-shelf@local",
   "name": "Beira",
-  "description": "Uma dock unificada para o Ubuntu, inspirada no ChromeOS. Leve e sem blur.",
+  "description": "Uma dock unificada para o Ubuntu, inspirada no ChromeOS. Leve e sem blur. / A unified dock for Ubuntu, inspired by ChromeOS.",
   "shell-version": ["50"],
   "session-modes": ["user"],
   "settings-schema": "org.gnome.shell.extensions.chromeos-shelf",
-  "version-name": "1.2"
+  "version-name": "1.3"
 }

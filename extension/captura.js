@@ -7,6 +7,7 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {desenhar} from './miniatura.js';
+import {tr} from './textos.js';
 
 const LARGURA = 240;
 const ALTURA = 150;
@@ -75,15 +76,15 @@ export class Captura {
         });
         const topo = new St.BoxLayout({style_class: 'chromeos-captura-topo'});
         topo.add_child(new St.Label({
-            text: 'Captura copiada', x_expand: true, y_align: Clutter.ActorAlign.CENTER,
+            text: tr('Captura copiada'), x_expand: true, y_align: Clutter.ActorAlign.CENTER,
         }));
-        topo.add_child(this._botao('window-close-symbolic', 'Fechar', () => {}));
+        topo.add_child(this._botao('window-close-symbolic', tr('Fechar'), () => {}));
         caixa.add_child(topo);
 
         imagem.set({x_align: Clutter.ActorAlign.CENTER});
         const abrir = () => Gio.AppInfo.launch_default_for_uri(arquivo.get_uri(), global.create_app_launch_context(0, -1));
         const quadro = new St.Button({
-            style_class: 'chromeos-captura-imagem', child: imagem, accessible_name: 'Abrir captura', can_focus: true,
+            style_class: 'chromeos-captura-imagem', child: imagem, accessible_name: tr('Abrir captura'), can_focus: true,
         });
         quadro.connect('clicked', () => this._fazer(abrir));
         caixa.add_child(quadro);
@@ -92,10 +93,10 @@ export class Captura {
             style_class: 'chromeos-captura-acoes', x_align: Clutter.ActorAlign.CENTER,
         });
         [
-            ['document-open-symbolic', 'Abrir', abrir],
-            ['insert-text-symbolic', 'Copiar o texto', () => this._texto.copiarDaImagem(arquivo)],
-            ['folder-symbolic', 'Mostrar na pasta', () => this._naPasta(arquivo)],
-            ['user-trash-symbolic', 'Mover para a lixeira', () => arquivo.trash(null)],
+            ['document-open-symbolic', tr('Abrir'), abrir],
+            ['insert-text-symbolic', tr('Copiar o texto'), () => this._texto.copiarDaImagem(arquivo)],
+            ['folder-symbolic', tr('Mostrar na pasta'), () => this._naPasta(arquivo)],
+            ['user-trash-symbolic', tr('Mover para a lixeira'), () => arquivo.trash(null)],
         ].forEach(acao => acoes.add_child(this._botao(...acao)));
         caixa.add_child(acoes);
 
@@ -131,7 +132,7 @@ export class Captura {
         try {
             acao();
         } catch (e) {
-            Main.notifyError('Não foi possível concluir', e.message);
+            Main.notifyError(tr('Não foi possível concluir'), e.message);
         }
     }
 
@@ -142,7 +143,7 @@ export class Captura {
                 try {
                     con.call_finish(res);
                 } catch (e) {
-                    Main.notifyError('Não foi possível abrir a pasta', e.message);
+                    Main.notifyError(tr('Não foi possível abrir a pasta'), e.message);
                 }
             });
     }

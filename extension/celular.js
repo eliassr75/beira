@@ -6,15 +6,17 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
+import {tr} from './textos.js';
+
 const PAPEL = 'chromeos-celular';
 const SERVICO = 'org.gnome.Shell.Extensions.GSConnect';
 const CAMINHO = '/org/gnome/Shell/Extensions/GSConnect';
 const APARELHO = `${SERVICO}.Device`;
 const ACOES = [
-    ['share', 'Enviar arquivo…'],
-    ['clipboardPush', 'Enviar o que copiei'],
-    ['sms', 'Mensagens'],
-    ['ring', 'Fazer tocar'],
+    ['share', tr('Enviar arquivo…')],
+    ['clipboardPush', tr('Enviar o que copiei')],
+    ['sms', tr('Mensagens')],
+    ['ring', tr('Fazer tocar')],
 ];
 
 // O celular conectado pelo GSConnect, com a bateria. Sem ele, nada aparece.
@@ -131,7 +133,7 @@ export class Celular {
     }
 
     _criar() {
-        this._botao = new PanelMenu.Button(0.5, 'Celular');
+        this._botao = new PanelMenu.Button(0.5, tr('Celular'));
         const caixa = new St.BoxLayout({style_class: 'chromeos-foco'});
         this._porcento = new St.Label({y_align: Clutter.ActorAlign.CENTER});
         caixa.add_child(new St.Icon({icon_name: 'phone-symbolic', style_class: 'system-status-icon'}));
@@ -162,7 +164,7 @@ export class Celular {
         this._porcento.visible = !!bateria;
         this._porcento.text = bateria ? `${bateria.nivel}%` : '';
         this._titulo.label.text = bateria
-            ? `${this._nome} · ${bateria.nivel}%${bateria.carregando ? ', carregando' : ''}` : this._nome;
+            ? `${this._nome} · ${bateria.nivel}%${bateria.carregando ? tr(', carregando') : ''}` : this._nome;
         this._titulo.setIcon(bateria?.icone || 'phone-symbolic');
         for (const [acao, item] of this._itens)
             item.visible = this._acoes.has_action(acao) && this._acoes.get_action_enabled(acao);

@@ -6,6 +6,7 @@ import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
 
 import {ler, medirUnidades, pararServico, raizDosApps, servicoDaPessoa, unidadeDe} from './consumo.js';
 import {apertoDeMemoria, chaveDaUnidade, lerMemoria, passoDoAviso, somarPorApp, tamanhoLegivel} from './logica.js';
+import {tr} from './textos.js';
 
 const INTERVALO = 5;
 const FOLGADO = 0.2;
@@ -92,7 +93,7 @@ export class Memoria {
         for (const [chave, {app}] of achados)
             apps.set(app, (apps.get(app) ?? 0) + peso(consumo.get(chave)));
         const itens = [...apps].map(([app, bytes]) => ({
-            nome: app.get_name(), bytes, rotulo: `Fechar ${app.get_name()}`,
+            nome: app.get_name(), bytes, rotulo: tr('Fechar {}', app.get_name()),
             // O app pode pedir para salvar antes de fechar.
             fechar: () => app.request_quit(),
         }));
@@ -102,7 +103,7 @@ export class Memoria {
             const nome = await this._servicoDaPessoa(chave);
             if (nome) {
                 itens.push({
-                    nome, bytes: peso(medida), rotulo: `Parar ${nome}`,
+                    nome, bytes: peso(medida), rotulo: tr('Parar {}', nome),
                     fechar: () => this._pararServico(chave),
                 });
             }
@@ -117,14 +118,14 @@ export class Memoria {
             return;
         this._retirar();
         const [maior] = pesados;
-        const fonte = new MessageTray.Source({title: 'Memória', iconName: 'dialog-warning-symbolic'});
+        const fonte = new MessageTray.Source({title: tr('Memória'), iconName: 'dialog-warning-symbolic'});
         Main.messageTray.add(fonte);
         this._aviso = new MessageTray.Notification({
             source: fonte,
-            title: 'A memória está acabando',
+            title: tr('A memória está acabando'),
             body: maior
-                ? `${maior.nome} usa ${tamanhoLegivel(maior.bytes)}. Salve seu trabalho e feche algo para o computador não travar.`
-                : 'Salve seu trabalho e feche algo para o computador não travar.',
+                ? tr('{} usa {}. Salve seu trabalho e feche algo para o computador não travar.', maior.nome, tamanhoLegivel(maior.bytes))
+                : tr('Salve seu trabalho e feche algo para o computador não travar.'),
             // Travar é pior que interromper: aparece mesmo no modo foco.
             urgency: MessageTray.Urgency.CRITICAL,
         });

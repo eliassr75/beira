@@ -6,10 +6,11 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as QuickSettings from 'resource:///org/gnome/shell/ui/quickSettings.js';
 
 import {tempoLegivel} from './logica.js';
+import {tr} from './textos.js';
 
 const ICONE = 'preferences-desktop-display-symbolic';
 const SEM_FIM = Infinity;
-const OPCOES = [['30 minutos', 30], ['1 hora', 60], ['2 horas', 120], ['Até eu desligar', SEM_FIM]];
+const OPCOES = [[tr('30 minutos'), 30], [tr('1 hora'), 60], [tr('2 horas'), 120], [tr('Até eu desligar'), SEM_FIM]];
 const SESSAO = ['org.gnome.SessionManager', '/org/gnome/SessionManager', 'org.gnome.SessionManager'];
 // Não suspender (4) e não considerar o computador ocioso (8).
 const SUSPENDER_E_OCIOSO = 12;
@@ -22,8 +23,8 @@ let fim = 0;
 const BlocoAcordado = GObject.registerClass(
 class ChromeosShelfBlocoAcordado extends QuickSettings.QuickMenuToggle {
     _init(acordado) {
-        super._init({title: 'Não dormir', iconName: ICONE, toggleMode: false});
-        this.menu.setHeader(ICONE, 'Não dormir', 'A tela não apaga nem bloqueia sozinha');
+        super._init({title: tr('Não dormir'), iconName: ICONE, toggleMode: false});
+        this.menu.setHeader(ICONE, tr('Não dormir'), tr('A tela não apaga nem bloqueia sozinha'));
         for (const [rotulo, minutos] of OPCOES)
             this.menu.addAction(rotulo, () => acordado.iniciar(minutos));
         this.connect('clicked', () => acordado.alternar());
@@ -115,7 +116,7 @@ export class Acordado {
         const vez = ++this._vez;
         try {
             const [cookie] = await this._chamar('Inhibit', new GLib.Variant('(susu)',
-                ['chromeos-shelf', 0, 'Não dormir está ligado na barra', SUSPENDER_E_OCIOSO]));
+                ['chromeos-shelf', 0, tr('Não dormir está ligado na barra'), SUSPENDER_E_OCIOSO]));
             // Desligado antes de a resposta chegar.
             if (vez === this._vez)
                 this._cookie = cookie;
@@ -125,7 +126,7 @@ export class Acordado {
             if (vez !== this._vez)
                 return;
             this.parar();
-            Main.notifyError('Não foi possível manter a tela acesa', e.message);
+            Main.notifyError(tr('Não foi possível manter a tela acesa'), e.message);
         }
     }
 
@@ -151,7 +152,7 @@ export class Acordado {
             return;
         }
         this._segurar();
-        this._bloco.subtitle = falta === SEM_FIM ? 'Até desligar' : `Faltam ${tempoLegivel(falta)}`;
+        this._bloco.subtitle = falta === SEM_FIM ? tr('Até desligar') : tr('Faltam {}', tempoLegivel(falta));
         if (falta === SEM_FIM)
             return;
         // Só acorda quando o número de minutos muda.

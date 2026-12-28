@@ -9,6 +9,7 @@ import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
 import {SelectArea} from 'resource:///org/gnome/shell/ui/screenshot.js';
 
 import {arrumarTexto} from './logica.js';
+import {tr} from './textos.js';
 
 const ATALHO = 'text-shortcut';
 const ICONE = 'insert-text-symbolic';
@@ -60,15 +61,15 @@ export class Texto {
         if (this._ocupado)
             return;
         if (!GLib.find_program_in_path('tesseract')) {
-            this._avisar('Falta o leitor de texto',
-                'Instale em Configurações da barra → Copiar texto da tela.',
-                ['Abrir configurações', this._abrirPreferencias]);
+            this._avisar(tr('Falta o leitor de texto'),
+                tr('Instale em Configurações da barra → Copiar texto da tela.'),
+                [tr('Abrir configurações'), this._abrirPreferencias]);
             return;
         }
         this._ocupado = true;
         acao().catch(e => {
             if (!this._desligado)
-                Main.notifyError('Não foi possível ler o texto', e.message);
+                Main.notifyError(tr('Não foi possível ler o texto'), e.message);
         }).finally(() => (this._ocupado = false));
     }
 
@@ -89,11 +90,11 @@ export class Texto {
         if (this._desligado)
             return;
         if (!texto) {
-            this._avisar('Nenhum texto encontrado', 'Selecione só o texto, com um pouco de folga em volta.');
+            this._avisar(tr('Nenhum texto encontrado'), tr('Selecione só o texto, com um pouco de folga em volta.'));
             return;
         }
         St.Clipboard.get_default().set_text(St.ClipboardType.CLIPBOARD, texto);
-        this._avisar('Texto copiado', texto);
+        this._avisar(tr('Texto copiado'), texto);
     }
 
     _esperar(ms) {
@@ -112,7 +113,7 @@ export class Texto {
         this._seletor = seletor;
         const {x, y, width} = Main.layoutManager.primaryMonitor;
         const dica = new St.Label({
-            style_class: 'chromeos-dica', text: 'Arraste sobre o texto que quer copiar. Esc cancela.',
+            style_class: 'chromeos-dica', text: tr('Arraste sobre o texto que quer copiar. Esc cancela.'),
         });
         seletor.add_child(dica);
         dica.set_position(x + Math.round((width - dica.width) / 2), y + 48);
@@ -153,9 +154,9 @@ export class Texto {
                 });
             });
             if (demorou)
-                throw new Error('Demorou demais. Selecione um pedaço menor.');
+                throw new Error(tr('Demorou demais. Selecione um pedaço menor.'));
             if (!processo.get_successful())
-                throw new Error(erro.trim().split('\n').at(-1) || 'O leitor de texto falhou.');
+                throw new Error(erro.trim().split('\n').at(-1) || tr('O leitor de texto falhou.'));
             return saida;
         } finally {
             GLib.source_remove(limite);

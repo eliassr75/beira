@@ -17,6 +17,7 @@ import {Arrasto} from './arrasto.js';
 import {calcular} from './conta.js';
 import {combina, emLinhas, enderecoDeSite, pesquisaNaWeb} from './logica.js';
 import {VistaDaPasta} from './vistapasta.js';
+import {tr} from './textos.js';
 
 const COLUNAS = 5;
 const MOTORES = ['google', 'duckduckgo', 'bing', 'none'];
@@ -110,7 +111,7 @@ export class Painel {
         });
         this._busca = new St.Entry({
             style_class: 'chromeos-busca',
-            hint_text: 'Buscar apps, arquivos e na web ou fazer contas',
+            hint_text: tr('Buscar apps, arquivos e na web ou fazer contas'),
             can_focus: true,
             x_expand: true,
             primary_icon: new St.Icon({icon_name: 'edit-find-symbolic', icon_size: 16}),
@@ -234,7 +235,7 @@ export class Painel {
                 .filter(app => this._visivel(app))
                 .sort((a, b) => a.get_name().localeCompare(b.get_name()));
             this._secaoTodos?.destroy();
-            this._secaoTodos = this._secao('Todos os apps');
+            this._secaoTodos = this._secao(tr('Todos os apps'));
             this._listaDePastas = this._pastas.listar(this._listados);
             this._preencherTodos();
             this._inicio.add_child(this._secaoTodos);
@@ -242,7 +243,7 @@ export class Painel {
         this._secaoFrequentes?.destroy();
         this._secaoFrequentes = null;
         if (frequentes.length) {
-            this._secaoFrequentes = this._secao('Mais usados');
+            this._secaoFrequentes = this._secao(tr('Mais usados'));
             this._grade(this._secaoFrequentes, frequentes.map(app => this._botaoDoApp(app, {arrasta: true})));
             this._inicio.insert_child_at_index(this._secaoFrequentes, 0);
         }
@@ -267,7 +268,7 @@ export class Painel {
     }
 
     _novaPasta(apps) {
-        this._abrirDepois = this._pastas.criar(apps.map(app => app.get_id()), 'Nova pasta');
+        this._abrirDepois = this._pastas.criar(apps.map(app => app.get_id()), tr('Nova pasta'));
     }
 
     _aoMudarPastas() {
@@ -442,14 +443,14 @@ export class Painel {
         const conta = calcular(texto);
         if (conta) {
             const linha = this._botaoDaLinha('accessories-calculator-symbolic',
-                `${texto.replace(/^=\s*/, '')} = ${conta.texto}`, () => this._copiar(conta.copiar), 'Enter copia o resultado');
+                `${texto.replace(/^=\s*/, '')} = ${conta.texto}`, () => this._copiar(conta.copiar), tr('Enter copia o resultado'));
             this._achados.add_child(linha);
             this._resultados.push(linha);
         }
 
         const site = conta ? null : enderecoDeSite(texto);
         if (site) {
-            const linha = this._botaoDaLinha('web-browser-symbolic', `Abrir ${texto}`, () => this._abrirSite(site));
+            const linha = this._botaoDaLinha('web-browser-symbolic', tr('Abrir {}', texto), () => this._abrirSite(site));
             this._achados.add_child(linha);
             this._resultados.push(linha);
         }
@@ -475,10 +476,10 @@ export class Painel {
         const web = pesquisaNaWeb(MOTORES[this._settings.get_enum('web-search')], texto);
         if (web) {
             linhas.push(this._botaoDaLinha('web-browser-symbolic',
-                `Pesquisar “${texto}” no ${web.nome}`, () => this._abrirSite(web.uri)));
+                tr('Pesquisar “{}” no {}', texto, web.nome), () => this._abrirSite(web.uri)));
         }
         linhas.push(this._botaoDaLinha('edit-find-symbolic',
-            `Buscar “${texto}” em arquivos, configurações e mais`, () => this._buscaCompleta(texto)));
+            tr('Buscar “{}” em arquivos, configurações e mais', texto), () => this._buscaCompleta(texto)));
         linhas.forEach(linha => this._achados.add_child(linha));
         this._resultados.push(...linhas);
         this._resultados[0].add_style_class_name('padrao');
@@ -489,7 +490,7 @@ export class Painel {
 
     // Os arquivos chegam depois e entram entre os apps e as outras linhas.
     _mostrarArquivos(arquivos, linhas) {
-        const secao = this._secao('Arquivos');
+        const secao = this._secao(tr('Arquivos'));
         const novas = arquivos.map(({uri, nome, pasta, icone}) => {
             const linha = this._botaoDaLinha(icone, nome, () => this._abrirArquivo(uri), pasta);
             linha.uri = uri;
@@ -507,11 +508,11 @@ export class Painel {
     }
 
     _abrirSite(uri) {
-        this._abrir(uri, 'Não foi possível abrir o navegador');
+        this._abrir(uri, tr('Não foi possível abrir o navegador'));
     }
 
     _abrirArquivo(uri) {
-        this._abrir(uri, 'Não foi possível abrir o arquivo');
+        this._abrir(uri, tr('Não foi possível abrir o arquivo'));
     }
 
     _abrir(uri, erro) {
@@ -560,8 +561,8 @@ export class Painel {
             return novo;
         };
         const atual = this._listaDePastas.find(p => p.apps.includes(app)) ?? pastaDoApp;
-        const lista = new PopupMenu.PopupSubMenuMenuItem(atual ? 'Mudar de pasta' : 'Pôr numa pasta');
-        lista.menu.addMenuItem(item('Nova pasta', () => this._novaPasta([app])));
+        const lista = new PopupMenu.PopupSubMenuMenuItem(atual ? tr('Mudar de pasta') : tr('Pôr numa pasta'));
+        lista.menu.addMenuItem(item(tr('Nova pasta'), () => this._novaPasta([app])));
         this._listaDePastas.filter(p => p !== atual)
             .forEach(p => lista.menu.addMenuItem(item(p.nome, () => this._pastas.guardar(p.id, id))));
         // Logo depois de fixar na barra.
@@ -569,7 +570,7 @@ export class Painel {
         menu.addMenuItem(lista, lugar);
         if (atual) {
             lugar &&= lugar + 1;
-            menu.addMenuItem(item('Tirar da pasta', () => this._pastas.tirar(id)), lugar);
+            menu.addMenuItem(item(tr('Tirar da pasta'), () => this._pastas.tirar(id)), lugar);
         }
     }
 }

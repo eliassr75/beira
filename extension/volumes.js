@@ -10,6 +10,7 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {Slider} from 'resource:///org/gnome/shell/ui/slider.js';
 
 import {aoMontar, desistir} from './rapidas.js';
+import {tr} from './textos.js';
 
 // Os próprios controles de som, que não tocam nada.
 const DE_FORA = ['org.gnome.VolumeControl', 'org.PulseAudio.pavucontrol'];
@@ -43,7 +44,7 @@ class ChromeosShelfLinhaDeVolume extends PopupMenu.PopupBaseMenuItem {
         rotulo.clutter_text.ellipsize = Pango.EllipsizeMode.END;
         this.controle = new Slider(0);
         this.controle.set({
-            accessible_name: `Volume de ${nome}`, x_expand: true, y_align: Clutter.ActorAlign.CENTER,
+            accessible_name: tr('Volume de {}', nome), x_expand: true, y_align: Clutter.ActorAlign.CENTER,
         });
         this.controle.connect('notify::value', () => this._mudar());
         [this.icone, rotulo, this.controle].forEach(a => this.add_child(a));
@@ -78,7 +79,8 @@ class ChromeosShelfLinhaDeVolume extends PopupMenu.PopupBaseMenuItem {
             : Math.min(1, Math.max(...this._sons.filter(s => !s.is_muted).map(s => s.volume)) / this._maximo);
         this._lendo = false;
         this.icone.opacity = mudo ? 110 : 255;
-        this.icone.accessible_name = `${mudo ? 'Ativar' : 'Silenciar'} o som de ${this._nome}`;
+        this.icone.accessible_name = mudo
+            ? tr('Ativar o som de {}', this._nome) : tr('Silenciar o som de {}', this._nome);
     }
 
     _mudar() {
@@ -129,7 +131,7 @@ export class Volumes {
     _montar(indicador) {
         [this._geral] = indicador.quickSettingsItems;
         this._secao = new PopupMenu.PopupMenuSection();
-        this._secao.addMenuItem(new PopupMenu.PopupSeparatorMenuItem('Volume dos apps'));
+        this._secao.addMenuItem(new PopupMenu.PopupSeparatorMenuItem(tr('Volume dos apps')));
         // Depois da lista de saídas de som.
         this._geral.menu.addMenuItem(this._secao, 1);
         const linhas = this._linhas;
@@ -156,7 +158,7 @@ export class Volumes {
             if (som.is_event_stream || DE_FORA.includes(som.get_application_id()))
                 continue;
             const app = appDoSom(som);
-            const nome = app?.get_name() ?? som.get_name() ?? 'Outro som';
+            const nome = app?.get_name() ?? som.get_name() ?? tr('Outro som');
             const chave = app?.get_id() ?? nome;
             if (!porApp.has(chave)) {
                 porApp.set(chave, {

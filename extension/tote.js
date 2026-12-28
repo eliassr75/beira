@@ -10,6 +10,7 @@ import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 
 import {haQuanto} from './logica.js';
 import {desenhar} from './miniatura.js';
+import {tr} from './textos.js';
 
 Gio._promisify(Gio.File.prototype, 'enumerate_children_async');
 Gio._promisify(Gio.File.prototype, 'load_contents_async');
@@ -60,7 +61,7 @@ export class Tote {
     }
 
     _criar() {
-        this._botao = new PanelMenu.Button(0.5, 'Arquivos recentes');
+        this._botao = new PanelMenu.Button(0.5, tr('Arquivos recentes'));
         this._botao.add_child(new St.Icon({
             icon_name: 'folder-download-symbolic', style_class: 'system-status-icon',
         }));
@@ -68,7 +69,7 @@ export class Tote {
             style_class: 'chromeos-tote', orientation: Clutter.Orientation.VERTICAL,
         });
         this._vazio = new St.Label({
-            style_class: 'chromeos-tote-vazio', text: 'Nenhum download ou captura por aqui ainda.',
+            style_class: 'chromeos-tote-vazio', text: tr('Nenhum download ou captura por aqui ainda.'),
             visible: false,
         });
         this._secoes = new St.BoxLayout({
@@ -95,8 +96,8 @@ export class Tote {
     _botoesDeCaptura() {
         const fila = new St.BoxLayout({style_class: 'chromeos-tote-novas', x_expand: true});
         fila.layout_manager.homogeneous = true;
-        this._novas = [['Capturar tela', 'camera-photo-symbolic', FOTO],
-            ['Gravar tela', 'camera-video-symbolic', VIDEO]].map(([texto, icone, modo]) => {
+        this._novas = [[tr('Capturar tela'), 'camera-photo-symbolic', FOTO],
+            [tr('Gravar tela'), 'camera-video-symbolic', VIDEO]].map(([texto, icone, modo]) => {
             const botao = this._botaoNovo(texto, icone, () => this._capturar(modo));
             fila.add_child(botao);
             return botao;
@@ -106,7 +107,7 @@ export class Tote {
 
     _botaoDeTexto() {
         const fila = new St.BoxLayout({style_class: 'chromeos-tote-novas', x_expand: true});
-        fila.add_child(this._botaoNovo('Copiar texto da tela', 'insert-text-symbolic', () => {
+        fila.add_child(this._botaoNovo(tr('Copiar texto da tela'), 'insert-text-symbolic', () => {
             this._botao.menu.close(false);
             this._copiarTexto();
         }));
@@ -215,7 +216,7 @@ export class Tote {
         this._downloads = downloads.map(item => this._download(item));
 
         if (capturas.length) {
-            this._titulo('Capturas e gravações', capturas[0].arquivo.get_parent());
+            this._titulo(tr('Capturas e gravações'), capturas[0].arquivo.get_parent());
             const fila = new St.BoxLayout({style_class: 'chromeos-tote-capturas'});
             this._capturas.forEach(({ator}) => fila.add_child(ator));
             this._secoes.add_child(fila);
@@ -230,7 +231,7 @@ export class Tote {
         const linha = new St.BoxLayout({style_class: 'chromeos-tote-titulo', x_expand: true});
         linha.add_child(new St.Label({text: texto, x_expand: true, y_align: Clutter.ActorAlign.CENTER}));
         const abrir = new St.Button({
-            style_class: 'chromeos-tote-pasta', label: 'Abrir pasta', can_focus: true,
+            style_class: 'chromeos-tote-pasta', label: tr('Abrir pasta'), can_focus: true,
         });
         abrir.connect('clicked', () => this._fecharE(() => this._abrir(pasta)));
         linha.add_child(abrir);
@@ -314,11 +315,11 @@ export class Tote {
     }
 
     _botaoCopiar(acao) {
-        return this._botaoDeIcone('edit-copy-symbolic', 'Copiar', acao);
+        return this._botaoDeIcone('edit-copy-symbolic', tr('Copiar'), acao);
     }
 
     _botaoMostrar(arquivo) {
-        return this._botaoDeIcone('folder-open-symbolic', 'Mostrar na pasta',
+        return this._botaoDeIcone('folder-open-symbolic', tr('Mostrar na pasta'),
             () => this._fecharE(() => this._mostrarNaPasta(arquivo)));
     }
 
@@ -342,7 +343,7 @@ export class Tote {
                 botao.child.icon_name = 'object-select-symbolic';
         } catch (e) {
             if (!e.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
-                Main.notifyError('Não foi possível copiar a captura', e.message);
+                Main.notifyError(tr('Não foi possível copiar a captura'), e.message);
         }
     }
 
@@ -357,7 +358,7 @@ export class Tote {
                 try {
                     Gio.AppInfo.launch_default_for_uri_finish(res);
                 } catch (e) {
-                    Main.notifyError('Não foi possível abrir o arquivo', e.message);
+                    Main.notifyError(tr('Não foi possível abrir o arquivo'), e.message);
                 }
             });
     }
@@ -370,7 +371,7 @@ export class Tote {
                 try {
                     con.call_finish(res);
                 } catch (e) {
-                    Main.notifyError('Não foi possível abrir a pasta', e.message);
+                    Main.notifyError(tr('Não foi possível abrir a pasta'), e.message);
                 }
             });
     }

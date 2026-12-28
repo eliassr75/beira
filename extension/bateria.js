@@ -5,6 +5,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
 
 import {passoDaBateria} from './logica.js';
+import {tr} from './textos.js';
 
 const UPOWER = 'org.freedesktop.UPower';
 const APARELHO = '/org/freedesktop/UPower/devices/DisplayDevice';
@@ -124,7 +125,7 @@ export class Bateria {
         this._pedindo = true;
         try {
             const [pedido] = await this._chamar(perfis, 'HoldProfile',
-                new GLib.Variant('(sss)', [ECONOMIA, 'Bateria baixa', 'org.gnome.Shell']));
+                new GLib.Variant('(sss)', [ECONOMIA, tr('Bateria baixa'), 'org.gnome.Shell']));
             // Pode ter sido desligada enquanto o pedido ia.
             if (this._perfis !== perfis) {
                 this._chamar(perfis, 'ReleaseProfile', new GLib.Variant('(u)', [pedido])).catch(() => {});
@@ -137,8 +138,8 @@ export class Bateria {
         const source = new MessageTray.Source({title: 'Beira', iconName: 'battery-low-symbolic'});
         Main.messageTray.add(source);
         const aviso = new MessageTray.Notification({
-            source, title: 'Economia de bateria ligada', isTransient: true,
-            body: `Restam ${Math.round(nivel)}%. O modo de antes volta quando você ligar o carregador.`,
+            source, title: tr('Economia de bateria ligada'), isTransient: true,
+            body: tr('Restam {}%. O modo de antes volta quando você ligar o carregador.', Math.round(nivel)),
         });
         source.addNotification(aviso);
         this._verificar();
