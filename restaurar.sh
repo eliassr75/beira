@@ -34,12 +34,28 @@ if [ -f "$BACKUP/disable-user-extensions" ]; then
     gsettings set org.gnome.shell disable-user-extensions "$(cat "$BACKUP/disable-user-extensions")"
 fi
 # O visual do app Arquivos: só a linha e a folha da Beira.
-GTK=${XDG_CONFIG_HOME:-$HOME/.config}/gtk-4.0; LINHA='@import url("beira-arquivos.css"); /* Beira */'
-if [ -f "$GTK/gtk.css" ] && [ ! -L "$GTK/gtk.css" ] && grep -qxF "$LINHA" "$GTK/gtk.css"; then
-    RESTO=$(grep -vxF "$LINHA" "$GTK/gtk.css"; echo x) || true; RESTO=${RESTO%x}
-    if [ -n "${RESTO//[[:space:]]/}" ]; then printf %s "$RESTO" > "$GTK/gtk.css"; else rm "$GTK/gtk.css"; fi
-fi
-rm -f "$GTK/beira-arquivos.css"
+python3 -I - "${XDG_CONFIG_HOME:-$HOME/.config}/gtk-4.0" <<'PYTHON'
+from pathlib import Path
+import sys
+
+gtk = Path(sys.argv[1])
+css, folha = gtk / 'gtk.css', gtk / 'beira-arquivos.css'
+linha = b'@import url("beira-arquivos.css"); /* Beira */'
+cabecalho = '/* Visual da Beira no app Arquivos. Tudo aqui vale só para a janela dele. */\n'.encode()
+if gtk.is_symlink() or css.is_symlink() or folha.is_symlink() or not css.is_file():
+    sys.exit()
+linhas = css.read_bytes().split(b'\n')
+if linha not in linhas:
+    sys.exit()
+if folha.exists() and (not folha.is_file() or not folha.read_bytes().startswith(cabecalho)):
+    sys.exit()
+resto = b'\n'.join(l for l in linhas if l != linha)
+if resto:
+    css.write_bytes(resto)
+else:
+    css.unlink()
+folha.unlink(missing_ok=True)
+PYTHON
 SYSTEMD=${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user
 for d in xdg-desktop-portal.service.d graphical-session.target.d; do
     rm -f "$SYSTEMD/$d/chromeos-shelf.conf"

@@ -1,8 +1,10 @@
 # Beira
 
-**A unified dock for Ubuntu, inspired by ChromeOS.**
+**Ubuntu’s dock and top bar together at the bottom of your screen.**
 
-It joins Ubuntu 26.04's dock and top bar into a single shelf at the bottom edge of the screen, as light as the original dock. *Beira* means "edge" in Portuguese.
+Beira is a GNOME extension inspired by ChromeOS. Launch apps and find files on the left, manage windows in the center, and click the clock on the right to check your calendar and tick off tasks. *Beira* means “edge” in Portuguese.
+
+Ubuntu 26.04 · GNOME 50 · English and Portuguese · Per-user installation
 
 [Português](README.md)
 
@@ -13,13 +15,13 @@ It joins Ubuntu 26.04's dock and top bar into a single shelf at the bottom edge 
 </picture>
 </p>
 
-[Install](#install) · [Features](#features) · [Shortcuts](#shortcuts) · [Customize](#customize) · [Update](#update) · [Privacy](#privacy) · [Uninstall](#uninstall) · [Limitations](#limitations)
+[Install](#install) · [Features](#features) · [Tasks](#calendar-and-tasks) · [Computer usage](#computer-usage) · [Shortcuts](#shortcuts) · [Customize](#customize) · [Update](#update) · [Privacy](#privacy) · [Uninstall](#uninstall) · [Limitations](#limitations)
 
 The interface follows your system language: Portuguese, or English for any other language. The screenshots here are in Portuguese.
 
 ## Install
 
-You need Ubuntu 26.04 with GNOME 50; on any other version, the installer tells you and changes nothing. You don't need `sudo`: everything goes in your home folder.
+Use Ubuntu 26.04 with GNOME 50. The installer checks your GNOME version before making changes. Run these commands as your own user, without `sudo`.
 
 ```bash
 git clone https://github.com/eliassr75/beira.git
@@ -40,7 +42,15 @@ If the terminal says `git` was not found, install it with `sudo apt install git`
 
 ## Features
 
-Items marked ⚙️ are off by default or need a step first. The main ones appear on the welcome screen the first time you use Beira; the others are in [Shelf settings](#customize).
+The welcome screen introduces the main options. To revisit them, right-click an empty spot on the shelf and open **Shelf settings**. Features marked ⚙️ need setup or have to be turned on.
+
+| I want to… | Start here |
+| --- | --- |
+| Work in two windows side by side | Press `Super+Z`, choose a layout and select the second window. |
+| Copy a line from a video | Install the text reader in settings, then select the area with `Super+Shift+T`. ⚙️ |
+| Silence notifications while working | Open quick settings and choose a 25-minute focus session. |
+| Find out which app is using memory | Turn on **Computer usage** and click its shelf icon. ⚙️ |
+| Remember something for later | Enable **Task list** and click the date. ⚙️ |
 
 ### Launcher and search
 
@@ -56,13 +66,15 @@ Items marked ⚙️ are off by default or need a step first. The main ones appea
 
 ### Windows
 
+The shelf shows favorites and running apps. Drag favorites to reorder them. Click the focused app to minimize its only window or cycle through its windows if it has several.
+
 - **Previews:** hover over an app's icon to see, open or close its windows.
 - **Window overview:** GNOME's windows, search and apps screen uses the same colors as the shelf, in light and dark.
 - **Alt+Tab:** shows windows as thumbnails. Choose with the arrow keys or the mouse; `W` closes the selected window.
 - **Snapping:** drag a window near the top and choose half, two thirds or a corner. The shelf suggests another window for the remaining space.
 - **Continue where you left off:** when you log in, offers to reopen your apps in the same place.
 - **Multiple monitors:** the shelf appears on all of them.
-- **Named desks** ⚙️: names your workspaces and shows the current one next to the launcher.
+- **Named desks** ⚙️: create, rename and switch workspaces next to the launcher. Empty desks stay available.
 - **Screen corners** ⚙️: each corner can show the windows, the desktop or the launcher.
 
 | Previews | Snapping |
@@ -92,21 +104,29 @@ Items marked ⚙️ are off by default or need a step first. The main ones appea
 - **Volume per app:** under the arrow next to the main volume.
 - **Background programs** ⚙️: turn on and off the services you created in your user's systemd, in quick settings or in an icon of their own, with the memory they use. If one sits idle using a lot of memory, the shelf tells you or turns it off. See [how to set up a program](docs/background-programs.md).
 
-### Notifications and calendar
+### Calendar and tasks
+
+Click the date to see events from GNOME Online Accounts. To add the forecast, choose a city in settings. ⚙️
+
+Enable **Task list** ⚙️ to keep up to 50 items below your calendar. Check off a task, delete one item or choose **Clear completed**. Turning the list off hides your tasks and keeps their contents.
+
+### Computer usage
+
+Enable **Computer usage** ⚙️ to see memory, swap, CPU usage and free disk space. The panel ranks apps by memory use. You can close an app or stop a listed service. Save your work before closing an app.
+
+The low-memory warning works even when the panel is off. It suggests what to close and waits for your confirmation.
+
+### Notifications and phone
 
 - **Notifications:** appear in the bottom right corner, at the size you choose.
 - **Unread messages:** the number appears on the icon of apps that report it.
-- **Memory running out:** warns you before the computer freezes and offers to close whatever uses the most. Nothing is closed without your click.
-- **Events:** the date menu shows the coming days, from the system's online accounts.
-- **Computer usage** ⚙️: a shelf icon shows memory, swap, processor and storage, with the heaviest apps and a button to close each one.
-- **Tasks** ⚙️: a simple list in the date menu.
-- **Weather** ⚙️: appears in the same menu once you choose a city.
 - **Phone** ⚙️: shows the battery and sends files, with [GSConnect](https://github.com/GSConnect/gnome-shell-extension-gsconnect) on the computer and KDE Connect on Android.
 
 ## Shortcuts
 
 | Shortcut | What it does |
 | --- | --- |
+| `Alt+Tab` | Switch windows. With thumbnails open, press `W` to close the selected window |
 | `Super+Z` | Chooses where to snap the current window |
 | `Super+V` | Opens the clipboard history and emoji ⚙️ |
 | `Super+Shift+N` | Opens the quick note ⚙️ |
@@ -117,16 +137,20 @@ The `Super` key opens the window overview. If you prefer, it can open the launch
 
 ## Customize
 
-Right-click an empty area of the shelf and choose **Shelf settings**. Besides turning features on and off, you can change:
+In **Shelf settings**, adjust the shelf height, icon size, app position and opacity. If you enable auto-hide, move the pointer to the bottom edge to reveal the shelf.
 
-- the shelf height, the icon size and the position of the apps;
-- the color, which can follow your wallpaper, and the opacity;
-- the Files app with rounded corners and the shelf’s colors (off by default);
-- a lock screen that matches the shelf, leaving the password field untouched (off by default);
-- whether the shelf hides when a window covers it;
-- the font, between the system's and ChromeOS's.
+- **Colors.** The shelf and menus follow your wallpaper and light or dark mode. You can also pick a fixed color or apply the closest GNOME accent color to buttons and selections in apps.
+- **Notifications.** Open a sample notification to compare sizes as you adjust them.
+- **Font.** Choose between your system font and Google Sans Flex.
+- **Lock screen** ⚙️. The next time you lock the screen, the wallpaper stays sharp and the clock matches the shelf.
 
-The shelf follows light and dark mode by itself.
+### Match Files to the shelf
+
+Enable **Files app in Beira’s look** ⚙️ and log out and back in. Nautilus gets rounded corners and follows the shelf colors. High contrast takes priority.
+
+![Nautilus with a blue Beira frame and sample files](capturas/nautilus.png)
+
+The GitHub version adds one import line to `~/.config/gtk-4.0/gtk.css` and stores the rules in `beira-arquivos.css`. Turning the option off removes the import and the stylesheet identified as Beira’s. Beira skips the change if the folder or either file is a symbolic link, or if a stylesheet with the same name lacks Beira’s markers.
 
 ### Round icons (optional)
 
@@ -159,18 +183,21 @@ The shelf sends nothing while you type. To find out about new versions, it downl
 | --- | --- |
 | Clipboard history | Only in memory; it is gone when you log out. Anything password managers mark as secret is left out |
 | Pinned items | `~/.local/share/chromeos-shelf/fixados.json` |
+| Tasks and recent emoji | In GNOME settings (GSettings), under `tasks` and `recent-emojis` |
 | Quick note | `~/.local/share/chromeos-shelf/nota.txt` |
 | Apps to reopen | `~/.local/state/chromeos-shelf/sessao.json`, with only the app names and window positions |
 | Text read from the screen | Read on your computer, with Tesseract |
 
 > [!WARNING]
-> Pinned items and the quick note are saved without encryption. Don't keep passwords in them.
+> Pinned items, tasks and the quick note are saved without encryption. Don't keep passwords in them.
 
 ## Uninstall
 
 In **Shelf settings**, use **Restore the original look**. The dock, the top bar and the previous font and icons come back.
 
 Pinned items and the quick note are kept; to delete them, remove the folder `~/.local/share/chromeos-shelf`. App folders also stay, in GNOME's app grid.
+
+Tasks remain in GNOME settings after removal. To clear them, delete the items in the date menu before uninstalling.
 
 If the screen becomes unusable, open a terminal with `Ctrl+Alt+F3`, log in and run:
 

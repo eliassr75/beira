@@ -1,8 +1,10 @@
 # Beira
 
-**Uma dock unificada para o Ubuntu, inspirada no ChromeOS.**
+**A dock e a barra superior do Ubuntu juntas na parte de baixo da tela.**
 
-Ela junta a dock e a barra superior do Ubuntu 26.04 numa só, na beira de baixo da tela, com o mesmo peso da dock original.
+A Beira é uma extensão do GNOME inspirada no ChromeOS. Abra apps e procure arquivos à esquerda, organize as janelas no centro e use o relógio à direita para consultar a agenda e marcar tarefas.
+
+Ubuntu 26.04 · GNOME 50 · Português e inglês · Instalação por usuário
 
 [English](README.en.md)
 
@@ -13,11 +15,11 @@ Ela junta a dock e a barra superior do Ubuntu 26.04 numa só, na beira de baixo 
 </picture>
 </p>
 
-[Instalar](#instalar) · [Recursos](#recursos) · [Atalhos](#atalhos) · [Personalizar](#personalizar) · [Atualizar](#atualizar) · [Privacidade](#privacidade) · [Remover](#remover) · [Limitações](#limitações)
+[Instalar](#instalar) · [Recursos](#recursos) · [Tarefas](#agenda-e-tarefas) · [Uso do computador](#uso-do-computador) · [Atalhos](#atalhos) · [Personalizar](#personalizar) · [Atualizar](#atualizar) · [Privacidade](#privacidade) · [Remover](#remover) · [Limitações](#limitações)
 
 ## Instalar
 
-Você precisa do Ubuntu 26.04 com GNOME 50; em outra versão, o instalador avisa e não muda nada. Não precisa de `sudo`: tudo fica na sua pasta de usuário.
+Use o Ubuntu 26.04 com GNOME 50. O instalador confere a versão do GNOME antes de fazer mudanças. Rode os comandos com seu usuário, sem `sudo`.
 
 ```bash
 git clone https://github.com/eliassr75/beira.git
@@ -38,7 +40,15 @@ Se o terminal disser que o `git` não foi encontrado, instale-o com `sudo apt in
 
 ## Recursos
 
-Os itens com ⚙️ vêm desligados ou precisam de um passo antes. Os principais aparecem na tela de boas-vindas, no primeiro uso; os outros, em [Configurações da barra](#personalizar).
+Na primeira sessão, a tela de boas-vindas apresenta as opções principais. Para voltar a elas, clique com o botão direito num espaço vazio da barra e abra **Configurações da barra**. O símbolo ⚙️ indica um recurso que precisa de ativação ou configuração.
+
+| Quero… | Por onde começar |
+| --- | --- |
+| Dividir a tela entre dois apps | Pressione `Super+Z`, escolha um formato e selecione a segunda janela. |
+| Copiar uma frase de um vídeo | Instale o leitor em **Copiar texto da tela** e selecione a área com `Super+Shift+T`. ⚙️ |
+| Silenciar avisos enquanto trabalho | Abra as configurações rápidas e escolha 25 minutos de foco. |
+| Descobrir qual app está usando memória | Ative **Uso do computador** e clique no novo ícone da barra. ⚙️ |
+| Anotar algo para fazer depois | Ative **Lista de tarefas** e clique na data. ⚙️ |
 
 ### Launcher e busca
 
@@ -54,13 +64,15 @@ Os itens com ⚙️ vêm desligados ou precisam de um passo antes. Os principais
 
 ### Janelas
 
+A barra reúne os favoritos e os apps abertos. Arraste os favoritos para reordenar. Um clique no app em foco minimiza a janela se ela for a única ou alterna entre as janelas se houver várias.
+
 - **Prévias:** passe o mouse no ícone de um app para ver, abrir ou fechar as janelas dele.
 - **Visão geral das janelas:** a tela de janelas, busca e apps do GNOME usa as mesmas cores da barra, no claro e no escuro.
 - **Alt+Tab:** mostra as janelas em miniatura. Dá para escolher com as setas ou o mouse, e `W` fecha a janela marcada.
 - **Encaixe:** arraste uma janela até perto do topo e escolha metade, dois terços ou canto. A barra sugere outra para o espaço que sobrou.
 - **Continuar de onde parou:** ao entrar na sessão, oferece reabrir os apps no mesmo lugar.
 - **Vários monitores:** a barra aparece em todos.
-- **Mesas com nome** ⚙️: dá nome às áreas de trabalho e mostra a atual ao lado do launcher.
+- **Mesas com nome** ⚙️: crie, renomeie e troque de área ao lado do launcher. As mesas vazias continuam disponíveis.
 - **Cantos da tela** ⚙️: cada canto pode mostrar as janelas, a área de trabalho ou o launcher.
 
 | Prévias | Encaixe |
@@ -90,21 +102,29 @@ Os itens com ⚙️ vêm desligados ou precisam de um passo antes. Os principais
 - **Volume por app:** fica na seta ao lado do volume geral.
 - **Programas em segundo plano** ⚙️: ligue e desligue os serviços que você criou no systemd do usuário, nas configurações rápidas ou num ícone só deles, com a memória que ocupam. Se um deles ficar parado ocupando muita memória, a barra avisa ou o desliga. Veja [como preparar um programa](docs/segundo-plano.md).
 
-### Avisos e agenda
+### Agenda e tarefas
+
+Clique na data para ver os compromissos das contas on-line do GNOME. Para incluir a previsão, escolha **Cidade do clima** nas configurações. ⚙️
+
+Com **Lista de tarefas** ⚙️, você pode manter até 50 itens abaixo da agenda. Marque o que terminou, apague um item ou use **Limpar feitas**. Desligar a lista oculta as tarefas e preserva o conteúdo.
+
+### Uso do computador
+
+Ative **Uso do computador** ⚙️ para acompanhar memória, swap, processador e espaço livre em disco. O painel ordena os apps pelo uso de memória. Você pode fechar um app ou parar um serviço listado. Salve seu trabalho antes de fechar um app.
+
+O **Aviso de memória** funciona mesmo com o painel desligado. Quando a memória fica baixa, ele sugere o que fechar e espera sua confirmação.
+
+### Notificações e celular
 
 - **Notificações:** aparecem no canto inferior direito, no tamanho que você escolher.
 - **Mensagens não lidas:** o número aparece no ícone dos apps que o informam.
-- **Memória acabando:** avisa antes de o computador travar e oferece fechar o que mais pesa. Nada é fechado sem o seu clique.
-- **Compromissos:** o menu da data mostra os próximos dias, a partir das contas on-line do sistema.
-- **Uso do computador** ⚙️: um ícone na barra mostra memória, swap, processador e armazenamento, com os apps que mais pesam e um botão para fechar cada um.
-- **Tarefas** ⚙️: uma lista simples no menu da data.
-- **Clima** ⚙️: aparece no mesmo menu, depois que você escolhe a cidade.
 - **Celular** ⚙️: mostra a bateria e envia arquivos, com o [GSConnect](https://github.com/GSConnect/gnome-shell-extension-gsconnect) no computador e o KDE Connect no Android.
 
 ## Atalhos
 
 | Atalho | O que faz |
 | --- | --- |
+| `Alt+Tab` | Alterna entre janelas. Com as miniaturas abertas, `W` fecha a selecionada |
 | `Super+Z` | Escolhe onde encaixar a janela atual |
 | `Super+V` | Abre o histórico de cópias e os emojis ⚙️ |
 | `Super+Shift+N` | Abre a nota rápida ⚙️ |
@@ -115,16 +135,20 @@ A tecla `Super` abre a visão geral das janelas. Se preferir, ela pode abrir o l
 
 ## Personalizar
 
-Clique com o botão direito numa área vazia da barra e escolha **Configurações da barra**. Além de ligar e desligar os recursos, você pode mudar:
+Em **Configurações da barra**, ajuste a altura, o tamanho dos ícones, a posição dos apps e a opacidade. Se ativar **Ocultar automaticamente**, encoste o ponteiro na borda inferior para revelar a barra.
 
-- a altura da barra, o tamanho dos ícones e a posição dos apps;
-- a cor, que pode seguir o papel de parede, e a opacidade;
-- o app Arquivos com cantos arredondados e as cores da barra (desligado de início);
-- a tela de bloqueio com o visual da barra, sem mexer no campo de senha (desligada de início);
-- se a barra se esconde quando uma janela passa por cima;
-- a fonte, entre a do sistema e a do ChromeOS.
+- **Cores.** A barra e os menus acompanham o papel de parede e o modo claro ou escuro. Você também pode escolher uma cor fixa ou aplicar a cor de destaque mais próxima do GNOME aos botões e seleções dos apps.
+- **Notificações.** Abra **Ver um exemplo** para comparar tamanhos enquanto ajusta.
+- **Fonte.** Escolha entre a fonte do sistema e o Google Sans Flex.
+- **Tela de bloqueio** ⚙️. A partir do próximo bloqueio, o papel de parede fica nítido e o relógio acompanha o visual da barra.
 
-A barra acompanha sozinha o modo claro e o escuro, e o idioma do sistema: português ou, em qualquer outro, inglês.
+### Arquivos com as cores da barra
+
+Ative **App Arquivos no visual da Beira** ⚙️. Depois, saia da sessão e entre de novo. O Nautilus ganha cantos arredondados e acompanha as cores da barra. O alto contraste tem prioridade.
+
+![Nautilus com a moldura azul da Beira e arquivos de exemplo](capturas/nautilus.png)
+
+A versão do GitHub adiciona uma linha de importação ao `~/.config/gtk-4.0/gtk.css` e grava as regras em `beira-arquivos.css`. Desligar a opção remove a importação e a folha reconhecida como da Beira. Se a pasta ou os arquivos forem links simbólicos, ou se já houver uma folha de mesmo nome sem a identificação da Beira, o ajuste é recusado.
 
 ### Ícones redondos (opcional)
 
@@ -157,18 +181,21 @@ A barra não envia nada enquanto você digita. Para saber se há versão nova, e
 | --- | --- |
 | Histórico de cópias | Só na memória; some ao sair da sessão. O que os gerenciadores de senha marcam como secreto fica de fora |
 | Itens fixados | `~/.local/share/chromeos-shelf/fixados.json` |
+| Tarefas e emojis recentes | Nas configurações do GNOME (GSettings), nas chaves `tasks` e `recent-emojis` |
 | Nota rápida | `~/.local/share/chromeos-shelf/nota.txt` |
 | Apps a reabrir | `~/.local/state/chromeos-shelf/sessao.json`, só com o nome dos apps e a posição das janelas |
 | Texto lido da tela | A leitura é feita no seu computador, com o Tesseract |
 
 > [!WARNING]
-> Os itens fixados e a nota rápida são gravados sem criptografia. Não guarde senhas neles.
+> Os itens fixados, as tarefas e a nota rápida são gravados sem criptografia. Não guarde senhas neles.
 
 ## Remover
 
 Em **Configurações da barra**, use **Restaurar visual original**. A dock, a barra superior, a fonte e os ícones anteriores voltam.
 
 Os itens fixados e a nota rápida continuam gravados; para apagá-los, exclua a pasta `~/.local/share/chromeos-shelf`. As pastas de apps também ficam, na grade do GNOME.
+
+As tarefas ficam nas preferências do GNOME mesmo após a remoção. Para apagá-las, remova os itens no menu da data antes de desinstalar.
 
 Se a tela ficar inutilizável, abra um terminal com `Ctrl+Alt+F3`, entre com seu usuário e rode:
 

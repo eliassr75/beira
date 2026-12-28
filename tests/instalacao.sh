@@ -23,11 +23,16 @@ ver "arquivos instalados" "[ -f $E/schemas/gschemas.compiled ]"
 ver "extensao ligada uma vez" "[ $(gsettings get org.gnome.shell enabled-extensions | grep -o chromeos-shelf | wc -l) = 1 ]"
 ver "dock do Ubuntu desligada" "gsettings get org.gnome.shell disabled-extensions | grep -q ubuntu-dock"
 ver "extensoes de usuario liberadas" "[ $(gsettings get org.gnome.shell disable-user-extensions) = false ]"
-mkdir -p $T/c/gtk-4.0; printf "%s\n" "@import url(\"beira-arquivos.css\"); /* Beira */" "button { color: red; }" >$T/c/gtk-4.0/gtk.css; echo x >$T/c/gtk-4.0/beira-arquivos.css
+D="$T/c/gtk-4.0"; mkdir -p "$D"
+printf "button { color: red; }" >"$T/original"
+printf "%s\n" "@import url(\"beira-arquivos.css\"); /* Beira */" >"$D/gtk.css"
+cat "$T/original" >>"$D/gtk.css"; cp "$RAIZ/extension/nautilus.css" "$D/beira-arquivos.css"
+cp "$D/gtk.css" "$T/importado"
 ver "ajustes do portal instalados" "[ $(find $T/c/systemd -name chromeos-shelf.conf | wc -l) = 2 ]"
 "$RAIZ/restaurar.sh" >/dev/null
 ver "ajustes do portal removidos" "[ -z \"\$(find $T/c/systemd/user -mindepth 1)\" ]"
-ver "restaurar tira so a linha do app Arquivos" "[ \"\$(cat $T/c/gtk-4.0/gtk.css)\" = \"button { color: red; }\" ] && [ ! -e $T/c/gtk-4.0/beira-arquivos.css ]"
+ver "restaurar preserva CSS sem quebra final" "cmp -s $D/gtk.css $T/original && [ ! -e $D/beira-arquivos.css ]"
+cp "$T/importado" "$D/gtk.css"; echo pessoal >"$D/beira-arquivos.css"
 ver "configuracao igual a inicial" "[ \"\$A\" = \"\$(estado)\" ]"
 ver "arquivos removidos" "[ ! -e $E ]"
 "$RAIZ/instalar.sh" >/dev/null
@@ -36,6 +41,8 @@ S="gsettings --schemadir $E/schemas set org.gnome.shell.extensions.chromeos-shel
 $S accent-before teal; $S desks-before "{\"dinamicas\":true,\"quantas\":3,\"nomes\":[\"Joana d\u0027Arc\"]}"
 gsettings set org.gnome.mutter dynamic-workspaces false; gsettings set org.gnome.desktop.wm.preferences num-workspaces 7
 "$E/ferramentas/restaurar.sh" >/dev/null
+ver "restaurar preserva folha pessoal" "grep -qx pessoal $D/beira-arquivos.css && cmp -s $D/gtk.css $T/importado"
+mv "$D" "$D-tema"; ln -s "$D-tema" "$D"; cp "$RAIZ/extension/nautilus.css" "$D/beira-arquivos.css"
 ver "restaurar devolve destaque e areas de trabalho" "[ \"\$(gsettings get org.gnome.desktop.interface accent-color; gsettings get org.gnome.mutter dynamic-workspaces; gsettings get org.gnome.desktop.wm.preferences num-workspaces)\" = \"\$(printf \"\\047teal\\047\\ntrue\\n3\")\" ]"
 ver "e os nomes delas" "gsettings get org.gnome.desktop.wm.preferences workspace-names | grep -q Arc"
 ver "restaurar pela tela de preferencias" "[ \"\$A\" = \"\$(estado)\" ] && [ ! -e $E ]"
@@ -55,6 +62,7 @@ ver "religar nao baixa de novo e mantem o tamanho" "[ \"\$(fonte)\" = \"Google S
 ver "desligar devolve o tamanho mais recente" "[ \"\$(fonte)\" = \"Ubuntu Sans 13\" ]"
 gsettings set $I font-name "Ubuntu Sans 11"; "$E/ferramentas/visual.sh" fonte >/dev/null
 "$E/ferramentas/restaurar.sh" >/dev/null
+ver "restaurar preserva pasta vinculada" "cmp -s $D/gtk.css $T/importado && [ -f $D/beira-arquivos.css ]"
 ver "restaurar devolve fonte e icones" "[ \"\$(gsettings get $I font-name | tr -d \\\\047)|\$(gsettings get $I icon-theme | tr -d \\\\047)\" = \"Ubuntu Sans 11|Yaru-blue-dark\" ]"
 ver "arquivos visuais removidos" "[ -z \"\$(find $T/d/icons $T/d/fonts -mindepth 1 2>/dev/null)\" ]"
 mkdir -p "$T/d/icons/Tela-circle-dark"; echo meu >"$T/d/icons/Tela-circle-dark/meu"

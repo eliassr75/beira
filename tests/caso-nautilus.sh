@@ -5,6 +5,16 @@ ver 'toda regra vale so para a janela do Arquivos' "[ \$(sed 's:/\\*.*\\*/::' '$
 ver 'vem desligado, sem criar nada' "[ ! -e '$D' ]"
 opcao true; ver 'ligar cria a folha e a linha' "[ \"\$(cat '$C')\" = '$L' ] && [ -s '$F' ]"
 opcao false; ver 'desligar tira as duas' "[ ! -e '$C' ] && [ ! -e '$F' ]"
+opcao true
+js "const s=$S; $EXT.disable(); s.set_boolean('files-style',false); $EXT.enable(); 1" >/dev/null
+ver 'desativar e mudar a preferencia limpa o estilo' "[ ! -e '$C' ] && [ ! -e '$F' ]"
+echo pessoal >"$F"; opcao true
+ver 'preserva folha preexistente' "[ ! -e '$C' ] && grep -qx pessoal '$F'"
+rm "$F"; echo pessoal >"$D/alvo"; ln -s alvo "$F"; opcao true
+ver 'preserva link da folha e seu alvo' "[ -L '$F' ] && grep -qx pessoal '$D/alvo' && [ ! -e '$C' ]"
+rm "$F"; mv "$D" "$D-tema"; ln -s "$D-tema" "$D"; opcao true
+ver 'preserva pasta de tema vinculada' "[ -L '$D' ] && [ ! -e '$C' ] && [ ! -e '$F' ]"
+unlink "$D"; mv "$D-tema" "$D"
 printf '@charset "utf-8";\nbutton { color: red; }\n\n' >"$C"; chmod 600 "$C"; cp -p "$C" "$SAIDA/meu.css"
 opcao true; ver 'com estilo da pessoa: a linha entra depois do charset' "[ \"\$(sed -n 2p '$C')\" = '$L' ] && grep -q 'color: red' '$C'"
 js "$EXT.disable(); $EXT.enable(); 1" >/dev/null; sleep 1.5; ver 'reiniciar nao repete a linha' "[ \$(grep -cF 'beira-arquivos' '$C') = 1 ]"
