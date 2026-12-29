@@ -178,6 +178,8 @@
 .chromeos-mesas { spacing: 4px; width: 300px; padding: 6px 10px 10px 10px; color: #1b1b1f; }
 .chromeos-mesas .chromeos-tote-arquivo { padding: 10px; }
 .chromeos-mesa-ativa { font-weight: bold; }
+.chromeos-mesas-salvas { spacing: 4px; padding-top: 6px; }
+.chromeos-mesas-titulo { font-weight: bold; padding: 6px 10px 2px 10px; }
 .chromeos-mesa-atual { max-width: 160px; }
 .chromeos-proximos .event-summary { color: #1b1b1f; }
 
@@ -305,8 +307,12 @@
 .chromeos-recurso-barra {
   height: 6px; -barlevel-height: 6px; -barlevel-border-width: 0;
   -barlevel-background-color: #c9cedb; -barlevel-active-background-color: -st-accent-color;
+  -barlevel-overdrive-color: -st-accent-color;
 }
 .chromeos-tarefas-campo { margin-top: 6px; }
+.chromeos-lembrete { spacing: 6px; margin-top: 6px; }
+.chromeos-lembrete-prontos { spacing: 6px; }
+.chromeos-lembrete-prontos .chromeos-tote-pasta { background-color: #c9cedb; }
 .chromeos-tarefa, .chromeos-tarefa:checked { color: #1b1b1f; background-color: transparent; }
 .chromeos-tarefa:hover, .chromeos-tarefa:focus { background-color: #dfe6f3; }
 .chromeos-tarefa-feita { color: #5b5e66; text-decoration: line-through; }

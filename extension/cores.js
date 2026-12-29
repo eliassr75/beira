@@ -72,7 +72,7 @@ const paraHex = canais => `#${canais.map(v => v.toString(16).padStart(2, '0')).j
 
 export const tingir = (hex, tom) => paraHex(tingirCanais(canaisDoHex(hex), tom));
 
-const DE_COR = /^(color|caret-color|-barlevel(-active)?-background-color|-barra-cor|box-shadow|background(-color)?|border(-color)?)$/;
+const DE_COR = /^(color|caret-color|-barlevel(-active)?-background-color|-barlevel-overdrive-color|-barra-cor|box-shadow|background(-color)?|border(-color)?)$/;
 
 const ehCinza = canais => new Set(canais).size > 1 && paraOklch(canais).croma < 0.04;
 

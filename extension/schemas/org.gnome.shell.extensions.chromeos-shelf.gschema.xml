@@ -135,7 +135,27 @@
     </key>
     <key name="tasks" type="a(bs)">
       <default>[]</default>
-      <summary>As tarefas: se já foi feita e o texto</summary>
+      <summary>As tarefas até a versão 1.7; passam para task-items</summary>
+    </key>
+    <key name="task-items" type="a(bsx)">
+      <default>[]</default>
+      <summary>As tarefas: se já foi feita, o texto e a hora do lembrete em segundos desde 1970, ou 0</summary>
+    </key>
+    <key name="saved-desks" type="s">
+      <default>'[]'</default>
+      <summary>As mesas salvas, com os apps e o lugar das janelas</summary>
+    </key>
+    <key name="profiles" type="a{sas}">
+      <default>{'work': ['silence', 'hide-badges'], 'battery': ['power-saver', 'no-animations'], 'present': ['silence', 'awake', 'hide-shelf']}</default>
+      <summary>O que cada perfil muda</summary>
+    </key>
+    <key name="profile-active" type="s">
+      <default>''</default>
+      <summary>O perfil ligado agora</summary>
+    </key>
+    <key name="profile-before" type="s">
+      <default>''</default>
+      <summary>O que o perfil ligado mudou, para devolver depois</summary>
     </key>
     <key name="service-toggles" type="as">
       <default>[]</default>

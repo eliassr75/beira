@@ -81,8 +81,77 @@ export class Reabridor {
         this.vagas = [];
     }
 
+    // A animação de troca de mesa do GNOME falha se uma janela aparecer no meio dela.
+    _depoisDaTroca() {
+        const trocando = () => Main.wm._workspaceAnimation?._switchData;
+        if (!trocando())
+            return Promise.resolve();
+        return new Promise(resolver => {
+            let vezes = 40;
+            const espera = {pronto: () => false};
+            const relogio = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 50, () => {
+                if (trocando() && --vezes)
+                    return GLib.SOURCE_CONTINUE;
+                espera.encerrar();
+                return GLib.SOURCE_CONTINUE;
+            });
+            espera.encerrar = () => {
+                GLib.source_remove(relogio);
+                this._esperas.delete(espera);
+                resolver();
+            };
+            this._esperas.add(espera);
+        });
+    }
+
+    // Uma mesa salva: abre o que falta nela, mesmo que o app já esteja aberto em outra.
+    async abrirMesa(janelas, mesa) {
+        if (this.vagas.length)
+            return false;
+        this.vagas = janelas.map(j => ({...j, mesa}));
+        this.abertas().filter(j => j.get_workspace()?.index() === mesa)
+            .forEach(j => tomarVaga(this.vagas, this.app(j).get_id()));
+        await this._depoisDaTroca();
+        if (this._parado)
+            return true;
+        const sistema = Shell.AppSystem.get_default();
+        for (const id of new Set(this.vagas.map(v => v.app))) {
+            const app = sistema.lookup_app(id);
+            const faltam = () => this.vagas.filter(v => v.app === id).length;
+            let antes = Infinity;
+            // Para quando uma tentativa não traz janela nova.
+            while (app && faltam() && faltam() < antes) {
+                antes = faltam();
+                if (app.get_n_windows() && !app.can_open_new_window()) {
+                    this._trazer(app, mesa);
+                    break;
+                }
+                if (!this._iniciar(app))
+                    break;
+                // eslint-disable-next-line no-await-in-loop
+                await this._esperar(LIMITE_POR_APP, () => faltam() < antes);
+                if (this._parado)
+                    return true;
+            }
+        }
+        this.vagas = [];
+        return true;
+    }
+
+    // O app só tem uma janela: ela muda de mesa.
+    _trazer(app, mesa) {
+        const janela = app.get_windows().find(j => this.app(j) && j.get_workspace()?.index() !== mesa);
+        const vaga = janela && tomarVaga(this.vagas, app.get_id());
+        if (vaga)
+            this._colocar(janela, vaga);
+    }
+
     _iniciar(app) {
         try {
+            if (app.get_n_windows()) {
+                app.open_new_window(-1);
+                return true;
+            }
             return app.launch(0, -1, Shell.AppLaunchGpu.APP_PREF);
         } catch (e) {
             console.warn(`${app.get_id()} não abriu: ${e.message}`);

@@ -1,8 +1,10 @@
 # Beira
 
-**A dock e a barra superior do Ubuntu juntas na parte de baixo da tela.**
+**Um jeito mais simples de usar o Ubuntu, com tudo na borda de baixo da tela.**
 
-A Beira é uma extensão do GNOME inspirada no ChromeOS. Abra apps e procure arquivos à esquerda, organize as janelas no centro e use o relógio à direita para consultar a agenda e marcar tarefas.
+A Beira começou como uma dock no estilo do ChromeOS e hoje reúne o que você usa o dia todo: abrir e encontrar coisas, arrumar janelas, copiar e capturar, lembrar de tarefas e cuidar da memória e da bateria. É uma extensão do GNOME, e o que muda a sua rotina vem desligado até você escolher.
+
+**Leve:** com as opções de fábrica, somou cerca de 10 MB de memória ao GNOME nos nossos testes. Com quase tudo ligado, 12 MB.
 
 Ubuntu 26.04 · GNOME 50 · Português e inglês · Instalação por usuário
 
@@ -48,7 +50,9 @@ Na primeira sessão, a tela de boas-vindas apresenta as opções principais. Par
 | Copiar uma frase de um vídeo | Instale o leitor em **Copiar texto da tela** e selecione a área com `Super+Shift+T`. ⚙️ |
 | Silenciar avisos enquanto trabalho | Abra as configurações rápidas e escolha 25 minutos de foco. |
 | Descobrir qual app está usando memória | Ative **Uso do computador** e clique no novo ícone da barra. ⚙️ |
-| Anotar algo para fazer depois | Ative **Lista de tarefas** e clique na data. ⚙️ |
+| Lembrar de algo na hora certa | Ative **Lista de tarefas**, clique na data e use o reloginho da tarefa. ⚙️ |
+| Voltar a um trabalho com os mesmos apps | Ative **Mesas com nome** e salve a mesa. ⚙️ |
+| Apresentar sem interrupções | Abra as configurações rápidas e ligue o perfil **Apresentação**. |
 
 ### Launcher e busca
 
@@ -73,6 +77,7 @@ A barra reúne os favoritos e os apps abertos. Arraste os favoritos para reorden
 - **Continuar de onde parou:** ao entrar na sessão, oferece reabrir os apps no mesmo lugar.
 - **Vários monitores:** a barra aparece em todos.
 - **Mesas com nome** ⚙️: crie, renomeie e troque de área ao lado do launcher. As mesas vazias continuam disponíveis.
+- **Mesas salvas** ⚙️: guarde uma mesa e abra de novo os mesmos apps, nos mesmos lugares. O que volta dentro de cada app depende dele.
 - **Cantos da tela** ⚙️: cada canto pode mostrar as janelas, a área de trabalho ou o launcher.
 
 | Prévias | Encaixe |
@@ -94,6 +99,14 @@ A barra reúne os favoritos e os apps abertos. Arraste os favoritos para reorden
 
 ### Configurações rápidas
 
+- **Perfis:** mudam várias opções de uma vez e devolvem tudo ao desligar. Em **Configurações da barra → Sistema**, escolha o que cada um muda.
+
+  | Perfil | O que muda no início |
+  | --- | --- |
+  | Trabalho | Silencia as notificações e esconde o contador de não lidas |
+  | Bateria | Economiza energia e desliga as animações |
+  | Apresentação | Silencia as notificações, mantém a tela acesa e oculta a barra |
+
 - **Modo foco:** silencia as notificações por 25 ou 50 minutos e mostra o tempo na barra.
 - **Economia de bateria** ⚙️: liga o modo de economia no nível que você escolher, e o anterior volta quando você liga o carregador.
 - **Não dormir:** impede a tela de apagar por um tempo ou até você desligar.
@@ -107,6 +120,8 @@ A barra reúne os favoritos e os apps abertos. Arraste os favoritos para reorden
 Clique na data para ver os compromissos das contas on-line do GNOME. Para incluir a previsão, escolha **Cidade do clima** nas configurações. ⚙️
 
 Com **Lista de tarefas** ⚙️, você pode manter até 50 itens abaixo da agenda. Marque o que terminou, apague um item ou use **Limpar feitas**. Desligar a lista oculta as tarefas e preserva o conteúdo.
+
+O reloginho marca um **lembrete**: em 1 hora, amanhã às 9h ou no horário que você digitar. O aviso aparece mesmo no modo foco. Com a tela bloqueada ou o computador desligado, ele espera você voltar.
 
 ### Uso do computador
 
@@ -135,10 +150,13 @@ A tecla `Super` abre a visão geral das janelas. Se preferir, ela pode abrir o l
 
 ## Personalizar
 
-Em **Configurações da barra**, ajuste a altura, o tamanho dos ícones, a posição dos apps e a opacidade. Se ativar **Ocultar automaticamente**, encoste o ponteiro na borda inferior para revelar a barra.
+As opções ficam em cinco páginas: **Barra**, **Janelas**, **Dia a dia**, **Sistema** e **Sobre**. A lupa procura em todas.
+
+Na página **Barra**, ajuste a altura, o tamanho dos ícones, a posição dos apps e a opacidade. Se ativar **Ocultar automaticamente**, encoste o ponteiro na borda inferior para revelar a barra.
 
 - **Cores.** A barra e os menus acompanham o papel de parede e o modo claro ou escuro. Você também pode escolher uma cor fixa ou aplicar a cor de destaque mais próxima do GNOME aos botões e seleções dos apps.
 - **Notificações.** Abra **Ver um exemplo** para comparar tamanhos enquanto ajusta.
+- **Cópia das configurações.** Em **Sobre**, guarde as opções, os perfis, as tarefas e as mesas salvas num arquivo e carregue em outro computador. O arquivo não tem criptografia. A nota rápida e os itens fixados não vão junto.
 - **Fonte.** Escolha entre a fonte do sistema e o Google Sans Flex.
 - **Tela de bloqueio** ⚙️. A partir do próximo bloqueio, o papel de parede fica nítido e o relógio acompanha o visual da barra.
 
@@ -181,7 +199,8 @@ A barra não envia nada enquanto você digita. Para saber se há versão nova, e
 | --- | --- |
 | Histórico de cópias | Só na memória; some ao sair da sessão. O que os gerenciadores de senha marcam como secreto fica de fora |
 | Itens fixados | `~/.local/share/chromeos-shelf/fixados.json` |
-| Tarefas e emojis recentes | Nas configurações do GNOME (GSettings), nas chaves `tasks` e `recent-emojis` |
+| Tarefas e emojis recentes | Nas configurações do GNOME (GSettings), nas chaves `task-items` e `recent-emojis` |
+| Mesas salvas | Nas configurações do GNOME, na chave `saved-desks`, só com o nome da mesa, os apps e a posição das janelas |
 | Nota rápida | `~/.local/share/chromeos-shelf/nota.txt` |
 | Apps a reabrir | `~/.local/state/chromeos-shelf/sessao.json`, só com o nome dos apps e a posição das janelas |
 | Texto lido da tela | A leitura é feita no seu computador, com o Tesseract |

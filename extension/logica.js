@@ -385,6 +385,25 @@ export function nomeDeMesaNova(nomes) {
     return tr('Mesa {}', n);
 }
 
+// As mesas salvas, sem o que estiver estragado.
+export function lerMesasSalvas(texto) {
+    let dados;
+    try {
+        dados = JSON.parse(texto);
+    } catch {
+        return [];
+    }
+    if (!Array.isArray(dados))
+        return [];
+    return dados.filter(m => typeof m?.nome === 'string' && m.nome)
+        .map(m => ({nome: m.nome, janelas: lerSessao(JSON.stringify({janelas: m.janelas}))}))
+        .filter(m => m.janelas.length);
+}
+
+// Salvar de novo com o mesmo nome atualiza; a mais antiga sai quando passa do limite.
+export const comMesaSalva = (salvas, nova, maximo) =>
+    [...salvas.filter(m => m.nome !== nova.nome), nova].slice(-maximo);
+
 // ---- Programas parados ----
 
 // Ocioso, um programa que espera pedidos gasta uns 2% de um núcleo; trabalhando, passa de 100%.
@@ -486,6 +505,32 @@ export function quandoComeca({date, end}, agora) {
     const oDiaTodo = date.getTime() === meiaNoite(date).getTime() && end - date >= 23 * 3600 * 1000;
     return oDiaTodo ? tr('{}, o dia todo', nome)
         : `${nome}, ${date.toLocaleTimeString(LOCAL, {hour: emPortugues ? '2-digit' : 'numeric', minute: '2-digit'})}`;
+}
+
+// '14:30', '14h', '9' ou '2:30 pm'. Se já passou, é amanhã.
+export function lerHorario(texto, agora) {
+    const partes = /^(\d{1,2})(?:\s*[h:]\s*(\d{2})?)?\s*([ap]m)?$/i.exec(texto.trim());
+    if (!partes)
+        return null;
+    let hora = Number(partes[1]);
+    const minuto = Number(partes[2] ?? 0);
+    const metade = partes[3]?.toLowerCase();
+    if (metade && (hora < 1 || hora > 12))
+        return null;
+    if (metade)
+        hora = hora % 12 + (metade === 'pm' ? 12 : 0);
+    if (hora > 23 || minuto > 59)
+        return null;
+    const em = dias => new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() + dias, hora, minuto);
+    return em(0) > agora ? em(0) : em(1);
+}
+
+export function quandoLembra(quando, agora) {
+    const hora = quando.toLocaleTimeString(LOCAL, {hour: emPortugues ? '2-digit' : 'numeric', minute: '2-digit'});
+    const dias = Math.round((meiaNoite(quando) - meiaNoite(agora)) / 86400000);
+    const dia = {0: tr('Hoje'), 1: tr('Amanhã'), '-1': tr('Ontem')}[dias] ??
+        quando.toLocaleDateString(LOCAL, {day: 'numeric', month: 'short'});
+    return `${dia}, ${hora}`;
 }
 
 const semAcento = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();

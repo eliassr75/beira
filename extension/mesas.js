@@ -1,21 +1,24 @@
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
+import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 
-import {mudarNomeDaMesa, nomeDaMesa, nomeDeMesaNova} from './logica.js';
+import {comMesaSalva, lerMesasSalvas, listaDeNomes, mudarNomeDaMesa, nomeDaMesa, nomeDeMesaNova} from './logica.js';
 import {tr} from './textos.js';
 
 const PAPEL = 'chromeos-mesas';
 const MAXIMO = 8;
+const SALVAS = 12;
 
 // Áreas de trabalho com nome, num botão ao lado do launcher. Para uma mesa vazia
 // não sumir com o nome, elas passam a ser fixas; desligar devolve como era.
 export class Mesas {
-    constructor(settings, aoMudar) {
+    constructor(settings, reabridor, aoMudar) {
         this._settings = settings;
+        this._reabridor = reabridor;
         this._aoMudar = aoMudar;
         this._botao = null;
         this._editando = -1;
@@ -94,6 +97,10 @@ export class Mesas {
             style_class: 'chromeos-mesas', orientation: Clutter.Orientation.VERTICAL,
         });
         this._botao.menu.box.add_child(this._lista);
+        this._salvas = new St.BoxLayout({
+            style_class: 'chromeos-mesas chromeos-mesas-salvas', orientation: Clutter.Orientation.VERTICAL,
+        });
+        this._botao.menu.box.add_child(this._salvas);
         this._botao.menu.connect('open-state-changed', (_m, aberto) => {
             this._editando = -1;
             if (aberto)
@@ -103,6 +110,7 @@ export class Mesas {
         global.workspace_manager.connectObject(
             'active-workspace-changed', () => this._mostrar(),
             'notify::n-workspaces', () => this._mostrar(), this);
+        this._settings.connectObject('changed::saved-desks', () => this._botao.menu.isOpen && this._listarSalvas(), this._botao);
         this._wm.connectObject('changed::workspace-names', () => this._mostrar(), this);
         this._mostrar();
         this._aoMudar();
@@ -139,12 +147,89 @@ export class Mesas {
             campo.grab_key_focus();
             campo.clutter_text.set_selection(0, -1);
         }
+        this._listarSalvas();
     }
 
-    _opcao(icone, texto) {
+    // ---- Mesas salvas ----
+
+    get _guardadas() {
+        return lerMesasSalvas(this._settings.get_string('saved-desks'));
+    }
+
+    _guardar(salvas) {
+        this._settings.set_string('saved-desks', JSON.stringify(salvas));
+    }
+
+    get _janelasDaMesa() {
+        return this._reabridor.abertas().filter(j => j.get_workspace()?.index() === this._atual);
+    }
+
+    _listarSalvas() {
+        this._salvas.destroy_all_children();
+        const salvas = this._guardadas;
+        const nome = this._nomes[this._atual];
+        const temJanelas = this._janelasDaMesa.length > 0;
+        this._salvas.visible = temJanelas || salvas.length > 0;
+        if (temJanelas) {
+            const texto = salvas.some(m => m.nome === nome) ? tr('Atualizar “{}” salva', nome) : tr('Salvar “{}”', nome);
+            const salvar = this._opcao('document-save-symbolic', texto);
+            salvar.connect('clicked', () => this._salvar());
+            this._salvas.add_child(salvar);
+        }
+        if (!salvas.length)
+            return;
+        this._salvas.add_child(new St.Label({style_class: 'chromeos-mesas-titulo', text: tr('Mesas salvas')}));
+        const sistema = Shell.AppSystem.get_default();
+        for (const mesa of salvas) {
+            const apps = [...new Set(mesa.janelas.map(j => j.app))].map(id => sistema.lookup_app(id)?.get_name()).filter(n => n);
+            const linha = new St.BoxLayout({style_class: 'chromeos-tote-item', x_expand: true});
+            const abrir = this._opcao('document-open-recent-symbolic', mesa.nome, listaDeNomes(apps, 2));
+            abrir.connect('clicked', () => this._abrirSalva(mesa).catch(e => console.error(e)));
+            linha.add_child(abrir);
+            linha.add_child(this._acao('user-trash-symbolic', tr('Esquecer {}', mesa.nome),
+                () => this._guardar(this._guardadas.filter(m => m.nome !== mesa.nome))));
+            this._salvas.add_child(linha);
+        }
+    }
+
+    _salvar() {
+        const janelas = this._reabridor.medir(this._janelasDaMesa).map(j => ({...j, mesa: 0}));
+        if (janelas.length)
+            this._guardar(comMesaSalva(this._guardadas, {nome: this._nomes[this._atual], janelas}, SALVAS));
+    }
+
+    // Se a mesa com esse nome ainda existe, só completa o que falta nela.
+    async _abrirSalva({nome, janelas}) {
+        this._botao.menu.close();
+        if (this._reabridor.vagas.length) {
+            Main.notify(tr('Outros apps ainda estão abrindo'), tr('Espere um pouco e tente de novo.'));
+            return;
+        }
+        let i = this._nomes.indexOf(nome);
+        if (i < 0) {
+            if (this._quantas >= MAXIMO) {
+                Main.notify(tr('Não cabe mais uma mesa'), tr('Remova uma das {} e tente de novo.', MAXIMO));
+                return;
+            }
+            const nomes = this._nomes;
+            i = nomes.length;
+            global.workspace_manager.append_new_workspace(false, global.get_current_time());
+            this._gravar([...nomes, nome]);
+        }
+        global.workspace_manager.get_workspace_by_index(i).activate(global.get_current_time());
+        await this._reabridor.abrirMesa(janelas, i);
+    }
+
+    _opcao(icone, texto, detalhe = '') {
         const caixa = new St.BoxLayout({style_class: 'chromeos-tote-linha', x_expand: true});
         caixa.add_child(new St.Icon({icon_name: icone, icon_size: 16, y_align: Clutter.ActorAlign.CENTER}));
-        caixa.add_child(new St.Label({text: texto, y_align: Clutter.ActorAlign.CENTER, x_expand: true}));
+        const textos = new St.BoxLayout({
+            orientation: Clutter.Orientation.VERTICAL, y_align: Clutter.ActorAlign.CENTER, x_expand: true,
+        });
+        textos.add_child(new St.Label({text: texto}));
+        if (detalhe)
+            textos.add_child(new St.Label({style_class: 'chromeos-painel-detalhe', text: detalhe}));
+        caixa.add_child(textos);
         return new St.Button({
             style_class: 'chromeos-tote-arquivo', child: caixa, can_focus: true, x_expand: true,
             accessible_name: texto,

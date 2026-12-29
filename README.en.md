@@ -1,8 +1,10 @@
 # Beira
 
-**Ubuntu’s dock and top bar together at the bottom of your screen.**
+**A simpler way to use Ubuntu, with everything along the bottom edge of your screen.**
 
-Beira is a GNOME extension inspired by ChromeOS. Launch apps and find files on the left, manage windows in the center, and click the clock on the right to check your calendar and tick off tasks. *Beira* means “edge” in Portuguese.
+Beira started as a ChromeOS-style dock and now brings together what you use all day: opening and finding things, arranging windows, copying and capturing, remembering tasks, and looking after memory and battery. It's a GNOME extension, and anything that changes your routine stays off until you choose it. *Beira* means “edge” in Portuguese.
+
+**Light:** with default options, it added about 10 MB of memory to GNOME in our tests. With almost everything on, 12 MB.
 
 Ubuntu 26.04 · GNOME 50 · English and Portuguese · Per-user installation
 
@@ -50,7 +52,9 @@ The welcome screen introduces the main options. To revisit them, right-click an 
 | Copy a line from a video | Install the text reader in settings, then select the area with `Super+Shift+T`. ⚙️ |
 | Silence notifications while working | Open quick settings and choose a 25-minute focus session. |
 | Find out which app is using memory | Turn on **Computer usage** and click its shelf icon. ⚙️ |
-| Remember something for later | Enable **Task list** and click the date. ⚙️ |
+| Remember something at the right time | Enable **Task list**, click the date and use the task's alarm icon. ⚙️ |
+| Get back to work with the same apps | Enable **Named desks** and save the desk. ⚙️ |
+| Present without interruptions | Open quick settings and turn on the **Presentation** profile. |
 
 ### Launcher and search
 
@@ -75,6 +79,7 @@ The shelf shows favorites and running apps. Drag favorites to reorder them. Clic
 - **Continue where you left off:** when you log in, offers to reopen your apps in the same place.
 - **Multiple monitors:** the shelf appears on all of them.
 - **Named desks** ⚙️: create, rename and switch workspaces next to the launcher. Empty desks stay available.
+- **Saved desks** ⚙️: save a desk and reopen the same apps in the same places. What comes back inside each app is up to that app.
 - **Screen corners** ⚙️: each corner can show the windows, the desktop or the launcher.
 
 | Previews | Snapping |
@@ -96,6 +101,14 @@ The shelf shows favorites and running apps. Drag favorites to reorder them. Clic
 
 ### Quick settings
 
+- **Profiles:** change several options at once and restore them when you turn the profile off. Choose what each one changes in **Shelf settings → System**.
+
+  | Profile | What it changes by default |
+  | --- | --- |
+  | Work | Silences notifications and hides unread counts |
+  | Battery | Saves power and turns off animations |
+  | Presentation | Silences notifications, keeps the screen on and hides the shelf |
+
 - **Focus mode:** silences notifications for 25 or 50 minutes and shows the time in the shelf.
 - **Battery saver** ⚙️: turns on power saver at the level you choose, and the previous mode returns when you plug in the charger.
 - **Keep awake:** keeps the screen on for a while, or until you turn it off.
@@ -109,6 +122,8 @@ The shelf shows favorites and running apps. Drag favorites to reorder them. Clic
 Click the date to see events from GNOME Online Accounts. To add the forecast, choose a city in settings. ⚙️
 
 Enable **Task list** ⚙️ to keep up to 50 items below your calendar. Check off a task, delete one item or choose **Clear completed**. Turning the list off hides your tasks and keeps their contents.
+
+The alarm icon sets a **reminder**: in 1 hour, tomorrow at 9, or at a time you type. It shows up even in focus mode. If the screen is locked or the computer is off, it waits for you to come back.
 
 ### Computer usage
 
@@ -137,10 +152,13 @@ The `Super` key opens the window overview. If you prefer, it can open the launch
 
 ## Customize
 
-In **Shelf settings**, adjust the shelf height, icon size, app position and opacity. If you enable auto-hide, move the pointer to the bottom edge to reveal the shelf.
+Options are on five pages: **Shelf**, **Windows**, **Everyday**, **System** and **About**. The search icon covers all of them.
+
+On the **Shelf** page, adjust the shelf height, icon size, app position and opacity. If you enable auto-hide, move the pointer to the bottom edge to reveal the shelf.
 
 - **Colors.** The shelf and menus follow your wallpaper and light or dark mode. You can also pick a fixed color or apply the closest GNOME accent color to buttons and selections in apps.
 - **Notifications.** Open a sample notification to compare sizes as you adjust them.
+- **Settings backup.** In **About**, save your options, profiles, tasks and saved desks to a file and load it on another computer. The file isn't encrypted. The quick note and pinned items aren't included.
 - **Font.** Choose between your system font and Google Sans Flex.
 - **Lock screen** ⚙️. The next time you lock the screen, the wallpaper stays sharp and the clock matches the shelf.
 
@@ -183,7 +201,8 @@ The shelf sends nothing while you type. To find out about new versions, it downl
 | --- | --- |
 | Clipboard history | Only in memory; it is gone when you log out. Anything password managers mark as secret is left out |
 | Pinned items | `~/.local/share/chromeos-shelf/fixados.json` |
-| Tasks and recent emoji | In GNOME settings (GSettings), under `tasks` and `recent-emojis` |
+| Tasks and recent emoji | In GNOME settings (GSettings), under `task-items` and `recent-emojis` |
+| Saved desks | In GNOME settings, under `saved-desks`, with only the desk name, the apps and the window positions |
 | Quick note | `~/.local/share/chromeos-shelf/nota.txt` |
 | Apps to reopen | `~/.local/state/chromeos-shelf/sessao.json`, with only the app names and window positions |
 | Text read from the screen | Read on your computer, with Tesseract |

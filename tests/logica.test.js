@@ -1,4 +1,4 @@
-import {combina, teclasDoAtalho, atalhoPrincipal, arrumarTexto, dentroDoHorario, segundosDeCpu, passoDaOciosidade, tempoLegivel, horaLegivel, temperaturaDaLuz, intensidadeDaLuz, pesquisaNaWeb, enderecoDeSite, proximosEventos, quandoComeca, lerSessao, emFracao, deFracao, appsParaReabrir, tomarVaga, listaDeNomes, nomeDaMesa, mudarNomeDaMesa, nomeDeMesaNova, lerMemoria, lerCpu, usoDaCpu, apertoDeMemoria, passoDoAviso, unidadeDoProcesso, somarPorApp, tamanhoLegivel, formatos, retanguloDaCelula, celulaLivre, minutosRestantes, textoDoContador, buscarEmojis, comRecente, lerFixados, comNovoItem, resumoDoTexto, acaoDoClique, corDaBarra, tamanhoDoIcone, textoSobre, emLinhas, haQuanto, miniatura, previasQueCabem, gradeDeJanelas, esperaDaProcura, passoDaBateria} from '../extension/logica.js';
+import {lerHorario, quandoLembra, lerMesasSalvas, comMesaSalva, combina, teclasDoAtalho, atalhoPrincipal, arrumarTexto, dentroDoHorario, segundosDeCpu, passoDaOciosidade, tempoLegivel, horaLegivel, temperaturaDaLuz, intensidadeDaLuz, pesquisaNaWeb, enderecoDeSite, proximosEventos, quandoComeca, lerSessao, emFracao, deFracao, appsParaReabrir, tomarVaga, listaDeNomes, nomeDaMesa, mudarNomeDaMesa, nomeDeMesaNova, lerMemoria, lerCpu, usoDaCpu, apertoDeMemoria, passoDoAviso, unidadeDoProcesso, somarPorApp, tamanhoLegivel, formatos, retanguloDaCelula, celulaLivre, minutosRestantes, textoDoContador, buscarEmojis, comRecente, lerFixados, comNovoItem, resumoDoTexto, acaoDoClique, corDaBarra, tamanhoDoIcone, textoSobre, emLinhas, haQuanto, miniatura, previasQueCabem, gradeDeJanelas, esperaDaProcura, passoDaBateria} from '../extension/logica.js';
 let falhas = 0;
 function igual(nome, obtido, esperado) {
     const ok = obtido === esperado;
@@ -202,6 +202,19 @@ for (const [texto, uri] of [['github.com', 'https://github.com'], ['www.gov.br/p
     const achados = proximosEventos(lista, agora, 7, 3);
     igual('proximos: de amanha em diante, em ordem', achados.map(e => e.summary).join(), 'a,b,c');
     igual('quando comeca', achados.map(e => quandoComeca(e, agora)).join(' / '), 'Amanhã, o dia todo / Amanhã, 14:00 / Quarta-feira, 30, 09:00');
+}
+
+{
+    const agora = new Date(2026, 11, 28, 14, 0);
+    const ler = t => { const d = lerHorario(t, agora); return d ? `${d.getDate()} ${d.getHours()}:${d.getMinutes()}` : null; };
+    for (const [texto, esperado] of [['14:30', '28 14:30'], ['14:00', '29 14:0'], ['9', '29 9:0'], ['15h', '28 15:0'], ['15h05', '28 15:5'], [' 2:30 pm ', '28 14:30'],
+        ['12 am', '29 0:0'], ['12pm', '29 12:0'], ['24:00', null], ['10:75', null], ['13 pm', null], ['0 am', null], ['', null], ['amanha', null], ['1:2', null]])
+        igual(`horario "${texto}"`, ler(texto), esperado);
+    igual('quando lembra', [new Date(2026, 11, 28, 18, 5), new Date(2026, 11, 29, 9), new Date(2026, 11, 27, 9), new Date(2027, 0, 3, 9)].map(d => quandoLembra(d, agora)).join(' / '), 'Hoje, 18:05 / Amanhã, 09:00 / Ontem, 09:00 / 3 de jan., 09:00');
+    igual('mesas salvas: estragado sai', lerMesasSalvas(JSON.stringify([{nome: 'A', janelas: [umaJanela, {app: 1}]}, {nome: '', janelas: [umaJanela]}, {nome: 'B', janelas: []}, null])).map(m => m.nome + m.janelas.length).join(), 'A1');
+    igual('mesas salvas: texto quebrado', [lerMesasSalvas('{'), lerMesasSalvas('{}'), lerMesasSalvas('null')].map(l => l.length).join(), '0,0,0');
+    const m = nome => ({nome});
+    igual('salvar de novo atualiza, e ha limite', [comMesaSalva([m('a'), m('b')], m('a'), 3), comMesaSalva([m('a'), m('b'), m('c')], m('d'), 3)].map(l => l.map(x => x.nome).join('')).join(), 'ba,bcd');
 }
 
 if (falhas) imports.system.exit(1);

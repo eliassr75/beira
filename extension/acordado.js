@@ -68,6 +68,10 @@ export class Acordado {
         this._indicador = null;
     }
 
+    get ligado() {
+        return fim > 0;
+    }
+
     alternar() {
         if (fim)
             this.parar();

@@ -34,6 +34,7 @@ import {Nota} from './nota.js';
 import {Ociosos} from './ociosos.js';
 import {Papel} from './papel.js';
 import {Pastas} from './pastas.js';
+import {Perfis} from './perfis.js';
 import {Previas} from './previas.js';
 import {Programas} from './programas.js';
 import {Reabridor} from './reabrir.js';
@@ -154,16 +155,17 @@ export default class ChromeosShelfExtension extends Extension {
         this._servicos.enable();
         this._programas = new Programas(this._settings, {
             aoMudar: () => this._shelf.organizar(),
-            escolher: () => {
-                this._settings.set_string('preferences-at', 'programas');
-                this.openPreferences();
-            },
+            escolher: () => this._abrirEm('programas'),
         });
         this._programas.enable();
         this._ociosos = new Ociosos(this._settings);
         this._ociosos.enable();
         this._acordado = new Acordado();
         this._acordado.enable();
+        this._perfis = new Perfis(this._settings, {
+            foco: this._foco, acordado: this._acordado, escolher: () => this._abrirEm('perfis'),
+        });
+        this._perfis.enable();
         this._luz = new Luz();
         this._luz.enable();
         this._volumes = new Volumes();
@@ -187,7 +189,7 @@ export default class ChromeosShelfExtension extends Extension {
         // </github>
         this._papel = new Papel(this._settings, this.dir, aoMudarTom);
         this._papel.enable();
-        this._mesas = new Mesas(this._settings, () => this._shelf.organizar());
+        this._mesas = new Mesas(this._settings, this._reabridor, () => this._shelf.organizar());
         this._mesas.enable();
         this._celular = new Celular(this._settings, () => this._shelf.organizar());
         this._celular.enable();
@@ -224,6 +226,12 @@ export default class ChromeosShelfExtension extends Extension {
         dash._adjustIconSize = () => {};
     }
 
+    // As configurações, já na parte pedida.
+    _abrirEm(parte) {
+        this._settings.set_string('preferences-at', parte);
+        this.openPreferences();
+    }
+
     // O GNOME não abre a segunda janela de configurações: traz a que já existe.
     openPreferences() {
         const aberta = global.display.list_all_windows().find(j =>
@@ -249,6 +257,9 @@ export default class ChromeosShelfExtension extends Extension {
 
     _desligarBarra() {
         this._ligada = false;
+        // Antes do foco e do não dormir, que ele pode ter mudado.
+        this._perfis.disable();
+        this._perfis = null;
         this._retomar.disable();
         this._retomar = null;
         this._reabridor.disable();

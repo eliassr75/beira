@@ -8,7 +8,9 @@ import GWeather from 'gi://GWeather?version=4.0';
 
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
+import {copiar, lerCopia, restaurar} from './copia.js';
 import {Extras} from './extras.js';
+import {ACOES, PERFIS} from './listaperfis.js';
 import {emPortugues, tr} from './textos.js';
 
 const GSCONNECT = 'gsconnect@andyholmes.github.io';
@@ -20,37 +22,52 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
         const settings = this.getSettings();
         window._settings = settings;
-        window.set_default_size(640, 720);
+        window.set_default_size(720, 760);
+        window.search_enabled = true;
 
         this._extras = new Extras(this);
-        const page = new Adw.PreferencesPage();
-        this._extras.inicio().forEach(grupo => page.add(grupo));
-        page.add(this._tamanho(settings));
-        page.add(this._comportamento(settings));
-        page.add(this._janelas(settings));
-        page.add(this._cantos(settings));
-        page.add(this._calendario(settings, window));
         const servicos = this._servicos(settings, window);
-        page.add(servicos);
-        page.add(this._bateria(settings));
-        page.add(this._celular(settings));
-        page.add(this._texto(settings));
-        page.add(this._notificacoes(settings));
-        page.add(this._aparencia(settings));
-        page.add(this._versao(settings, window));
-        this._extras.final(window).forEach(grupo => page.add(grupo));
-        window.add(page);
+        const perfis = this._perfis(settings);
+        const paginas = [
+            [tr('Barra'), 'user-desktop-symbolic', [
+                ...this._extras.inicio(), this._tamanho(settings), this._cores(settings), this._launcher(settings),
+            ]],
+            [tr('Janelas'), 'focus-windows-symbolic', [
+                this._janelas(settings), this._encaixe(settings), this._mesas(settings), this._cantos(settings),
+            ]],
+            [tr('Dia a dia'), 'x-office-calendar-symbolic', [
+                this._copias(settings), this._texto(settings), this._calendario(settings, window),
+                this._notificacoes(settings), this._celular(settings),
+            ]],
+            [tr('Sistema'), 'computer-symbolic', [
+                perfis, this._desempenho(settings), this._bateria(settings), servicos,
+                // <github>
+                this._visual(settings),
+                // </github>
+            ]],
+            [tr('Sobre'), 'help-about-symbolic', [
+                this._copia(settings, window), this._versao(settings, window), ...this._extras.final(window),
+            ]],
+        ].map(([title, icon_name, grupos]) => {
+            const pagina = new Adw.PreferencesPage({title, icon_name});
+            grupos.forEach(grupo => pagina.add(grupo));
+            window.add(pagina);
+            return pagina;
+        });
 
-        // Quem vem da lista de programas da barra cai direto nessa parte.
+        // Quem vem de um menu da barra cai direto na parte dele.
+        const partes = {programas: servicos, perfis};
         const irPara = () => {
-            if (settings.get_string('preferences-at') !== 'programas')
+            const grupo = partes[settings.get_string('preferences-at')];
+            if (!grupo)
                 return;
             settings.reset('preferences-at');
+            window.visible_page = paginas.find(pagina => grupo.is_ancestor(pagina));
             // Só depois que a janela tem tamanho dá para saber onde o grupo está.
             GLib.timeout_add_once(GLib.PRIORITY_DEFAULT, 250, () => {
-                const rolagem = servicos.get_ancestor(Gtk.ScrolledWindow);
-                const [certo, area] = rolagem ? servicos.compute_bounds(rolagem) : [false];
-                servicos.child_focus(Gtk.DirectionType.TAB_FORWARD);
+                const rolagem = grupo.get_ancestor(Gtk.ScrolledWindow);
+                const [certo, area] = rolagem ? grupo.compute_bounds(rolagem) : [false];
+                grupo.child_focus(Gtk.DirectionType.TAB_FORWARD);
                 if (certo)
                     rolagem.vadjustment.value += area.get_y() - 12;
             });
@@ -59,124 +76,185 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
         window.connect('map', irPara);
     }
 
+    _chave(settings, chave, title, subtitle) {
+        const linha = new Adw.SwitchRow({title, subtitle});
+        settings.bind(chave, linha, 'active', LIGADO);
+        return linha;
+    }
+
     _tamanho(settings) {
-        const group = new Adw.PreferencesGroup({title: tr('Tamanho')});
+        const group = new Adw.PreferencesGroup({title: tr('Tamanho e posição')});
         group.add(this._numero(settings, 'shelf-height', tr('Altura da barra'), tr('Em pixels'), 36, 72, 2));
         group.add(this._numero(settings, 'icon-size', tr('Tamanho dos ícones'), tr('Em pixels'), 20, 48, 2));
+        group.add(this._escolha(settings, 'apps-position', tr('Posição dos apps'), [tr('Centro'), tr('Esquerda')]));
+        group.add(this._chave(settings, 'autohide', tr('Ocultar automaticamente'),
+            tr('Some quando uma janela passa por cima. Encoste o mouse na borda de baixo para ver a barra.')));
+        group.add(this._chave(settings, 'all-monitors', tr('Barra em todos os monitores'),
+            tr('Nos outros monitores, ela mostra o launcher, os apps e a hora.')));
         return group;
     }
 
-    _comportamento(settings) {
-        const group = new Adw.PreferencesGroup({title: tr('Comportamento')});
-        const ocultar = new Adw.SwitchRow({
-            title: tr('Ocultar automaticamente'),
-            subtitle: tr('Some quando uma janela passa por cima. Encoste o mouse na borda de baixo para ver a barra.'),
-        });
-        settings.bind('autohide', ocultar, 'active', LIGADO);
-        group.add(ocultar);
-
-        const monitores = new Adw.SwitchRow({
-            title: tr('Barra em todos os monitores'),
-            subtitle: tr('Nos outros monitores, ela mostra o launcher, os apps e a hora.'),
-        });
-        settings.bind('all-monitors', monitores, 'active', LIGADO);
-        group.add(monitores);
-
-        const teclaSuper = new Adw.SwitchRow({
-            title: tr('Tecla Super abre o launcher'),
-            subtitle: tr('Desligada, a tecla abre a visão geral das janelas.'),
-        });
-        settings.bind('super-launcher', teclaSuper, 'active', LIGADO);
-        group.add(teclaSuper);
-
-        const arquivos = new Adw.SwitchRow({
-            title: tr('Arquivos na busca do launcher'),
-            subtitle: tr('Mostra arquivos pelo nome, junto com os apps.'),
-        });
-        settings.bind('launcher-files', arquivos, 'active', LIGADO);
-        group.add(arquivos);
-
+    _launcher(settings) {
+        const group = new Adw.PreferencesGroup({title: tr('Launcher')});
+        group.add(this._chave(settings, 'super-launcher', tr('Tecla Super abre o launcher'),
+            tr('Desligada, a tecla abre a visão geral das janelas.')));
+        group.add(this._chave(settings, 'launcher-files', tr('Arquivos na busca do launcher'),
+            tr('Mostra arquivos pelo nome, junto com os apps.')));
         const web = this._escolha(settings, 'web-search', tr('Pesquisa na web'),
             ['Google', 'DuckDuckGo', 'Bing', tr('Não pesquisar')]);
         web.subtitle = tr('Onde o launcher pesquisa. Nada é enviado enquanto você digita.');
         group.add(web);
+        return group;
+    }
 
-        const previas = new Adw.SwitchRow({
-            title: tr('Prévias das janelas'),
-            subtitle: tr('Mostra miniaturas ao passar o mouse no ícone de um app aberto.'),
-        });
-        settings.bind('window-previews', previas, 'active', LIGADO);
-        group.add(previas);
-
-        const selos = new Adw.SwitchRow({
-            title: tr('Contador de não lidas'),
-            subtitle: tr('Mostra o número no ícone dos apps que o informam.'),
-        });
-        settings.bind('unread-badges', selos, 'active', LIGADO);
-        group.add(selos);
-
-        const alternar = new Adw.SwitchRow({
-            title: tr('Miniaturas no Alt+Tab'),
-            subtitle: tr('Mostra as janelas abertas em tamanho maior, com o visual da barra.'),
-        });
-        settings.bind('window-switcher', alternar, 'active', LIGADO);
-        group.add(alternar);
-
-        const memoria = new Adw.SwitchRow({
-            title: tr('Aviso de memória'),
-            subtitle: tr('Avisa antes de o computador travar e oferece fechar o app que mais pesa.'),
-        });
-        settings.bind('memory-warning', memoria, 'active', LIGADO);
-        group.add(memoria);
-
-        const recursos = new Adw.SwitchRow({
-            title: tr('Uso do computador'),
-            subtitle: tr('Mostra um ícone na barra com a memória, o processador e os apps que mais pesam.'),
-        });
-        settings.bind('resource-monitor', recursos, 'active', LIGADO);
-        group.add(recursos);
-
-        const tote = new Adw.SwitchRow({
-            title: tr('Downloads e capturas'),
-            subtitle: tr('Mostra um botão ao lado da data para capturar ou gravar a tela e achar os arquivos recentes.'),
-        });
-        settings.bind('tote', tote, 'active', LIGADO);
-        group.add(tote);
-
-        const captura = new Adw.SwitchRow({
-            title: tr('Miniatura da captura'),
-            subtitle: tr('Depois de capturar a tela, mostra a imagem no canto para abrir, copiar o texto ou apagar.'),
-        });
-        settings.bind('capture-thumbnail', captura, 'active', LIGADO);
-        group.add(captura);
-
-        const historico = new Adw.SwitchRow({
-            title: tr('Histórico de cópias e emojis'),
-            subtitle: tr('Super+V mostra os últimos 20 itens copiados e os emojis. Só os itens fixados são gravados em disco.'),
-        });
-        settings.bind('clipboard-history', historico, 'active', LIGADO);
-        group.add(historico);
-
-        const nota = new Adw.SwitchRow({
-            title: tr('Nota rápida'),
-            subtitle: tr('Mostra na barra um bloquinho que salva sozinho. Super+Shift+N também abre.'),
-        });
-        settings.bind('quick-note', nota, 'active', LIGADO);
-        group.add(nota);
-
-        const mesas = new Adw.SwitchRow({
-            title: tr('Mesas com nome'),
-            subtitle: tr('Mostra ao lado do launcher a área de trabalho atual, para trocar, criar e dar nome. As mesas vazias deixam de sumir sozinhas.'),
-        });
-        settings.bind('named-desks', mesas, 'active', LIGADO);
-        group.add(mesas);
-
+    _janelas(settings) {
+        const group = new Adw.PreferencesGroup({title: tr('Janelas')});
+        group.add(this._chave(settings, 'window-previews', tr('Prévias das janelas'),
+            tr('Mostra miniaturas ao passar o mouse no ícone de um app aberto.')));
+        group.add(this._chave(settings, 'window-switcher', tr('Miniaturas no Alt+Tab'),
+            tr('Mostra as janelas abertas em tamanho maior, com o visual da barra.')));
         const retomar = this._escolha(settings, 'resume-apps', tr('Continuar de onde parou'),
             [tr('Perguntar ao entrar'), tr('Reabrir sempre'), tr('Não reabrir')]);
         retomar.subtitle = tr('Reabre os apps que estavam abertos, no mesmo lugar.');
         group.add(retomar);
-        group.add(this._escolha(settings, 'apps-position', tr('Posição dos apps'), [tr('Centro'), tr('Esquerda')]));
         return group;
+    }
+
+    _mesas(settings) {
+        const group = new Adw.PreferencesGroup({title: tr('Mesas')});
+        group.add(this._chave(settings, 'named-desks', tr('Mesas com nome'),
+            tr('Mostra ao lado do launcher a área de trabalho atual, para trocar, dar nome, salvar e abrir de novo com os mesmos apps. As mesas vazias deixam de sumir sozinhas.')));
+        return group;
+    }
+
+    _copias(settings) {
+        const group = new Adw.PreferencesGroup({title: tr('Copiar, capturar e anotar')});
+        group.add(this._chave(settings, 'tote', tr('Downloads e capturas'),
+            tr('Mostra um botão ao lado da data para capturar ou gravar a tela e achar os arquivos recentes.')));
+        group.add(this._chave(settings, 'capture-thumbnail', tr('Miniatura da captura'),
+            tr('Depois de capturar a tela, mostra a imagem no canto para abrir, copiar o texto ou apagar.')));
+        group.add(this._chave(settings, 'clipboard-history', tr('Histórico de cópias e emojis'),
+            tr('Super+V mostra os últimos 20 itens copiados e os emojis. Só os itens fixados são gravados em disco.')));
+        group.add(this._chave(settings, 'quick-note', tr('Nota rápida'),
+            tr('Mostra na barra um bloquinho que salva sozinho. Super+Shift+N também abre.')));
+        return group;
+    }
+
+    _desempenho(settings) {
+        const group = new Adw.PreferencesGroup({title: tr('Desempenho')});
+        group.add(this._chave(settings, 'resource-monitor', tr('Uso do computador'),
+            tr('Mostra um ícone na barra com a memória, o processador e os apps que mais pesam.')));
+        group.add(this._chave(settings, 'memory-warning', tr('Aviso de memória'),
+            tr('Avisa antes de o computador travar e oferece fechar o app que mais pesa.')));
+        return group;
+    }
+
+    // <github>
+    _visual(settings) {
+        const group = new Adw.PreferencesGroup({title: tr('Visual fora da barra')});
+        group.add(this._chave(settings, 'files-style', tr('App Arquivos no visual da Beira'),
+            tr('Cantos arredondados e as cores da barra. Vale depois de sair da sessão e entrar de novo.')));
+        group.add(this._chave(settings, 'lock-screen-style', tr('Tela de bloqueio'),
+            tr('Mostra o papel de parede nítido, com o relógio e a senha no visual da barra. Vale no próximo bloqueio.')));
+        return group;
+    }
+
+    // </github>
+    _perfis(settings) {
+        const group = new Adw.PreferencesGroup({
+            title: tr('Perfis'),
+            description: tr('Ligue um deles nas configurações rápidas. Ao desligar, tudo volta a ser como antes.'),
+        });
+        const ler = () => settings.get_value('profiles').deepUnpack();
+        for (const {id, nome, icone} of PERFIS) {
+            const linha = new Adw.ExpanderRow({title: nome, icon_name: icone});
+            const botoes = ACOES.map(([acao, title]) => {
+                const botao = new Adw.SwitchRow({title});
+                botao.connect('notify::active', () => {
+                    const todos = ler();
+                    const tinha = (todos[id] ?? []).includes(acao);
+                    if (tinha === botao.active)
+                        return;
+                    todos[id] = botao.active ? [...todos[id] ?? [], acao] : todos[id].filter(a => a !== acao);
+                    settings.set_value('profiles', new GLib.Variant('a{sas}', todos));
+                });
+                linha.add_row(botao);
+                return botao;
+            });
+            const mostrar = () => {
+                const escolhas = ler()[id] ?? [];
+                ACOES.forEach(([acao], i) => (botoes[i].active = escolhas.includes(acao)));
+                linha.subtitle = ACOES.filter(([acao]) => escolhas.includes(acao)).map(([, nomeDaAcao]) => nomeDaAcao).join(' · ') ||
+                    tr('Não muda nada');
+            };
+            settings.connect('changed::profiles', mostrar);
+            mostrar();
+            group.add(linha);
+        }
+        return group;
+    }
+
+    _copia(settings, window) {
+        const group = new Adw.PreferencesGroup({title: tr('Suas configurações')});
+        const linha = new Adw.ActionRow({
+            title: tr('Cópia das configurações'),
+            subtitle: tr('Um arquivo com as opções, os perfis, as tarefas e as mesas salvas. A nota rápida e os itens fixados não vão junto.'),
+        });
+        const filtro = new Gtk.FileFilter({name: tr('Cópia da Beira')});
+        filtro.add_pattern('*.json');
+        const avisar = title => window.add_toast(new Adw.Toast({title}));
+        // Com um perfil ligado, as opções estão trocadas por ele.
+        const livre = () => {
+            if (settings.get_string('profile-active'))
+                avisar(tr('Desligue o perfil nas configurações rápidas antes.'));
+            return !settings.get_string('profile-active');
+        };
+        const botao = (label, acao) => {
+            const novo = new Gtk.Button({label, valign: Gtk.Align.CENTER});
+            novo.connect('clicked', () => livre() && acao(new Gtk.FileDialog({initial_name: 'beira.json', default_filter: filtro})));
+            linha.add_suffix(novo);
+        };
+        const aoEscolher = (terminar, usar) => (dialogo, res) => {
+            let arquivo;
+            try {
+                arquivo = dialogo[terminar](res);
+            } catch {
+                // Desistiu de escolher.
+                return;
+            }
+            try {
+                usar(arquivo);
+            } catch (e) {
+                avisar(tr('Não deu certo: {}', e.message));
+            }
+        };
+        botao(tr('Guardar…'), dialogo => dialogo.save(window, null, aoEscolher('save_finish', arquivo => {
+            arquivo.replace_contents(new TextEncoder().encode(copiar(settings, this.metadata['version-name'])),
+                null, false, Gio.FileCreateFlags.PRIVATE, null);
+            avisar(tr('Configurações guardadas'));
+        })));
+        botao(tr('Carregar…'), dialogo => dialogo.open(window, null, aoEscolher('open_finish', arquivo => {
+            const valores = lerCopia(new TextDecoder().decode(arquivo.load_contents(null)[1]), settings);
+            this._confirmarCopia(window, () => {
+                restaurar(settings, valores);
+                avisar(tr('Configurações carregadas'));
+            });
+        })));
+        group.add(linha);
+        return group;
+    }
+
+    _confirmarCopia(window, seguir) {
+        const dialogo = new Adw.AlertDialog({
+            heading: tr('Trocar as configurações?'),
+            body: tr('As opções, os perfis, as tarefas e as mesas salvas de agora dão lugar às do arquivo.'),
+            close_response: 'cancelar',
+        });
+        dialogo.add_response('cancelar', tr('Cancelar'));
+        dialogo.add_response('trocar', tr('Trocar'));
+        dialogo.set_response_appearance('trocar', Adw.ResponseAppearance.DESTRUCTIVE);
+        dialogo.connect('response', (_d, resposta) => resposta === 'trocar' && seguir());
+        dialogo.present(window);
     }
 
     _escolha(settings, chave, titulo, opcoes) {
@@ -246,7 +324,7 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
         return group;
     }
 
-    _janelas(settings) {
+    _encaixe(settings) {
         const group = new Adw.PreferencesGroup({title: tr('Encaixe de janelas')});
         const formatos = new Adw.SwitchRow({
             title: tr('Formatos de encaixe'),
@@ -300,7 +378,7 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
 
         const tarefas = new Adw.SwitchRow({
             title: tr('Lista de tarefas'),
-            subtitle: tr('Fica no menu da data, abaixo dos compromissos.'),
+            subtitle: tr('Fica no menu da data, abaixo dos compromissos. O reloginho marca um lembrete.'),
         });
         settings.bind('task-list', tarefas, 'active', LIGADO);
         group.add(tarefas);
@@ -464,6 +542,8 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
 
     _notificacoes(settings) {
         const group = new Adw.PreferencesGroup({title: tr('Notificações')});
+        group.add(this._chave(settings, 'unread-badges', tr('Contador de não lidas'),
+            tr('Mostra o número no ícone dos apps que o informam.')));
         group.add(this._numero(settings, 'notification-size', tr('Tamanho das notificações'),
             tr('Em porcentagem. 100 é o tamanho original.'), 70, 150, 10));
 
@@ -497,7 +577,7 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
             });
     }
 
-    _aparencia(settings) {
+    _cores(settings) {
         const group = new Adw.PreferencesGroup({title: tr('Aparência')});
         const papel = new Adw.SwitchRow({
             title: tr('Cores do papel de parede'),
@@ -512,20 +592,6 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
         settings.bind('wallpaper-accent', destaque, 'active', LIGADO);
         settings.bind('wallpaper-colors', destaque, 'sensitive', Gio.SettingsBindFlags.GET);
         group.add(destaque);
-        // <github>
-        const arquivos = new Adw.SwitchRow({
-            title: tr('App Arquivos no visual da Beira'),
-            subtitle: tr('Cantos arredondados e as cores da barra. Vale depois de sair da sessão e entrar de novo.'),
-        });
-        settings.bind('files-style', arquivos, 'active', Gio.SettingsBindFlags.DEFAULT);
-        group.add(arquivos);
-        const bloqueio = new Adw.SwitchRow({
-            title: tr('Tela de bloqueio'),
-            subtitle: tr('Mostra o papel de parede nítido, com o relógio e a senha no visual da barra. Vale no próximo bloqueio.'),
-        });
-        settings.bind('lock-screen-style', bloqueio, 'active', Gio.SettingsBindFlags.DEFAULT);
-        group.add(bloqueio);
-        // </github>
         const linha = new Adw.ActionRow({title: tr('Cor da barra')});
         const botao = new Gtk.ColorDialogButton({
             dialog: new Gtk.ColorDialog({title: tr('Cor da barra'), with_alpha: false}),
