@@ -45,6 +45,8 @@ for (const tema of ['dark', 'light']) {
     const accent = t => t.match(/-st-accent-color/g).length;
     igual(`css ${tema}: nada se perde`, accent(tingirCss(original, azul)), accent(original));
 }
+igual('css: classe do papel fica no proprio uiGroup', tingirCss('.beira-fundo-claro #a { color: #e3e2e6; }', azul).startsWith('#uiGroup.beira-fundo-claro #a {'), true);
+igual('css: o degrade vai inteiro', (tingirCss('.a { background-gradient-start: #51b7ff; background-gradient-end: #405de6; background-gradient-direction: vertical; }', azul).match(/gradient/g) ?? []).length, 3);
 igual('destaque mais proximo', [azul, laranja, tom([VERDE, 1]), tom([[200, 25, 60], 1])].map(destaqueDoTom).join(), 'blue,orange,green,red');
 igual('destaque: verde-agua nao vira verde-limao', destaqueDoTom(177), 'teal');
 if (falhas) imports.system.exit(1);

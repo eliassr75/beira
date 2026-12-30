@@ -22,27 +22,9 @@ export class Extras {
         return [];
     }
 
-    // A fonte em uso é a do sistema: a chave mostra e muda essa configuração.
-    aparencia() {
-        const sistema = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
-        const ligada = () => sistema.get_string('font-name').startsWith('Google Sans Flex ');
-        const explicacao = tr('Usa a Google Sans Flex no sistema. Na primeira vez, baixa 4 MB do Google Fonts.');
-        const linha = new Adw.SwitchRow({
-            title: tr('Fonte do ChromeOS'), subtitle: explicacao, active: ligada(),
-        });
-        const mostrar = () => (linha.active = ligada());
-        sistema.connect('changed::font-name', mostrar);
-        linha.connect('notify::active', () => {
-            if (linha.active === ligada())
-                return;
-            linha.sensitive = false;
-            this._ferramenta(['visual.sh', linha.active ? 'fonte' : 'sem-fonte'], erro => {
-                linha.sensitive = true;
-                linha.subtitle = erro === null ? explicacao : tr('Não foi possível trocar a fonte: {}', erro);
-                mostrar();
-            });
-        });
-        return [linha];
+    // Só instala; quem escolhe e aplica é a tela de configurações.
+    baixarVisual(tipo, tema, pronto) {
+        this._ferramenta(['visual.sh', tipo === 'fonte' ? 'baixar-fonte' : 'baixar-icones', tema], pronto);
     }
 
     instalarCelular() {

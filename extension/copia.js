@@ -6,7 +6,8 @@ const FORMATO = 1;
 // O que é do momento ou deste computador: não vai para o arquivo nem muda ao restaurar.
 const DAQUI = [
     'focus-until', 'focus-had-banners', 'desks-before', 'accent-before', 'preferences-at', 'welcome-shown',
-    'profile-active', 'profile-before', 'tasks',
+    'profile-active', 'profile-before', 'tasks', 'dock-folders', 'launcher-order', 'sound-before',
+    'font-by-theme', 'icons-by-theme',
     // <github>
     'icon-theme', 'update-checked', 'update-notified',
     // </github>

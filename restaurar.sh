@@ -7,6 +7,7 @@ DESTINO=${XDG_DATA_HOME:-$HOME/.local/share}/gnome-shell/extensions/$UUID
 BACKUP=${XDG_STATE_HOME:-$HOME/.local/state}/chromeos-shelf
 # Em português ou, nos outros idiomas, em inglês.
 dizer(){ case "${LANGUAGE:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}" in pt*) echo "$1" ;; *) echo "$2" ;; esac; }
+if [ -d "$BACKUP/janelas" ]; then "$RAIZ/janelas.py" desfazer; fi
 "$RAIZ/visual.sh" desfazer
 # Com a barra em uso, ela mesma devolve isto ao ser desativada; por TTY, não.
 E=org.gnome.shell.extensions.chromeos-shelf

@@ -2,6 +2,62 @@
 
 import {LOCAL, emPortugues, tr} from './textos.js';
 
+// A curva desloca os centros. Sua derivada dá a escala sem sobrepor os vizinhos.
+export function ondaDaDock(distancia, passo, folga) {
+    const raio = passo * 1.35;
+    const alcance = Math.min(raio * 0.5, Math.max(0, folga));
+    const t = Math.tanh(distancia / raio);
+    return {x: alcance * t, escala: 1 + alcance / raio * (1 - t * t)};
+}
+
+// Os escolhidos primeiro; o que é novo ou não foi citado vem depois.
+export const ordemDosModulos = (escolhida, todos) => {
+    const validos = [...new Set(escolhida)].filter(id => todos.includes(id));
+    return [...validos, ...todos.filter(id => !validos.includes(id))];
+};
+
+// A primeira letra ou número do nome, para apps sem ícone.
+export const iniciais = nome => (nome.match(/[\p{L}\p{N}]/u)?.[0] ?? '•').toLocaleUpperCase();
+
+const TONS = ['#3b6fd4', '#2f8f6b', '#b4552d', '#8a4fc2', '#b23a62', '#4f6b7d'];
+export const tomDoNome = nome => TONS[[...nome].reduce((soma, c) => (soma * 31 + c.codePointAt(0)) % 9973, 0) % TONS.length];
+
+export const TIPOS_DE_WIDGET = ['clock', 'calendar', 'weather', 'resources'];
+
+export function lerWidgets(texto) {
+    let lista;
+    try {
+        lista = JSON.parse(texto);
+    } catch {
+        return [];
+    }
+    if (!Array.isArray(lista))
+        return [];
+    const fracao = v => Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0;
+    return lista.filter(w => TIPOS_DE_WIDGET.includes(w?.tipo)).slice(0, 12).map(({tipo, x, y, tamanho}) => ({
+        tipo, x: fracao(x), y: fracao(y), tamanho: [0, 1, 2].includes(tamanho) ? tamanho : 1,
+    }));
+}
+
+// As semanas do mês, com 0 nos dias que são de outro. mes vai de 0 a 11.
+export function diasDoMes(ano, mes, inicio) {
+    const vazios = (new Date(ano, mes, 1).getDay() - inicio + 7) % 7;
+    const dias = [...Array(vazios).fill(0), ...Array.from({length: new Date(ano, mes + 1, 0).getDate()}, (_, i) => i + 1)];
+    while (dias.length % 7)
+        dias.push(0);
+    return emLinhas(dias, 7);
+}
+
+export const sinaisDoIcone = tamanho => ({
+    ponto: Math.max(3, Math.round(tamanho / 11)), letra: Math.max(8, Math.round(tamanho * 0.22)),
+});
+
+export function alturaDaBarra(settings) {
+    // 18 px de moldura e 10 px entre a dock e a borda da tela.
+    return settings.get_string('shelf-layout') === 'macos'
+        ? settings.get_int('dock-icon-size') + 28 : settings.get_int('shelf-height');
+}
+
 export function acaoDoClique(janelas, focada) {
     if (janelas === 0)
         return 'abrir';
@@ -568,3 +624,34 @@ export const atalhoPrincipal = atalhos => atalhos.find(a => a && !a.includes('XF
 
 export const arrumarTexto = texto => texto.replace(/\f/g, '').split('\n').map(l => l.trimEnd())
     .join('\n').replace(/\n{3,}/g, '\n\n').trim();
+
+// Que texto se lê em toda a faixa de imagem atrás do painel: 'claro', 'escuro'
+// ou nenhum dos dois, quando ela mistura partes claras e escuras.
+export function textoNaFaixa(pixels, canais) {
+    const linear = v => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+    let menor = 1, maior = 0;
+    for (let i = 0; i + 2 < pixels.length; i += canais) {
+        const luz = 0.2126 * linear(pixels[i]) + 0.7152 * linear(pixels[i + 1]) + 0.0722 * linear(pixels[i + 2]);
+        menor = Math.min(menor, luz);
+        maior = Math.max(maior, luz);
+    }
+    if (menor > maior)
+        return null;
+    if (1.05 / (maior + 0.05) >= 4.5)
+        return 'claro';
+    return (menor + 0.05) / 0.06 >= 4.5 ? 'escuro' : null;
+}
+
+// Junta os blocos em linhas. O espaço que sobra ao lado de um bloco recebe o próximo que couber.
+export function semBuracos(blocos, largura, colunas) {
+    const linhas = [];
+    for (const bloco of blocos) {
+        const ocupa = largura(bloco);
+        let linha = linhas.find(l => l.livre >= ocupa);
+        if (!linha)
+            linhas.push(linha = {livre: colunas, blocos: []});
+        linha.livre -= ocupa;
+        linha.blocos.push(bloco);
+    }
+    return linhas.map(l => l.blocos);
+}

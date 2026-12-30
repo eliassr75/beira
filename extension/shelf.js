@@ -20,6 +20,7 @@ export class Shelf {
     }
 
     enable() {
+        this._mac = this._settings.get_string('shelf-layout') === 'macos';
         const shelf = this;
 
         // O Shell recoloca o painel no topo a cada mudança de monitor.
@@ -28,20 +29,29 @@ export class Shelf {
                 original.call(this, ...args);
                 shelf._posicionar();
             });
-        this._injections.overrideMethod(Layout.LayoutManager.prototype, '_updatePanelBarrier',
-            () => function () {
-                this._destroyPanelBarrier();
-                const m = this.primaryMonitor;
-                // O canto da tela escolhido pela pessoa já tem a sua, no mesmo lugar.
-                if (!m || !this.panelBox.height || shelf._settings.get_enum('corner-bottom-right'))
-                    return;
-                this._rightPanelBarrier = new Meta.Barrier({
-                    backend: global.backend,
-                    x1: m.x + m.width, y1: m.y + m.height - this.panelBox.height,
-                    x2: m.x + m.width, y2: m.y + m.height,
-                    directions: Meta.BarrierDirection.NEGATIVE_X,
+        if (!this._mac)
+            this._injections.overrideMethod(Layout.LayoutManager.prototype, '_updatePanelBarrier',
+                () => function () {
+                    this._destroyPanelBarrier();
+                    const m = this.primaryMonitor;
+                    // O canto da tela escolhido pela pessoa já tem a sua, no mesmo lugar.
+                    if (!m || !this.panelBox.height || shelf._settings.get_enum('corner-bottom-right'))
+                        return;
+                    this._rightPanelBarrier = new Meta.Barrier({
+                        backend: global.backend,
+                        x1: m.x + m.width, y1: m.y + m.height - this.panelBox.height,
+                        x2: m.x + m.width, y2: m.y + m.height,
+                        directions: Meta.BarrierDirection.NEGATIVE_X,
+                    });
                 });
-            });
+        else
+            this._injections.overrideMethod(Layout.LayoutManager.prototype, '_updatePanelBarrier',
+                original => function () {
+                    if (shelf._settings.get_enum('corner-top-right'))
+                        this._destroyPanelBarrier();
+                    else
+                        original.call(this);
+                });
         // ...e refaz a ordem dos itens a cada mudança de sessão.
         this._injections.overrideMethod(Panel.Panel.prototype, '_updatePanel',
             original => function (...args) {
@@ -51,16 +61,19 @@ export class Shelf {
         this._injections.overrideMethod(Panel.Panel.prototype, '_onMenuSet',
             original => function (indicator) {
                 original.call(this, indicator);
-                shelf._virarMenu(indicator, St.Side.BOTTOM);
+                shelf._virarMenu(indicator, shelf._lado);
             });
 
         Main.panel.add_style_class_name(CLASSE);
         // Arrastar a janela maximizada pelo painel só faz sentido no topo.
-        Main.panel._clickGesture.enabled = false;
+        Main.panel._clickGesture.enabled = this._mac;
+        this._lado = this._mac ? St.Side.TOP : St.Side.BOTTOM;
+        if (this._mac)
+            Main.panel.add_style_class_name('beira-topo');
         for (const indicator of this._indicadores()) {
-            this._virarMenu(indicator, St.Side.BOTTOM);
+            this._virarMenu(indicator, this._lado);
             indicator.connectObject('menu-set',
-                () => this._virarMenu(indicator, St.Side.BOTTOM), this);
+                () => this._virarMenu(indicator, this._lado), this);
         }
         this._settings.connectObject('changed::shelf-height',
             () => this._posicionar(), this);
@@ -125,6 +138,8 @@ export class Shelf {
 
         Main.panel._clickGesture.enabled = true;
         Main.panel.remove_style_class_name(CLASSE);
+        Main.panel.remove_style_class_name('beira-topo');
+        Main.panel.remove_style_class_name('beira-compacto');
         Main.panel.height = -1;
         Main.layoutManager._updateBoxes();
     }
@@ -142,9 +157,15 @@ export class Shelf {
         if (!m)
             return;
         const {scaleFactor} = St.ThemeContext.get_for_stage(global.stage);
-        const altura = this._settings.get_int('shelf-height') * scaleFactor;
+        const altura = (this._mac ? 32 : this._settings.get_int('shelf-height')) * scaleFactor;
+        if (this._mac && m.width / scaleFactor < 1100)
+            Main.panel.add_style_class_name('beira-compacto');
+        else
+            Main.panel.remove_style_class_name('beira-compacto');
+        if (this._mac)
+            this._organizar();
         Main.panel.height = altura;
-        Main.layoutManager.panelBox.set_position(m.x, m.y + m.height - altura);
+        Main.layoutManager.panelBox.set_position(m.x, this._mac ? m.y : m.y + m.height - altura);
     }
 
     organizar() {
@@ -158,19 +179,23 @@ export class Shelf {
             return;
         const direita = Main.panel._rightBox;
         dateMenu.container.get_parent()?.remove_child(dateMenu.container);
-        direita.insert_child_below(dateMenu.container, quickSettings.container);
+        const compacto = this._mac && Main.panel.has_style_class_name('beira-compacto');
+        if (compacto)
+            Main.panel._centerBox.add_child(dateMenu.container);
+        else
+            direita.insert_child_below(dateMenu.container, quickSettings.container);
         for (const papel of ['chromeos-celular', 'chromeos-foco', 'chromeos-recursos', 'chromeos-nota', 'chromeos-historico', 'chromeos-programas', 'chromeos-tote']) {
             const botao = Main.panel.statusArea[papel];
             if (!botao)
                 continue;
             botao.container.get_parent()?.remove_child(botao.container);
-            direita.insert_child_below(botao.container, dateMenu.container);
+            direita.insert_child_below(botao.container, compacto ? quickSettings.container : dateMenu.container);
         }
         const mesas = Main.panel.statusArea['chromeos-mesas'];
         if (mesas) {
             mesas.container.get_parent()?.remove_child(mesas.container);
             // Logo depois do launcher, que é sempre o primeiro.
-            Main.panel._leftBox.insert_child_at_index(mesas.container, 1);
+            Main.panel._leftBox.insert_child_at_index(mesas.container, this._mac ? 2 : 1);
         }
         quickSettings.add_style_class_name('chromeos-pilula');
         Main.messageTray.bannerAlignment = Clutter.ActorAlign.END;

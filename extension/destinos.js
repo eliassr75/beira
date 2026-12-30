@@ -22,7 +22,7 @@ export class Destinos {
         box.connectObject(
             'child-added', (_box, item) => observar(item),
             'notify::allocation', agendar, this);
-        this._apps.connectObject('notify::allocation', agendar, this);
+        this._apps.connectObject('notify::allocation', agendar, 'pagina-alterada', agendar, this);
         this._barra.caixa.connectObject('notify::allocation', agendar, this);
         Shell.WindowTracker.get_default().connectObject('tracked-windows-changed', agendar, this);
         global.display.connectObject('window-entered-monitor', agendar, this);
@@ -69,8 +69,9 @@ export class Destinos {
     }
 
     _atualizar() {
-        for (const {child} of this._apps._box.get_children()) {
-            const icone = child?.app && child.icon?.icon;
+        for (const item of this._apps._box.get_children()) {
+            const {child} = item;
+            const icone = child?.app && this._apps.destinoDoIcone(item);
             if (!icone)
                 continue;
             const [x, y] = icone.get_transformed_position();

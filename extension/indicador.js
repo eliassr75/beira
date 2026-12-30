@@ -1,5 +1,7 @@
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {alturaDaBarra} from './logica.js';
+
 const FOLGA = 16;
 
 // O indicador de volume e brilho fica logo acima da barra, em qualquer altura
@@ -10,7 +12,9 @@ export class Indicador {
     }
 
     enable() {
-        this._settings.connectObject('changed::shelf-height', () => this._posicionar(), this);
+        this._settings.connectObject('changed::shelf-layout', () => this._posicionar(),
+            'changed::dock-position', () => this._posicionar(),
+            'changed::dock-icon-size', () => this._posicionar(), 'changed::shelf-height', () => this._posicionar(), this);
         // Depois do GNOME, que cria um indicador para cada monitor novo.
         Main.layoutManager.connectObject('monitors-changed', () => this._posicionar(), this);
         this._posicionar();
@@ -23,7 +27,9 @@ export class Indicador {
     }
 
     _posicionar() {
-        this._estilo(`margin-bottom: ${this._settings.get_int('shelf-height') + FOLGA}px;`);
+        const lateral = this._settings.get_string('shelf-layout') === 'macos' &&
+            this._settings.get_string('dock-position') !== 'bottom';
+        this._estilo(`margin-bottom: ${(lateral ? 0 : alturaDaBarra(this._settings)) + FOLGA}px;`);
     }
 
     _estilo(estilo) {

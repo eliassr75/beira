@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <schemalist>
+  <enum id="org.gnome.shell.extensions.chromeos-shelf.layout">
+    <value nick="chromeos" value="0"/>
+    <value nick="macos" value="1"/>
+  </enum>
   <enum id="org.gnome.shell.extensions.chromeos-shelf.position">
     <value nick="center" value="0"/>
     <value nick="left" value="1"/>
@@ -30,7 +34,96 @@
     <value nick="desktop" value="2"/>
     <value nick="launcher" value="3"/>
   </enum>
+  <enum id="org.gnome.shell.extensions.chromeos-shelf.dock-position">
+    <value nick="bottom" value="0"/>
+    <value nick="left" value="1"/>
+    <value nick="right" value="2"/>
+  </enum>
   <schema id="org.gnome.shell.extensions.chromeos-shelf" path="/org/gnome/shell/extensions/chromeos-shelf/">
+    <key name="dock-recent-apps" type="b">
+      <default>false</default>
+    </key>
+    <key name="dock-folders" type="as">
+      <default>[]</default>
+    </key>
+    <key name="dock-position" enum="org.gnome.shell.extensions.chromeos-shelf.dock-position">
+      <default>'bottom'</default>
+    </key>
+    <key name="dock-icon-size" type="i">
+      <range min="20" max="64"/>
+      <default>46</default>
+    </key>
+    <key name="dock-magnification" type="i">
+      <range min="0" max="50"/>
+      <default>50</default>
+    </key>
+    <key name="downloads-fan" type="b">
+      <default>false</default>
+    </key>
+    <key name="downloads-by-name" type="b">
+      <default>false</default>
+    </key>
+    <key name="dock-funnel" type="b">
+      <default>true</default>
+    </key>
+    <key name="dock-power-save" type="b">
+      <default>false</default>
+      <summary>Reduz efeitos da dock sem alterar preferências individuais</summary>
+    </key>
+    <key name="control-order" type="as">
+      <default>[]</default>
+      <summary>Ordem dos módulos da Central de Controle no tema macOS</summary>
+    </key>
+    <key name="control-hidden" type="as">
+      <default>[]</default>
+      <summary>Módulos escondidos da Central de Controle</summary>
+    </key>
+    <key name="control-pinned" type="as">
+      <default>[]</default>
+      <summary>Módulos com atalho no painel superior</summary>
+    </key>
+    <key name="desktop-widgets" type="s">
+      <default>'[]'</default>
+      <summary>Widgets da área de trabalho, em JSON</summary>
+    </key>
+    <key name="launcher-pages" type="b">
+      <default>true</default>
+      <summary>Apps em páginas no launcher do tema macOS</summary>
+    </key>
+    <key name="launcher-order" type="as">
+      <default>[]</default>
+      <summary>Ordem escolhida dos apps e pastas nas páginas</summary>
+    </key>
+    <key name="side-groups" type="b">
+      <default>false</default>
+      <summary>Grupos de janelas em miniatura na lateral, no tema macOS</summary>
+    </key>
+    <key name="font-by-theme" type="a{ss}">
+      <default>{}</default>
+      <summary>Fonte do sistema em cada tema da Beira</summary>
+    </key>
+    <key name="icons-by-theme" type="a{ss}">
+      <default>{}</default>
+      <summary>Tema de ícones em cada tema da Beira</summary>
+    </key>
+    <key name="uniform-icons" type="b">
+      <default>false</default>
+      <summary>Ícones com o mesmo contorno no tema macOS</summary>
+    </key>
+    <key name="sound-before" type="s">
+      <default>''</default>
+      <summary>Tema de sons em uso antes dos sons da Beira</summary>
+    </key>
+    <key name="share-privacy" type="b">
+      <default>true</default>
+      <summary>Esconder avisos, buscas, cópias e arquivos ao compartilhar ou gravar a tela no tema macOS</summary>
+    </key>
+    <key name="dock-blur" type="b">
+      <default>true</default>
+    </key>
+    <key name="shelf-layout" enum="org.gnome.shell.extensions.chromeos-shelf.layout">
+      <default>'chromeos'</default>
+    </key>
     <key name="shelf-height" type="i">
       <range min="36" max="72"/>
       <default>48</default>
@@ -85,6 +178,10 @@
       <default>false</default>
       <summary>Guardar na memória o histórico da área de transferência</summary>
     </key>
+    <key name="quick-search-history" type="b">
+      <default>false</default>
+      <summary>Manter as últimas cinco buscas na memória</summary>
+    </key>
     <key name="launcher-files" type="b">
       <default>true</default>
       <summary>Mostrar arquivos na busca do launcher</summary>
@@ -116,6 +213,14 @@
     <key name="snap-suggestions" type="b">
       <default>true</default>
       <summary>Sugerir outra janela para o espaço que sobra ao encaixar</summary>
+    </key>
+    <key name="mac-hide-app" type="as">
+      <default>[]</default>
+      <summary>Ocultar as janelas do aplicativo em foco</summary>
+    </key>
+    <key name="mac-quit-app" type="as">
+      <default>[]</default>
+      <summary>Solicitar o encerramento do aplicativo em foco</summary>
     </key>
     <key name="snap-shortcut" type="as">
       <default><![CDATA[['<Super>z']]]></default>

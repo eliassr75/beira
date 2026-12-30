@@ -5,7 +5,7 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {previasQueCabem} from './logica.js';
+import {alturaDaBarra, previasQueCabem} from './logica.js';
 import {reflexo} from './miniatura.js';
 import {tr} from './textos.js';
 
@@ -58,7 +58,7 @@ export class Previas {
                 this._seguirMouse();
             return false;
         }
-        if (Main.overview.visible || !this._settings.get_boolean('window-previews') ||
+        if (this.privado || Main.overview.visible || !this._settings.get_boolean('window-previews') ||
             this._janelas(icone).length === 0) {
             this.fechar();
             return false;
@@ -134,6 +134,11 @@ export class Previas {
             .sort((a, b) => a.get_stable_sequence() - b.get_stable_sequence());
     }
 
+    get _lado() {
+        return this._settings.get_string('shelf-layout') === 'macos'
+            ? this._settings.get_string('dock-position') : 'bottom';
+    }
+
     _mostrar() {
         const monitor = Main.layoutManager.findMonitorForActor(this._icone);
         const janelas = this._janelas(this._icone);
@@ -142,7 +147,8 @@ export class Previas {
             return;
         }
         const {scaleFactor} = St.ThemeContext.get_for_stage(global.stage);
-        const livre = monitor.width / scaleFactor - 2 * MARGEM - BORDA_PAINEL;
+        const reserva = this._lado === 'bottom' ? 0 : alturaDaBarra(this._settings) + DISTANCIA;
+        const livre = monitor.width / scaleFactor - 2 * MARGEM - BORDA_PAINEL - reserva;
         const {quantidade, largura} = previasQueCabem(janelas.length, livre, BORDA_CARTAO);
 
         this._limpar();
@@ -168,11 +174,19 @@ export class Previas {
         const [, , largura, altura] = this._caixa.get_preferred_size();
         const [x] = this._icone.get_transformed_position();
         const margem = MARGEM * scaleFactor;
+        const lado = this._lado;
+        if (lado !== 'bottom') {
+            const distancia = (alturaDaBarra(this._settings) + DISTANCIA) * scaleFactor;
+            const y = this._icone.get_transformed_position()[1] + (this._icone.height - altura) / 2;
+            this._caixa.set_position(Math.round(monitor.x + (lado === 'left' ? distancia : monitor.width - distancia - largura)),
+                Math.round(Math.clamp(y, monitor.y + margem, monitor.y + monitor.height - altura - margem)));
+            return;
+        }
         const centro = x + (this._icone.width - largura) / 2;
         const maximo = monitor.x + monitor.width - largura - margem;
         this._caixa.set_position(
             Math.round(Math.max(monitor.x + margem, Math.min(centro, maximo))),
-            Math.round(monitor.y + monitor.height - Main.panel.height - altura - DISTANCIA * scaleFactor));
+            Math.round(monitor.y + monitor.height - alturaDaBarra(this._settings) * scaleFactor - altura - DISTANCIA * scaleFactor));
     }
 
     _cartao(janela, largura) {

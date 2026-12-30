@@ -5,6 +5,7 @@ import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import {getInputSourceManager} from 'resource:///org/gnome/shell/ui/status/keyboard.js';
 import * as ModalDialog from 'resource:///org/gnome/shell/ui/modalDialog.js';
 
 import {atalhoPrincipal, combina, teclasDoAtalho} from './logica.js';
@@ -41,6 +42,8 @@ function listar(settings) {
     const launcher = settings.get_boolean('super-launcher');
     const historico = settings.get_boolean('clipboard-history');
 
+    const busca = settings.get_string('shelf-layout') === 'macos' &&
+        ler(JANELAS, 'switch-input-source') === '<Super>space' && getInputSourceManager()._mruSources.length < 2;
     const grupos = [
         [tr('Barra e launcher'), [
             {nome: launcher ? tr('Abrir o launcher') : tr('Ver todas as janelas'), teclas: ['Super']},
@@ -63,6 +66,10 @@ function listar(settings) {
             item(tr('Restaurar o tamanho'), JANELAS, 'unmaximize'),
             item(tr('Minimizar'), JANELAS, 'minimize'),
             item(tr('Fechar'), JANELAS, 'close'),
+            ...settings.get_string('shelf-layout') === 'macos' ? [
+                item(tr('Ocultar aplicativo'), null, 'mac-hide-app'),
+                item(tr('Encerrar aplicativo'), null, 'mac-quit-app'),
+            ] : [],
             item(tr('Mostrar a área de trabalho'), JANELAS, 'show-desktop'),
             item(tr('Alternar entre janelas'), JANELAS, 'switch-windows'),
             item(tr('Alternar entre apps'), JANELAS, 'switch-applications'),
@@ -92,7 +99,7 @@ function listar(settings) {
             item(tr('Abrir o terminal'), TECLAS, 'terminal'),
             item(tr('Abrir a pasta pessoal'), TECLAS, 'home'),
             item(tr('Executar um comando'), JANELAS, 'panel-run-dialog'),
-            item(tr('Trocar o idioma do teclado'), JANELAS, 'switch-input-source'),
+            item(busca ? tr('Busca rápida') : tr('Trocar o idioma do teclado'), JANELAS, 'switch-input-source'),
             item(tr('Lupa'), TECLAS, 'magnifier'),
             item(tr('Leitor de tela'), TECLAS, 'screenreader'),
             item(tr('Ajuda'), TECLAS, 'help'),

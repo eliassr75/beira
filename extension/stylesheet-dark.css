@@ -329,5 +329,206 @@
 .beira-bloqueio .login-dialog-prompt-entry:hover { background-color: rgba(255,255,255,0.16); color: white; }
 .beira-bloqueio .login-dialog-prompt-entry StLabel.hint-text { color: rgba(255,255,255,0.75); }
 .beira-bloqueio .unlock-dialog-notifications-container .message, .beira-bloqueio .unlock-dialog-notifications-container .unlock-dialog-notification-source { border-radius: 20px; background-color: rgba(48,49,54,0.88); }
+.beira-bloqueio-mac .unlock-dialog-clock .unlock-dialog-clock-time {
+  font-size: 9em; font-weight: 700; color: rgba(255,255,255,0.92);
+}
+.beira-bloqueio-mac .unlock-dialog-clock .unlock-dialog-clock-date { font-size: 1.5em; font-weight: 600; }
+.beira-bloqueio-mac .unlock-dialog-clock .unlock-dialog-clock-hint {
+  background-color: rgba(36,38,48,0.65); border: 1px solid rgba(255,255,255,0.32);
+}
 #panel.beira-bloqueio .panel-button { color: white; }
 /* </github> */
+
+/* Painel superior, dock e busca do tema macOS */
+.beira-placa-dock {
+  background-color: rgba(36,38,48,0.82) !important;
+  border: 1px solid rgba(255,255,255,0.42);
+  border-radius: 19px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.23);
+}
+.beira-fundo-claro #panel.chromeos-shelf.beira-topo {
+  background-color: rgba(36,38,48,0.84) !important;
+}
+.beira-fundo-claro .beira-placa-dock {
+  background-color: rgba(36,38,48,0.90) !important;
+}
+#panel.chromeos-shelf.beira-topo.beira-opaco, .beira-placa-dock.beira-opaco {
+  background-color: rgb(36,38,48) !important;
+}
+#panel.chromeos-shelf.beira-topo, #panel.chromeos-shelf.beira-topo:overview {
+  background-color: rgba(36,38,48,0.68) !important;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+}
+/* Papel de parede liso o bastante no alto: painel sem fundo, com o texto que se lê nele. */
+.beira-topo-claro #panel.chromeos-shelf.beira-topo { background-color: transparent !important; box-shadow: none; }
+.beira-topo-claro #panel.chromeos-shelf.beira-topo .panel-button, .beira-topo-claro #panel.chromeos-shelf.beira-topo .panel-button.clock-display .clock { color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.35); }
+.beira-topo-claro #panel.chromeos-shelf.beira-topo .system-status-icon { color: #ffffff !important; }
+.beira-topo-escuro #panel.chromeos-shelf.beira-topo { background-color: transparent !important; box-shadow: none; }
+.beira-topo-escuro #panel.chromeos-shelf.beira-topo .panel-button, .beira-topo-escuro #panel.chromeos-shelf.beira-topo .panel-button.clock-display .clock { color: #101014; text-shadow: none; }
+.beira-topo-escuro #panel.chromeos-shelf.beira-topo .system-status-icon { color: #101014 !important; }
+/* Na visão geral, com janela maximizada ou em alto contraste, o fundo volta. */
+#panel.chromeos-shelf.beira-topo:overview { background-color: rgba(36,38,48,0.68) !important; }
+#panel.chromeos-shelf.beira-topo:overview .panel-button, #panel.chromeos-shelf.beira-topo:overview .panel-button.clock-display .clock { color: #e3e2e6; text-shadow: none; }
+#panel.chromeos-shelf.beira-topo:overview .system-status-icon { color: #e3e2e6 !important; }
+#panel.chromeos-shelf.beira-topo.beira-opaco { background-color: rgb(36,38,48) !important; }
+#panel.chromeos-shelf.beira-topo.beira-opaco .panel-button, #panel.chromeos-shelf.beira-topo.beira-opaco .panel-button.clock-display .clock { color: #e3e2e6; text-shadow: none; }
+#panel.chromeos-shelf.beira-topo.beira-opaco .system-status-icon { color: #e3e2e6 !important; }
+#panel.chromeos-shelf.beira-topo .panel-button,
+#panel.chromeos-shelf.beira-topo .panel-button.clock-display,
+#panel.chromeos-shelf.beira-topo .panel-button.chromeos-pilula {
+  margin: 2px 1px;
+  border-radius: 7px;
+  background-color: transparent !important;
+}
+.beira-sistema { font-weight: bold; max-width: 210px; }
+#panel.chromeos-shelf.beira-topo .system-status-icon { icon-size: 16px; -st-icon-style: symbolic; }
+#panel.chromeos-shelf.beira-compacto .beira-sistema { max-width: 120px; }
+#panel.chromeos-shelf.beira-compacto .panel-button,
+#panel.chromeos-shelf.beira-compacto .panel-button.clock-display,
+#panel.chromeos-shelf.beira-compacto .panel-button.chromeos-pilula {
+  -natural-hpadding: 4px; -minimum-hpadding: 2px;
+}
+#panel.chromeos-shelf.beira-compacto .panel-button .panel-status-indicators-box > .system-status-icon { margin: 0 2px; }
+#panel.chromeos-shelf.beira-dock, #beira-lateral.chromeos-shelf.beira-dock {
+  background-color: transparent !important;
+  border: 1px solid transparent;
+  padding: 0 7px;
+  box-shadow: none;
+  color: #f8f8fc;
+}
+.beira-placa-dock.beira-translucida { background-color: rgba(36,38,48,0.40) !important; }
+.beira-fundo-claro .beira-placa-dock.beira-translucida { background-color: rgba(36,38,48,0.58) !important; }
+.beira-dock .chromeos-launcher {
+  background-gradient-direction: vertical;
+  background-gradient-start: #51b7ff;
+  background-gradient-end: #405de6;
+  color: white;
+  border-radius: 10px;
+  margin: 0 5px 0 1px;
+}
+#chromeosShelfApps .beira-paginada .dash-separator { margin: 0; }
+#panel .beira-separador { width: 14px; margin: 8px 0; }
+.beira-separador:focus { background-color: -st-accent-color; border-radius: 6px; }
+#panel .beira-traco { width: 1px; }
+.beira-traco { background-color: rgba(130,130,145,0.65); }
+.beira-pasta { padding: 0 5px; border-radius: 10px; }
+.beira-pasta:focus { background-color: rgba(145,145,155,0.25); }
+.beira-dock #chromeosShelfApps .app-grid-running-dot,
+.beira-dock #chromeosShelfApps .focado .app-grid-running-dot { width: 4px; height: 4px; offset-y: 0; }
+/* O ponteiro só amplia o ícone: um realce cresceria junto. O teclado continua mostrando onde está. */
+#panel.chromeos-shelf.beira-dock #chromeosShelfApps .dash-item-container .overview-tile:hover,
+#beira-lateral.chromeos-shelf.beira-dock #chromeosShelfApps .dash-item-container .overview-tile:hover { background-color: transparent; }
+.beira-dock #chromeosShelfApps .focado .app-grid-running-dot { background-color: -st-accent-color; }
+.beira-mac .switcher-list, .beira-mac .quick-settings, .beira-mac .datemenu-popover, .beira-mac .popup-menu-content,
+.beira-mac .chromeos-atalhos, .beira-mac .notification-banner {
+  border-radius: 18px;
+  background-color: #24262e;
+  border: 1px solid rgba(150,150,160,0.32);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+}
+.beira-mac .quick-settings { margin: 6px 0 0 0; }
+.beira-mac .quick-toggle, .beira-mac .quick-toggle-has-menu { border-radius: 14px; min-width: 14em; max-width: 14em; }
+.beira-mac .quick-toggle.power-item { min-width: 0; }
+/* Com seta, o botão e ela formam uma peça só. */
+.beira-mac .quick-toggle-has-menu .quick-toggle { min-width: 0; max-width: 14em; }
+.beira-mac .quick-toggle-has-menu .quick-toggle:ltr { border-radius: 14px 0 0 14px; }
+.beira-mac .quick-toggle-has-menu .quick-toggle:rtl { border-radius: 0 14px 14px 0; }
+.beira-mac .quick-toggle-has-menu .quick-toggle:last-child { border-radius: 14px; }
+.beira-mac .quick-toggle-has-menu .quick-toggle-menu-button:ltr { border-radius: 0 14px 14px 0; }
+.beira-mac .quick-toggle-has-menu .quick-toggle-menu-button:rtl { border-radius: 14px 0 0 14px; }
+/* Menus compactos, com o realce na cor de destaque. O painel de controle, o calendário e os
+   painéis da Beira têm a mesma caixa, mas são maiores. */
+.beira-mac .popup-menu-content { padding: 5px; border-radius: 11px; box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+.beira-mac .popup-menu-content.quick-settings { padding: 18px; border-radius: 18px; }
+.beira-mac .popup-menu-content.datemenu-popover { padding: 6px; border-radius: 18px; }
+.beira-mac .chromeos-painel .popup-menu-content { padding: 16px; border-radius: 18px; }
+.beira-mac .popup-menu-boxpointer { -arrow-rise: 3px; }
+.beira-mac .popup-menu-item { padding: 3px 10px; spacing: 8px; border-radius: 6px; transition-duration: 0ms; }
+.beira-mac .popup-menu-item:hover, .beira-mac .popup-menu-item:selected, .beira-mac .popup-menu-item:active { background-color: -st-accent-color; color: -st-accent-fg-color; }
+.beira-mac .popup-separator-menu-item, .beira-mac .popup-separator-menu-item:hover { padding: 5px 10px; background-color: transparent; }
+.beira-mac .popup-separator-menu-item .popup-separator-menu-item-separator { background-color: rgba(255,255,255,0.12); }
+.beira-mac .popup-separator-menu-item StLabel { font-size: 0.85em; font-weight: 600; }
+.beira-mac .popup-sub-menu { background-color: transparent; border-color: transparent; margin-bottom: 0; padding-left: 12px; }
+.beira-mac .popup-sub-menu .popup-menu-item { border-radius: 6px; }
+.beira-mac .quick-toggle-menu .popup-menu-item { padding: 8px 10px; border-radius: 8px; }
+.beira-menu-atalho, .beira-menu-app .dim-label { padding-left: 24px; color: rgba(140,140,150,1); }
+.popup-menu-item:hover .beira-menu-atalho, .popup-menu-item:selected .beira-menu-atalho,
+.beira-menu-app .popup-menu-item:hover .dim-label, .beira-menu-app .popup-menu-item:selected .dim-label { color: -st-accent-fg-color; }
+.beira-busca .popup-menu-content { padding: 10px; border-radius: 26px; }
+.beira-busca .chromeos-busca { font-size: 1.32em; background-color: transparent; padding: 10px; }
+.beira-busca .chromeos-busca StIcon { icon-size: 22px; }
+
+.beira-mac .chromeos-atalho { padding: 6px 14px; border-radius: 7px; }
+.beira-mac .chromeos-atalho:hover { background-color: rgba(128,128,140,0.15); }
+.beira-mac .chromeos-boasvindas-titulo { font-weight: 700; font-size: 1.5em; }
+.beira-mac .chromeos-atalhos .chromeos-busca { border-radius: 10px; }
+.beira-mac .chromeos-atalhos .modal-dialog-button { border-radius: 10px; }
+.beira-acoes-arquivo { spacing: 8px; padding: 2px 12px 6px 36px; }
+
+.beira-mac .chromeos-mesas { width: 400px; }
+.beira-mac .switcher-list .item-box { border-radius: 14px; padding: 10px; }
+.beira-mac .switcher-list .item-box:selected { background-color: rgba(128,128,140,0.32); }
+.beira-mac .chromeos-mesas, .beira-mac .switcher-list { font-family: "Ubuntu Sans", sans-serif; font-weight: 500; }
+#overviewGroup.beira-visao .window-caption {
+  background-color: rgba(26,28,34,0.92); border-radius: 12px; padding: 5px 12px;
+  font-family: "Ubuntu Sans", sans-serif; font-weight: 500;
+  box-shadow: 0 3px 9px rgba(0,0,0,0.20);
+}
+#overviewGroup.beira-visao .window-close { background-color: #ff605c; color: #39201e; border-radius: 99px; }
+#overviewGroup.beira-visao .window-close:hover { background-color: #ff8a84; }
+#overviewGroup.beira-visao .workspace-thumbnails { background-color: rgba(26,28,34,0.92); border-radius: 16px; padding: 8px; }
+#overviewGroup.beira-visao .workspace-thumbnails .workspace-thumbnail { border-radius: 10px; }
+#overviewGroup.beira-visao .workspace-thumbnail-indicator { border-radius: 12px; border: 2px solid -st-accent-color; }
+#beira-lateral.chromeos-shelf.beira-dock.beira-lateral { padding: 7px 0; }
+.beira-lateral .chromeos-launcher { margin: 1px 0 5px; }
+.beira-lateral .beira-separador { height: 14px; margin: 0 8px; }
+.beira-lateral .beira-traco { height: 1px; }
+.beira-lateral .beira-pasta { padding: 5px 0; }
+.beira-lateral #chromeosShelfApps .dash-item-container .overview-tile { margin: 1px 0; }
+.beira-lateral #chromeosShelfApps .dash-separator { margin: 6px 0; }
+
+/* Central de Controle e widgets */
+.beira-midia { spacing: 10px; padding: 10px 12px; border-radius: 14px; background-color: #303136; }
+.beira-midia-titulo { font-weight: 600; }
+#panel .beira-fixo { padding: 0 7px; }
+#panel .beira-fixo.aceso .system-status-icon { color: -st-accent-color !important; }
+.beira-widget { padding: 1em 1.2em; spacing: 0.3em; border-radius: 20px; color: #e3e2e6; background-color: rgba(38,39,43,0.86); }
+.beira-widget.solto { border: 2px solid rgba(145,145,155,0.6); }
+.beira-widget.solto:focus { border-color: -st-accent-color; }
+.beira-widget-hora { font-size: 3.4em; font-weight: 700; }
+.beira-widget-graus { font-size: 2em; font-weight: 600; }
+.beira-widget-ceu { icon-size: 3em; }
+.beira-widget-mes { font-weight: 700; padding-bottom: 0.3em; }
+.beira-widget-dia { width: 2em; padding: 0.25em 0; text-align: center; border-radius: 999px; }
+.beira-widget-dia.hoje { background-color: -st-accent-color; color: -st-accent-fg-color; font-weight: 700; }
+.beira-widget-dia.semana { font-weight: 700; color: rgba(145,145,155,1); }
+.beira-widget-resources { width: 16em; }
+.beira-widgets-veu { background-color: rgba(0,0,0,0.35); }
+.beira-widgets-barra { spacing: 8px; padding: 14px 18px; border-radius: 18px; color: #e3e2e6; background-color: #26272b; }
+.beira-widgets-fila { spacing: 8px; }
+
+/* Páginas do launcher */
+.beira-paginas { padding: 0; }
+.chromeos-painel-app.antes { border-left: 4px solid -st-accent-color; padding-left: 4px; }
+.chromeos-painel-app.depois { border-right: 4px solid -st-accent-color; padding-right: 4px; }
+
+/* Grupos de janelas na lateral */
+.beira-palco { padding: 24px 4px; spacing: 10px; }
+.beira-palco-grupo { padding: 8px; border-radius: 14px; border: 2px solid transparent; }
+.beira-palco-grupo:hover { background-color: rgba(255,255,255,0.10); }
+.beira-palco-grupo:focus { border-color: -st-accent-color; }
+
+/* Ícones uniformes */
+.beira-placa { background-color: #3a3b41; box-shadow: 0 1px 2px rgba(0,0,0,0.3); }
+.beira-placa-letra { color: #ffffff; font-weight: 600; }
+
+.beira-paginas .chromeos-pasta-icone { width: 42px; height: 42px; padding: 10px; spacing: 6px; border-radius: 14px; }
+
+/* Leque de Downloads: itens soltos sobre a tela, cada nome na sua etiqueta */
+.beira-mac .beira-leque { -arrow-background-color: transparent; -arrow-border-color: transparent; -arrow-rise: 6px; }
+.beira-mac .beira-leque .popup-menu-content { background-color: transparent; border-color: transparent; box-shadow: none; padding: 0; margin: 0; min-width: 672px; }
+.beira-leque-item { padding: 5px 0; border-radius: 14px; }
+.beira-leque-nome { max-width: 250px; margin-right: 10px; padding: 5px 12px; border-radius: 999px; font-weight: 500; background-color: rgba(30,31,36,0.88); color: #f4f4f8; border: 1px solid rgba(255,255,255,0.14); box-shadow: 0 2px 6px rgba(0,0,0,0.25); }
+.beira-leque-item:hover .beira-leque-nome, .beira-leque-item:focus .beira-leque-nome { background-color: -st-accent-color; color: -st-accent-fg-color; }
+.beira-leque-icone { width: 48px; height: 48px; }
+.beira-leque-pasta { padding: 11px; border-radius: 999px; background-color: rgba(30,31,36,0.88); color: #f4f4f8; border: 1px solid rgba(255,255,255,0.14); }

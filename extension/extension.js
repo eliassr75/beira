@@ -15,6 +15,7 @@ import {BoasVindas} from './boasvindas.js';
 import {Cantos} from './cantos.js';
 import {Captura} from './captura.js';
 import {Celular} from './celular.js';
+import {Central} from './central.js';
 import {Contadores} from './contadores.js';
 import {Dicas} from './dicas.js';
 import {Encaixes} from './encaixes.js';
@@ -34,6 +35,7 @@ import {Nota} from './nota.js';
 import {Ociosos} from './ociosos.js';
 import {Papel} from './papel.js';
 import {Pastas} from './pastas.js';
+import {Palco} from './palco.js';
 import {Perfis} from './perfis.js';
 import {Previas} from './previas.js';
 import {Programas} from './programas.js';
@@ -52,6 +54,8 @@ import {Texto} from './texto.js';
 import {Tote} from './tote.js';
 import {TrocaDeMenus} from './troca.js';
 import {Volumes} from './volumes.js';
+import {VisualDoTema} from './visual.js';
+import {Widgets} from './widgets.js';
 import {tr} from './textos.js';
 
 // A do GitHub e a do site de extensões: duas barras ao mesmo tempo se atrapalhariam.
@@ -122,6 +126,14 @@ export default class ChromeosShelfExtension extends Extension {
                 nome: tr('Copiar texto da tela'), icone: 'insert-text-symbolic', termos: 'ocr ler imagem read image',
                 acao: () => this._texto.copiar(),
             }, {
+                nome: tr('Grupos de janelas ao lado'), icone: 'focus-windows-symbolic', soMac: true,
+                termos: 'janelas grupos lateral palco organizador stage manager windows groups',
+                acao: () => this._settings.set_boolean('side-groups', !this._settings.get_boolean('side-groups')),
+            }, {
+                nome: tr('Organizar widgets'), icone: 'preferences-desktop-wallpaper-symbolic',
+                termos: 'widget relogio calendario clima area de trabalho desktop clock calendar weather',
+                acao: () => this._widgets.organizar(),
+            }, {
                 nome: tr('Atalhos do teclado'), icone: 'input-keyboard-symbolic', termos: 'teclas ajuda keys help',
                 acao: () => this._atalhos.abrir(),
             }],
@@ -130,6 +142,22 @@ export default class ChromeosShelfExtension extends Extension {
 
         this._avisos = new Avisos(this._settings);
         this._avisos.enable();
+        // Troque apenas as superfícies. Histórico, foco e sessão permanecem ativos.
+        const remontar = () => {
+            this._avisos.disable();
+            this._barras.disable();
+            this._shelf.disable();
+            this._shelf.enable();
+            this._barras.enable();
+            this._avisos.enable();
+        };
+        this._settings.connectObject('changed::shelf-layout', remontar, 'changed::dock-position', () => {
+            if (this._settings.get_string('shelf-layout') === 'macos')
+                remontar();
+        }, this);
+        this._settings.connectObject('changed::uniform-icons', remontar, this);
+        this._visual = new VisualDoTema(this._settings);
+        this._visual.enable();
         // <github>
         this._icones = new Icones(this._settings);
         this._icones.enable();
@@ -168,6 +196,15 @@ export default class ChromeosShelfExtension extends Extension {
         this._perfis.enable();
         this._luz = new Luz();
         this._luz.enable();
+        this._central = new Central(this._settings, {
+            focus: () => this._foco._bloco, nightLight: () => this._luz._bloco,
+            awake: () => this._acordado._bloco, profiles: () => this._perfis._bloco,
+        });
+        this._central.enable();
+        this._palco = new Palco(this._settings);
+        this._palco.enable();
+        this._widgets = new Widgets(this._settings, this._memoria);
+        this._widgets.enable();
         this._volumes = new Volumes();
         this._volumes.enable();
         this._cantos = new Cantos(this._settings, {
@@ -257,6 +294,14 @@ export default class ChromeosShelfExtension extends Extension {
 
     _desligarBarra() {
         this._ligada = false;
+        this._settings.disconnectObject(this);
+        // Antes dos blocos que ela tirou do lugar.
+        this._central.disable();
+        this._central = null;
+        this._palco.disable();
+        this._palco = null;
+        this._widgets.disable();
+        this._widgets = null;
         // Antes do foco e do não dormir, que ele pode ter mudado.
         this._perfis.disable();
         this._perfis = null;

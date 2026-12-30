@@ -19,6 +19,19 @@ class ChromeosShelfLauncher extends St.Button {
                 y_align: Clutter.ActorAlign.CENTER,
             }),
         });
+        if (settings.get_string('shelf-layout') === 'macos') {
+            this.child.destroy();
+            if (settings.get_string('dock-position') !== 'bottom')
+                this.x_align = Clutter.ActorAlign.CENTER;
+            this.child = new St.Icon({icon_name: 'view-app-grid-symbolic'});
+            const ajustar = () => {
+                const lado = settings.get_int('dock-icon-size');
+                this.style = `width: ${lado}px; height: ${lado}px; border-radius: ${Math.round(lado * 0.28)}px;`;
+                this.child.icon_size = Math.round(lado * 0.66);
+            };
+            settings.connectObject('changed::dock-icon-size', ajustar, this);
+            ajustar();
+        }
         this._painel = new Painel(this, settings, pecas);
         this.connect('clicked', () => this._painel.alternar());
         this.connect('destroy', () => this._painel.destroy());

@@ -54,4 +54,10 @@ js "$S.set_boolean('all-monitors',true)" >/dev/null; sleep .6
 js "$EXT.disable(); 1" >/dev/null; sleep .8
 afirma 'desativar tira tudo' "[$LM._trackedActors.filter(t=>t.actor.name==='chromeosBarraExtra').length,$LM.getWorkAreaForMonitor(1-$LM.primaryIndex).height].join()" 0,800
 js "$EXT.enable(); 1" >/dev/null; sleep 1; afirma 'e ativar traz de volta' "$X.length" 1
+js "$S.set_string('shelf-layout','macos')" >/dev/null; sleep 1
+afirma 'uma dock centralizada por monitor' "$B.todas.every(b=>{let d=b.barra.painel,m=b.barra.monitor; return b.barra.flutuante && Math.abs(d.get_transformed_position()[0]+d.width/2-m.x-m.width/2)<2})" true
+js "$U.launcher.painel.alternar()" >/dev/null; sleep .8
+afirma 'grade dentro do segundo monitor' "let a=$U.launcher.painel._conteudo; let [x,y]=a.get_transformed_position(); x>=$M.x && x+a.width<=$M.x+$M.width && y>=$M.y && y+a.height<=$M.y+$M.height-74" true
+js "$S.reset('shelf-layout')" >/dev/null; sleep 1
+afirma 'trocar de tema fecha grade' "Main.modalCount" 0
 if grep -nE "$UUID|this.bin is undefined|JS ERROR" "$SAIDA/shell.log" | head -8 | grep .; then echo 'FALHA erros no log'; FALHAS=$((FALHAS+1)); else echo 'ok    log sem erros da extensao'; fi

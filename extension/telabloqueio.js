@@ -30,6 +30,8 @@ export class TelaDeBloqueio {
         try {
             this._mudarFundo(tela);
             tela.add_style_class_name(CLASSE);
+            if (this._settings.get_string('shelf-layout') === 'macos')
+                tela.add_style_class_name('beira-bloqueio-mac');
             Main.panel.add_style_class_name(CLASSE);
         } catch (e) {
             console.warn(`Tela de bloqueio: ${e.message}`);
@@ -51,6 +53,7 @@ export class TelaDeBloqueio {
         tela.disconnectObject(this);
         tela._adjustment?.disconnectObject(this);
         tela.remove_style_class_name(CLASSE);
+        tela.remove_style_class_name('beira-bloqueio-mac');
         // Volta a valer a do GNOME, com o desfoque dele.
         delete tela._updateBackgroundEffects;
         this._sombra?.destroy();

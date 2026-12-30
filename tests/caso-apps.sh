@@ -16,5 +16,7 @@ VISTAS=""; for _ in 1 2 3; do VISTAS="$VISTAS$(val 'global.display.focus_window?
 [ "$(printf "$VISTAS" | sort -u | wc -l)" = 3 ] && echo 'ok    cliques percorrem as 3 janelas' || { echo "FALHA cliques percorrem as 3 janelas: $VISTAS"; FALHAS=$((FALHAS+1)); }
 js "$UM.child.popupMenu()" >/dev/null; sleep .6; foto menu-app
 afirma 'menu do app acima da barra' "let m=$UM.child._menu; let [,y]=m.actor.get_transformed_position(); m.isOpen && y+m.actor.height<=1040" true
-js "$UM.child._menu.close()" >/dev/null; sleep .4
-if grep -nE "$UUID|ensure_style" "$SAIDA/shell.log" | head -8 | grep .; then echo 'FALHA erros no log'; FALHAS=$((FALHAS+1)); else echo 'ok    log sem erros da extensao'; fi
+afirma 'menu ChromeOS preservado' "$UM.child._menu._getMenuItems().some(i=>i.label?.text?.startsWith('Ocultar '))" false
+js "global.menuTemporario=$UM.child._menu.actor; $UM.child.app.request_quit(); 1" >/dev/null; sleep 1
+afirma 'fechar app sem desktop remove menu aberto' "[!!($UM),Main.uiGroup.get_children().includes(global.menuTemporario),Main.modalCount].join()" false,false,0
+if grep -nE "$UUID|ensure_style|JS ERROR|already disposed" "$SAIDA/shell.log" | head -8 | grep .; then echo 'FALHA erros no log'; FALHAS=$((FALHAS+1)); else echo 'ok    log sem erros da extensao'; fi

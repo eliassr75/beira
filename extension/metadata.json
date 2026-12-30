@@ -1,9 +1,9 @@
 {
   "uuid": "chromeos-shelf@local",
   "name": "Beira",
-  "description": "Barra, janelas, busca, tarefas e perfis num lugar só, no estilo do ChromeOS. Leve e sem blur. / Shelf, windows, search, tasks and profiles in one place, ChromeOS style.",
+  "description": "Escolha entre a barra unificada do estilo ChromeOS e o painel superior com dock flutuante inspirado no macOS. / Choose a ChromeOS-style shelf or a macOS-inspired top panel and floating dock.",
   "shell-version": ["50"],
   "session-modes": ["user", "unlock-dialog"],
   "settings-schema": "org.gnome.shell.extensions.chromeos-shelf",
-  "version-name": "1.8"
+  "version-name": "1.9"
 }

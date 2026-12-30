@@ -18,6 +18,7 @@ export class AutoHide {
     constructor(settings, barra) {
         this._settings = settings;
         this._barra = barra;
+        this._eixo = barra.vertical ? 'translation_x' : 'translation_y';
         this._ligado = false;
         // Outra parte da barra pode pedir que ela continue visível.
         this.segurar = () => false;
@@ -49,7 +50,7 @@ export class AutoHide {
         this._janelasId = 0;
 
         this._reservarEspaco(false);
-        this._barra.caixa.clip_to_allocation = true;
+        this._barra.caixa.clip_to_allocation = !this._barra.flutuante;
         this._barra.painel.track_hover = true;
         this._barra.painel.connectObject('notify::hover', () => this._hoverMudou(), this);
 
@@ -73,13 +74,13 @@ export class AutoHide {
         global.display.connectObject('grab-op-end', agendar, 'restacked', agendar, this);
         Main.overview.connectObject(
             'showing', () => this._atualizar(true), 'hidden', agendar, this);
-        this._settings.connectObject('changed::shelf-height', agendar, this._borda);
+        this._settings.connectObject('changed::shelf-height', agendar, 'changed::dock-icon-size', agendar, this._borda);
 
         // Atalhos de teclado abrem os menus mesmo com a barra oculta. Só a
         // barra principal tem esses menus.
         this._injections = new InjectionManager();
         const autohide = this;
-        if (this._barra.principal) {
+        if (this._barra.principal && !this._barra.flutuante) {
             this._injections.overrideMethod(Panel.Panel.prototype, '_toggleMenu',
                 original => function (indicator) {
                     autohide._revelar(false);
@@ -111,8 +112,10 @@ export class AutoHide {
         this._borda = null;
 
         this._barra.painel.track_hover = false;
-        this._barra.painel.remove_transition('translation-y');
-        this._barra.painel.translation_y = 0;
+        this._barra.painel.remove_transition(this._eixo.replace('_', '-'));
+        this._barra.painel[this._eixo] = 0;
+        this._barra.painel.remove_transition('opacity');
+        this._barra.painel.opacity = 255;
         this._barra.caixa.clip_to_allocation = false;
         this._reservarEspaco(true);
     }
@@ -129,6 +132,11 @@ export class AutoHide {
         const m = this._barra.monitor;
         if (!m)
             return;
+        if (this._barra.vertical) {
+            this._borda.set_position(this._barra.posicao === 'left' ? m.x : m.x + m.width - 2, m.y);
+            this._borda.set_size(2, m.height);
+            return;
+        }
         this._borda.set_position(m.x, m.y + m.height - 2);
         this._borda.set_size(m.width, 2);
     }
@@ -195,15 +203,22 @@ export class AutoHide {
 
     _atualizar(animar) {
         const mostrar = Main.overview.visible || this._revelada || !this._coberta();
-        const destino = mostrar ? 0 : this._barra.painel.height;
+        const {vertical, caixa, posicao, flutuante} = this._barra;
+        const distancia = vertical ? caixa.width * (posicao === 'left' ? -1 : 1) : caixa.height;
+        const destino = mostrar ? 0 : distancia;
+        // A dock flutuante não encosta na borda: desceria sem sair toda da tela.
+        const opacity = mostrar || !flutuante ? 255 : 0;
         this._borda.visible = !mostrar;
         if (!animar) {
-            this._barra.painel.remove_transition('translation-y');
-            this._barra.painel.translation_y = destino;
+            this._barra.painel.remove_transition(this._eixo.replace('_', '-'));
+            this._barra.painel[this._eixo] = destino;
+            this._barra.painel.remove_transition('opacity');
+            this._barra.painel.opacity = opacity;
             return;
         }
         this._barra.painel.ease({
-            translation_y: destino,
+            [this._eixo]: destino,
+            opacity,
             duration: DURACAO,
             mode: Clutter.AnimationMode.EASE_OUT_QUAD,
         });

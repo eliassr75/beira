@@ -61,10 +61,6 @@ export class Extras {
             metodo, new GLib.Variant('(s)', [uuid]), null, Gio.DBusCallFlags.NONE, 3000, null).recursiveUnpack();
     }
 
-    aparencia() {
-        return [];
-    }
-
     instalarCelular() {
         return this._linha(tr('Conectar um Android'),
             tr('A Beira usa o GSConnect, que é outra extensão. No celular, instale o app KDE Connect.'),

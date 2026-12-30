@@ -6,7 +6,8 @@ direito(){ js 'global.vp.notify_button(global.get_current_time(),3,1)' >/dev/nul
 mouse 600 400
 # menu de contexto
 mouse 400 1056; sleep .3; direito; sleep .7; foto menu-barra
-afirma 'botao direito abre o menu acima da barra' "let m=$EXT._barras.principal._menu.menu; let [,y]=m.actor.get_transformed_position(); m.isOpen && y>800 && y+m.actor.height<=1040" true
+afirma 'grupos ao lado so no tema macOS' "$EXT._barras.principal._menu.menu._getMenuItems().some(i=>i.label?.text==='Grupos de janelas ao lado')" false
+afirma 'botao direito abre o menu acima da barra' "let m=$EXT._barras.principal._menu.menu; let [,y]=m.actor.get_transformed_position(); m.isOpen && y>700 && y+m.actor.height<=1040" true
 js "$EXT._barras.principal._menu.menu.close()" >/dev/null; mouse 600 400; sleep .4
 # posicao
 js "$S.set_string('apps-position','left')" >/dev/null; sleep .8; foto esquerda

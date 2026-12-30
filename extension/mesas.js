@@ -247,6 +247,21 @@ export class Mesas {
             global.workspace_manager.get_workspace_by_index(i)?.activate(global.get_current_time());
         });
         linha.add_child(ir);
+        if (this._settings.get_string('shelf-layout') === 'macos') {
+            const janela = global.display.focus_window;
+            if (!atual && janela && !janela.skip_taskbar && !janela.is_on_all_workspaces()) {
+                linha.add_child(this._acao('window-new-symbolic', tr('Mover janela para {}', nome), () => {
+                    if (global.display.focus_window === janela) {
+                        this._botao.menu.close();
+                        janela.change_workspace_by_index(i, false);
+                    }
+                }));
+            }
+            if (i > 0)
+                linha.add_child(this._acao('go-up-symbolic', tr('Subir {}', nome), () => this._mover(i, i - 1)));
+            if (i + 1 < this._quantas)
+                linha.add_child(this._acao('go-down-symbolic', tr('Descer {}', nome), () => this._mover(i, i + 1)));
+        }
         linha.add_child(this._acao('document-edit-symbolic', tr('Mudar o nome de {}', nome), () => {
             this._editando = i;
             this._listar();
@@ -285,6 +300,15 @@ export class Mesas {
             return Clutter.EVENT_STOP;
         });
         return campo;
+    }
+
+    _mover(i, destino) {
+        const nomes = this._nomes;
+        const gerente = global.workspace_manager;
+        gerente.reorder_workspace(gerente.get_workspace_by_index(i), destino);
+        nomes.splice(destino, 0, ...nomes.splice(i, 1));
+        this._gravar(nomes);
+        this._mostrar();
     }
 
     _gravar(nomes) {

@@ -24,4 +24,10 @@ js "Main.panel.statusArea.quickSettings.menu.open(); 1" >/dev/null; sleep .8; fo
 afirma 'configuracoes rapidas' "['Keep awake','Focus mode'].every(t=>$(textos "Main.panel.statusArea.quickSettings.menu.box").includes(t))" true
 js "Main.panel.statusArea.quickSettings.menu.close(); 1" >/dev/null
 js "$EXT.openPreferences(); 1" >/dev/null; sleep 4; js "global.get_window_actors().map(a=>a.meta_window).find(w=>w.title).move_resize_frame(true,600,0,760,1030); 1" >/dev/null; sleep .8; foto en-prefs
+js "$S.set_string('shelf-layout','macos')" >/dev/null; sleep .8
+I="$EXT._barras.principal.apps._box.get_children().find(c=>c.child?.app?.get_id()==='org.gnome.Nautilus.desktop').child"
+js "$I.popupMenu(); 1" >/dev/null; sleep .5
+afirma 'menu da dock em ingles' "[$I._menu._openWindowsHeader.label.text,$I._menu._toggleFavoriteItem.label.text,$I._menu._quitItem.label.text].join()" 'Open Windows,Remove from Dock,Quit Files'
+js "$S.set_string('shelf-layout','chromeos')" >/dev/null; sleep .8
+afirma 'trocar tema fecha o menu' "Main.modalCount" 0
 if grep -nE "$UUID|already disposed|JS ERROR" "$SAIDA/shell.log" | head -8 | grep .; then echo 'FALHA erros no log'; FALHAS=$((FALHAS+1)); else echo 'ok    log sem erros da extensao'; fi

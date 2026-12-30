@@ -2,15 +2,19 @@ import Adw from 'gi://Adw';
 import Gdk from 'gi://Gdk';
 import Gio from 'gi://Gio';
 import GioUnix from 'gi://GioUnix';
+import GObject from 'gi://GObject';
 import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
 import GWeather from 'gi://GWeather?version=4.0';
 
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
+import {grupoDeAparencia, grupoDoTema} from './aparencia.js';
 import {copiar, lerCopia, restaurar} from './copia.js';
 import {Extras} from './extras.js';
 import {ACOES, PERFIS} from './listaperfis.js';
+import {MODULOS} from './listacentral.js';
+import {ordemDosModulos} from './logica.js';
 import {emPortugues, tr} from './textos.js';
 
 const GSCONNECT = 'gsconnect@andyholmes.github.io';
@@ -24,13 +28,43 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
         window._settings = settings;
         window.set_default_size(720, 760);
         window.search_enabled = true;
+        const estilo = new Gtk.CssProvider();
+        estilo.load_from_string(`
+            .beira-ajustes headerbar { box-shadow: none; }
+            .beira-ajustes .boxed-list { border-radius: 12px; }
+            .beira-ajustes .boxed-list > row { padding: 6px 14px; }
+            .beira-ajustes button:not(.circular) { border-radius: 8px; }
+            .beira-ajustes switch { border-radius: 16px; }
+        `);
+        const tela = window.get_display();
+        Gtk.StyleContext.add_provider_for_display(tela, estilo, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION);
+        const atualizar = () => {
+            if (settings.get_string('shelf-layout') === 'macos')
+                window.add_css_class('beira-ajustes');
+            else
+                window.remove_css_class('beira-ajustes');
+        };
+        const sinal = settings.connect('changed::shelf-layout', atualizar);
+        atualizar();
+        window.connect('close-request', () => {
+            settings.disconnect(sinal);
+            Gtk.StyleContext.remove_provider_for_display(tela, estilo);
+            return false;
+        });
 
         this._extras = new Extras(this);
         const servicos = this._servicos(settings, window);
         const perfis = this._perfis(settings);
         const paginas = [
             [tr('Barra'), 'user-desktop-symbolic', [
-                ...this._extras.inicio(), this._tamanho(settings), this._cores(settings), this._launcher(settings),
+                ...this._extras.inicio(), this._tamanho(settings), this._launcher(settings),
+            ]],
+            [tr('Visual'), 'applications-graphics-symbolic', [
+                grupoDoTema(settings, window, this._extras), this._cores(settings),
+                grupoDeAparencia(settings, window, this.dir),
+                // <github>
+                this._visual(settings),
+                // </github>
             ]],
             [tr('Janelas'), 'focus-windows-symbolic', [
                 this._janelas(settings), this._encaixe(settings), this._mesas(settings), this._cantos(settings),
@@ -40,10 +74,7 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
                 this._notificacoes(settings), this._celular(settings),
             ]],
             [tr('Sistema'), 'computer-symbolic', [
-                perfis, this._desempenho(settings), this._bateria(settings), servicos,
-                // <github>
-                this._visual(settings),
-                // </github>
+                perfis, this._central(settings), this._desempenho(settings), this._bateria(settings), servicos,
             ]],
             [tr('Sobre'), 'help-about-symbolic', [
                 this._copia(settings, window), this._versao(settings, window), ...this._extras.final(window),
@@ -84,20 +115,138 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
 
     _tamanho(settings) {
         const group = new Adw.PreferencesGroup({title: tr('Tamanho e posição')});
-        group.add(this._numero(settings, 'shelf-height', tr('Altura da barra'), tr('Em pixels'), 36, 72, 2));
-        group.add(this._numero(settings, 'icon-size', tr('Tamanho dos ícones'), tr('Em pixels'), 20, 48, 2));
-        group.add(this._escolha(settings, 'apps-position', tr('Posição dos apps'), [tr('Centro'), tr('Esquerda')]));
+        const tema = this._escolha(settings, 'shelf-layout', tr('Tema da Beira'), ['ChromeOS', 'macOS']);
+        tema.subtitle = tr('Barra única ou painel superior com dock flutuante.');
+        group.add(tema);
+        const altura = this._numero(settings, 'shelf-height', tr('Altura da barra'), tr('Em pixels'), 36, 72, 2);
+        const icones = this._numero(settings, 'icon-size', tr('Tamanho dos ícones'), tr('Em pixels'), 20, 48, 2);
+        const dock = this._numero(settings, 'dock-icon-size', tr('Tamanho dos ícones'), tr('Em pixels'), 20, 64, 2);
+        group.add(altura);
+        group.add(icones);
+        const borda = this._escolha(settings, 'dock-position', tr('Posição da dock'),
+            [tr('Embaixo'), tr('Esquerda'), tr('Direita')]);
+        group.add(borda);
+        group.add(dock);
+        const zoom = this._numero(settings, 'dock-magnification', tr('Ampliação da dock'),
+            tr('Percentual adicional ao passar o ponteiro'), 0, 50, 5);
+        const economia = this._chave(settings, 'dock-power-save', tr('Modo econômico da dock'),
+            tr('Pausa desfoque, ampliação, salto e funil sem alterar os ajustes.'));
+        group.add(economia);
+        group.add(zoom);
+        const funil = this._chave(settings, 'dock-funnel', tr('Efeito de funil ao minimizar e restaurar'), '');
+        group.add(funil);
+        const leque = this._chave(settings, 'downloads-fan', tr('Downloads em leque'), '');
+        const nome = this._chave(settings, 'downloads-by-name', tr('Ordenar Downloads por nome'),
+            tr('Ordena apenas os nove arquivos mais recentes.'));
+        group.add(leque);
+        group.add(nome);
+        const posicao = this._escolha(settings, 'apps-position', tr('Posição dos apps'), [tr('Centro'), tr('Esquerda')]);
+        const vidro = this._chave(settings, 'dock-blur', tr('Desfoque da dock'),
+            tr('Desligue para reduzir o uso da placa de vídeo.'));
+        group.add(vidro);
+        for (const linha of [zoom, funil, vidro])
+            economia.bind_property('active', linha, 'sensitive',
+                GObject.BindingFlags.SYNC_CREATE | GObject.BindingFlags.INVERT_BOOLEAN);
+        const privado = this._chave(settings, 'share-privacy', tr('Proteger ao compartilhar a tela'),
+            tr('Esconde avisos, buscas, cópias, notas e arquivos recentes durante a transmissão ou gravação.'));
+        group.add(privado);
+        const paginas = this._chave(settings, 'launcher-pages', tr('Apps em páginas'),
+            tr('No launcher, arraste para mudar a ordem ou solte um app sobre outro para criar uma pasta.'));
+        const alfabetica = new Gtk.Button({label: tr('Ordem alfabética'), valign: Gtk.Align.CENTER, css_classes: ['flat']});
+        alfabetica.connect('clicked', () => settings.reset('launcher-order'));
+        const temOrdem = () => (alfabetica.visible = settings.get_strv('launcher-order').length > 0);
+        settings.connect('changed::launcher-order', temOrdem);
+        temOrdem();
+        paginas.add_suffix(alfabetica);
+        group.add(paginas);
+        group.add(this._chave(settings, 'side-groups', tr('Grupos de janelas ao lado'),
+            tr('Deixa na tela só o grupo em uso; os outros esperam em miniatura na lateral. Botão direito junta ao grupo atual.')));
+        const recentes = this._chave(settings, 'dock-recent-apps', tr('Apps recentes na dock'),
+            tr('Mostra até três apps fechados. Desligar limpa a lista.'));
+        group.add(recentes);
+        const atalhos = [];
+        for (const [chave, title, tecla] of [['mac-hide-app', tr('Ocultar aplicativo'), 'h'],
+            ['mac-quit-app', tr('Encerrar aplicativo'), 'q']]) {
+            const linha = new Adw.SwitchRow({title});
+            const atualizar = () => {
+                const lista = settings.get_strv(chave);
+                linha.subtitle = (lista.length ? lista : [`<Super><Shift>${tecla}`])
+                    .map(a => Gtk.accelerator_get_label(...Gtk.accelerator_parse(a).slice(1))).join(', ');
+                linha.active = lista.length > 0;
+            };
+            atualizar();
+            settings.connect('changed::' + chave, atualizar);
+            linha.connect('notify::active', () => {
+                if (linha.active !== (settings.get_strv(chave).length > 0))
+                    settings.set_strv(chave, linha.active ? [`<Super><Shift>${tecla}`] : []);
+            });
+            group.add(linha);
+            atalhos.push(linha);
+        }
+        const pastas = this._pastasDaDock(settings);
+        group.add(pastas);
+        const ajustar = () => {
+            posicao.visible = tema.selected === 0;
+            altura.visible = icones.visible = posicao.visible;
+            for (const linha of [...atalhos, economia, funil, leque, nome, zoom, borda, dock, vidro, privado, recentes, pastas])
+                linha.visible = !posicao.visible;
+        };
+        tema.connect('notify::selected', ajustar);
+        ajustar();
+        group.add(posicao);
         group.add(this._chave(settings, 'autohide', tr('Ocultar automaticamente'),
             tr('Some quando uma janela passa por cima. Encoste o mouse na borda de baixo para ver a barra.')));
         group.add(this._chave(settings, 'all-monitors', tr('Barra em todos os monitores'),
-            tr('Nos outros monitores, ela mostra o launcher, os apps e a hora.')));
+            tr('Mostra a barra ou a dock em cada tela. O painel superior fica no monitor principal.')));
         return group;
+    }
+
+    _pastasDaDock(settings) {
+        const lista = new Adw.ExpanderRow({title: tr('Pastas fixadas')});
+        const adicionar = new Adw.ActionRow({title: tr('Fixar pasta…'), activatable: true});
+        lista.add_row(adicionar);
+        const ler = () => settings.get_strv('dock-folders');
+        adicionar.connect('activated', () => {
+            const janela = lista.get_root();
+            new Gtk.FileDialog().select_folder(janela, null, (dialogo, res) => {
+                try {
+                    const caminho = dialogo.select_folder_finish(res).get_path();
+                    if (!caminho)
+                        janela.add_toast(new Adw.Toast({title: tr('Escolha uma pasta local.')}));
+                    else if (!ler().includes(caminho))
+                        settings.set_strv('dock-folders', [...ler(), caminho]);
+                } catch (e) {
+                    if (!e.matches?.(Gtk.DialogError, Gtk.DialogError.DISMISSED))
+                        janela.add_toast(new Adw.Toast({title: tr('Não deu certo: {}', e.message)}));
+                }
+            });
+        });
+        const linhas = [];
+        const atualizar = () => {
+            for (const linha of linhas.splice(0))
+                lista.remove(linha);
+            for (const caminho of ler()) {
+                const linha = new Adw.ActionRow({title: caminho, use_markup: false});
+                const tirar = new Gtk.Button({
+                    icon_name: 'list-remove-symbolic', tooltip_text: tr('Remover atalho'), valign: Gtk.Align.CENTER,
+                });
+                tirar.connect('clicked', () => settings.set_strv('dock-folders', ler().filter(p => p !== caminho)));
+                linha.add_suffix(tirar);
+                linhas.push(linha);
+                lista.add_row(linha);
+            }
+        };
+        settings.connect('changed::dock-folders', atualizar);
+        atualizar();
+        return lista;
     }
 
     _launcher(settings) {
         const group = new Adw.PreferencesGroup({title: tr('Launcher')});
         group.add(this._chave(settings, 'super-launcher', tr('Tecla Super abre o launcher'),
             tr('Desligada, a tecla abre a visão geral das janelas.')));
+        group.add(this._chave(settings, 'quick-search-history', tr('Histórico da busca rápida'),
+            tr('Guarda cinco buscas na memória até bloquear, trocar de tema ou desligar esta opção.')));
         group.add(this._chave(settings, 'launcher-files', tr('Arquivos na busca do launcher'),
             tr('Mostra arquivos pelo nome, junto com os apps.')));
         const web = this._escolha(settings, 'web-search', tr('Pesquisa na web'),
@@ -367,6 +516,51 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
         return group;
     }
 
+    _central(settings) {
+        const group = new Adw.PreferencesGroup({
+            title: tr('Central de Controle'),
+            description: tr('Vale no tema macOS. A ordem é a mesma das configurações rápidas.'),
+        });
+        const ids = MODULOS.map(m => m.id);
+        const botao = (icon_name, tooltip_text, acao, tipo = Gtk.Button) => {
+            const b = new tipo({icon_name, tooltip_text, valign: Gtk.Align.CENTER, css_classes: ['flat']});
+            b.connect('clicked', acao);
+            return b;
+        };
+        const marcar = (chave, id, sim) => settings.set_strv(chave,
+            [...settings.get_strv(chave).filter(i => i !== id), ...sim ? [id] : []]);
+        let linhas = [];
+        const mostrar = () => {
+            linhas.forEach(l => group.remove(l));
+            const ordem = ordemDosModulos(settings.get_strv('control-order'), ids);
+            const mover = (de, para) => {
+                ordem.splice(para, 0, ...ordem.splice(de, 1));
+                settings.set_strv('control-order', ordem);
+            };
+            linhas = ordem.map((id, i) => {
+                const {nome, icone} = MODULOS.find(m => m.id === id);
+                const linha = new Adw.ActionRow({title: nome, icon_name: icone});
+                const fixo = settings.get_strv('control-pinned').includes(id);
+                const visivel = !settings.get_strv('control-hidden').includes(id);
+                const subir = botao('go-up-symbolic', tr('Subir {}', nome), () => mover(i, i - 1));
+                subir.sensitive = i > 0;
+                const descer = botao('go-down-symbolic', tr('Descer {}', nome), () => mover(i, i + 1));
+                descer.sensitive = i + 1 < ordem.length;
+                const fixar = botao('view-pin-symbolic', tr('Mostrar no painel'), () => marcar('control-pinned', id, !fixo));
+                fixar.add_css_class(fixo ? 'accent' : 'dim-label');
+                const ver = new Gtk.Switch({active: visivel, valign: Gtk.Align.CENTER, tooltip_text: tr('Mostrar na central')});
+                ver.connect('notify::active', () => marcar('control-hidden', id, !ver.active));
+                [subir, descer, fixar, ver].forEach(b => linha.add_suffix(b));
+                group.add(linha);
+                return linha;
+            });
+        };
+        for (const chave of ['control-order', 'control-hidden', 'control-pinned'])
+            settings.connect(`changed::${chave}`, () => GLib.idle_add_once(GLib.PRIORITY_DEFAULT, mostrar));
+        mostrar();
+        return group;
+    }
+
     _calendario(settings, window) {
         const group = new Adw.PreferencesGroup({title: tr('Calendário')});
         const resumo = new Adw.SwitchRow({
@@ -622,9 +816,13 @@ export default class ChromeosShelfPreferences extends ExtensionPreferences {
         });
         settings.connect('changed::bar-color', mostrar);
         group.add(linha);
-        this._extras.aparencia().forEach(l => group.add(l));
-        group.add(this._numero(settings, 'opacity', tr('Opacidade'),
-            tr('Em porcentagem. 100 é sólida; valores menores deixam a barra transparente.'), 20, 100, 5));
+        const opacidade = this._numero(settings, 'opacity', tr('Opacidade'),
+            tr('Em porcentagem. 100 é sólida; valores menores deixam a barra transparente.'), 20, 100, 5);
+        group.add(opacidade);
+        // A dock e o painel do tema macOS têm o próprio vidro.
+        const soDoChromeOS = () => (linha.visible = opacidade.visible = settings.get_string('shelf-layout') === 'chromeos');
+        settings.connect('changed::shelf-layout', soDoChromeOS);
+        soDoChromeOS();
         return group;
     }
 

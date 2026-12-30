@@ -9,7 +9,11 @@ import {AutoHide} from './autohide.js';
 import {Destinos} from './destinos.js';
 import {Fundo} from './fundo.js';
 import {Launcher} from './launcher.js';
+import {Dock, Topo} from './macos.js';
 import {MenuDaBarra} from './menu.js';
+
+// Menus com arquivos, cópias e textos da pessoa.
+const PESSOAIS = ['chromeos-tote', 'chromeos-historico', 'chromeos-nota'];
 
 // O painel do GNOME, já levado para baixo pelo Shelf.
 class BarraPrincipal {
@@ -112,7 +116,7 @@ class Conteudo {
 
     _posicionarApps() {
         this.apps.get_parent()?.remove_child(this.apps);
-        if (this._settings.get_string('apps-position') === 'left')
+        if (!this.barra.flutuante && this._settings.get_string('apps-position') === 'left')
             this.barra.esquerda.insert_child_above(this.apps, this.launcher);
         else
             this.barra.centro.add_child(this.apps);
@@ -136,6 +140,7 @@ export class Barras {
     constructor(settings, {previas, contadores, abrirPreferencias, pastas, acoes}) {
         this._settings = settings;
         this._previas = previas;
+        this._acoes = acoes;
         this._pecas = {
             settings, previas, contadores, abrirPreferencias, pastas, acoes,
             cuida: (barra, janela) => this._dona(janela) === barra,
@@ -145,18 +150,87 @@ export class Barras {
     }
 
     enable() {
-        this._barraPrincipal = new BarraPrincipal();
+        this._mac = this._settings.get_string('shelf-layout') === 'macos';
+        this._pecas.acoes = this._acoes.filter(a => this._mac || !a.soMac);
+        this._barraPrincipal = this._mac ? new Dock(this._settings) : new BarraPrincipal();
         this.principal = new Conteudo(this._barraPrincipal, this._pecas);
-        this._settings.connectObject('changed::all-monitors', () => this._refazer(), this);
+        if (this._mac)
+            this._topo = new Topo(this.principal, this._pecas);
+        this._settings.connectObject('changed::all-monitors', () => this._refazer(),
+            'changed::share-privacy', () => this._privacidade(), this);
         Main.layoutManager.connectObject('monitors-changed', () => this._refazer(), this);
+        const {screenSharing, screenRecording, quickSettings} = Main.panel.statusArea;
+        this._indicadores = [screenSharing, screenRecording, quickSettings?._remoteAccess?._indicator].filter(Boolean);
+        for (const indicador of this._indicadores)
+            indicador.connectObject('notify::visible', () => this._privacidade(), this);
         this._refazer();
     }
 
+    _privacidade() {
+        const ativo = this._mac && this._settings.get_boolean('share-privacy') && this._indicadores.some(i => i.visible);
+        const bandeja = Main.messageTray;
+        if (ativo && !this._bloqueouAvisos) {
+            this._bloqueouAvisos = true;
+            this._bloqueioPedido = bandeja._bannerBlocked;
+            bandeja.bannerBlocked = true;
+            // O GNOME libera os avisos ao fechar um menu do painel. Guarde o pedido
+            // dele e só o atenda quando o compartilhamento terminar.
+            Object.defineProperty(bandeja, 'bannerBlocked', {
+                configurable: true,
+                get: () => true,
+                set: valor => {
+                    this._bloqueioPedido = valor;
+                },
+            });
+        } else if (!ativo && this._bloqueouAvisos) {
+            this._bloqueouAvisos = false;
+            delete bandeja.bannerBlocked;
+            bandeja.bannerBlocked = this._bloqueioPedido;
+        }
+        this._travarMenus(ativo);
+        this._previas.privado = ativo;
+        if (ativo)
+            this._previas.fechar();
+        if (!this._mac)
+            return;
+        for (const {launcher, barra} of this.todas) {
+            launcher.painel.privado = ativo;
+            if (ativo) {
+                launcher.painel.menu.close(false);
+                barra.pilha.menu.close(false);
+            }
+            barra._miniaturas.visible = !ativo;
+        }
+    }
+
+    // Nem o atalho do teclado abre estes menus durante o compartilhamento.
+    _travarMenus(ativo) {
+        for (const menu of this._travados ?? [])
+            delete menu.open;
+        this._travados = [];
+        if (!ativo)
+            return;
+        const menus = PESSOAIS.map(papel => Main.panel.statusArea[papel]?.menu);
+        for (const {barra} of this.todas)
+            menus.push(barra.pilha.menu);
+        for (const menu of menus.filter(Boolean)) {
+            menu.close(false);
+            menu.open = () => {};
+            this._travados.push(menu);
+        }
+    }
+
     disable() {
+        for (const indicador of this._indicadores)
+            indicador.disconnectObject(this);
+        this._indicadores = [];
+        this._privacidade();
         this._settings.disconnectObject(this);
         Main.layoutManager.disconnectObject(this);
         this._previas.fechar();
         this._retirarExtras();
+        this._topo?.destruir();
+        this._topo = null;
         this.principal.destruir();
         this.principal = null;
     }
@@ -182,8 +256,9 @@ export class Barras {
         const {monitors, primaryIndex} = Main.layoutManager;
         if (this._settings.get_boolean('all-monitors') && primaryIndex >= 0) {
             this._extras = monitors.map((_m, i) => i).filter(i => i !== primaryIndex)
-                .map(i => new Conteudo(new BarraExtra(this._settings, i), this._pecas));
+                .map(i => new Conteudo(this._mac ? new Dock(this._settings, i) : new BarraExtra(this._settings, i), this._pecas));
         }
+        this._privacidade();
         this.principal.destinos.atualizar();
     }
 }

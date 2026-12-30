@@ -1,10 +1,10 @@
 # Beira
 
-**A simpler way to use Ubuntu, with everything along the bottom edge of your screen.**
+**A unified shelf or a floating dock for Ubuntu.**
 
 Beira started as a ChromeOS-style dock and now brings together what you use all day: opening and finding things, arranging windows, copying and capturing, remembering tasks, and looking after memory and battery. It's a GNOME extension, and anything that changes your routine stays off until you choose it. *Beira* means “edge” in Portuguese.
 
-**Light:** with default options, it added about 10 MB of memory to GNOME in our tests. With almost everything on, 12 MB.
+**Memory use in the ChromeOS theme:** with default options, it added about 10 MB of memory to GNOME in our tests. With almost everything on, 12 MB.
 
 Ubuntu 26.04 · GNOME 50 · English and Portuguese · Per-user installation
 
@@ -133,7 +133,7 @@ The low-memory warning works even when the panel is off. It suggests what to clo
 
 ### Notifications and phone
 
-- **Notifications:** appear in the bottom right corner, at the size you choose.
+- **Notifications:** appear on the right, at the bottom in the ChromeOS theme and at the top in the macOS theme. You choose their size.
 - **Unread messages:** the number appears on the icon of apps that report it.
 - **Phone** ⚙️: shows the battery and sends files, with [GSConnect](https://github.com/GSConnect/gnome-shell-extension-gsconnect) on the computer and KDE Connect on Android.
 
@@ -141,6 +141,7 @@ The low-memory warning works even when the panel is off. It suggests what to clo
 
 | Shortcut | What it does |
 | --- | --- |
+| `Super+Tab` | In the macOS theme, open the GNOME [app switcher](capturas/alternador-macos.png). Press ↓ for windows, → to select, then release Super to activate |
 | `Alt+Tab` | Switch windows. With thumbnails open, press `W` to close the selected window |
 | `Super+Z` | Chooses where to snap the current window |
 | `Super+V` | Opens the clipboard history and emoji ⚙️ |
@@ -154,12 +155,62 @@ The `Super` key opens the window overview. If you prefer, it can open the launch
 
 Options are on five pages: **Shelf**, **Windows**, **Everyday**, **System** and **About**. The search icon covers all of them.
 
-On the **Shelf** page, adjust the shelf height, icon size, app position and opacity. If you enable auto-hide, move the pointer to the bottom edge to reveal the shelf.
+Choose a layout under **Shelf → Beira theme**. Changes apply immediately and each theme remembers its own icon size.
+
+- **ChromeOS** (default) puts apps, the clock and controls along the bottom. Adjust the height and align apps to the left or center.
+- **macOS** places the system menu, active app actions, clock and controls at the top of the primary display. The floating dock includes the app grid, favorites, open apps, Downloads and Trash. Move the pointer along the dock to magnify nearby icons. Turn off **Dock blur** to reduce GPU usage.
+
+Focus a file in Downloads and press **Space** to preview it with GNOME Sushi, then **Esc** to close. On Ubuntu, the optional package is `gnome-sushi`. Drag a file onto a dock app that accepts files to open it there.
+
+Drag a running app into favorites to pin it. Drag favorites to reorder them. Dropping a favorite onto Trash only removes its shortcut. In the overview, hover over a thumbnail to see the title and click to activate the window on either display.
+
+In **Shelf → Dock position**, choose **Bottom** (default), **Left** or **Right**. The setting is available in the macOS theme and applies to all displays with a dock. Changing sides rebuilds the dock and clears recent apps and temporary search history.
+
+The macOS theme also has:
+
+- **Launcher in pages:** drag an app to reorder it or drop it on another to create a folder. Change pages with two fingers, the mouse wheel or `Page Up` and `Page Down`.
+- **Control Center:** in **System → Control Center**, reorder the tiles, hide the ones you don't use and pin shortcuts to the panel. It also shows what is playing.
+- **Window groups on the side:** only the group in use stays on screen; the others wait as thumbnails on the side. Off by default.
+- **Uniform icons:** the same shape for every app. Off by default.
+- **Clear top panel:** the top panel shows the wallpaper, with light or dark text to match the image. The background returns with a maximized window, in high contrast or when the image makes text hard to read.
+
+In both themes, search for **Arrange widgets** in the launcher to put a clock, calendar, weather and computer usage on the wallpaper.
+
+See the [left-hand dock](capturas/dock-esquerda.png). Drag the separator toward the center of the screen to enlarge icons or toward the edge to shrink them. With the separator focused, use ↑ and ↓. Click Downloads to see up to nine recent files or open the folder. Click a thumbnail next to Trash to restore a minimized window. Thumbnails use up to roughly one third of the screen dimension along the dock.
+
+Adjust magnification from 0 to 50%, choose the fan view or sort the nine most recent downloads by name in shelf preferences. Click **+N** to pick a minimized window when the dock runs out of space for thumbnails.
+
+When the apps no longer fit on screen, use the arrows at either end of the list to change pages. The list follows keyboard focus. Magnification pauses while the arrows are visible and resumes when space becomes available.
+
+Turn on **Recent apps in the dock** in shelf preferences to reopen up to three closed apps. The list skips favorites and running apps. It stays in memory and clears when you disable the option or switch themes.
+
+Choose a local folder under **Pinned folders → Pin folder…** in shelf preferences. A folder button next to Downloads lists your shortcuts. **Remove shortcut** leaves files intact. Folder paths stay on this computer and are excluded from settings exports.
+
+Right-click an app in the dock to select a window, keep or remove its shortcut, hide its windows or quit the app. **Hide application** minimizes that app’s windows even when a different app has focus.
+
+Under **Shelf**, dock power saving pauses blur, magnification, bounce and funnel effects while preserving your settings. Optional **Super+Shift+H** and **Super+Shift+Q** shortcuts hide or quit the focused app. GNOME keeps your shortcut for closing a single window.
+
+Search groups results by category, shows cached thumbnails and lets you copy a file path. Optional history keeps up to five searches in memory. In **Desks**, use the arrows to reorder desks or the window button to move the focused window.
+
+See the [search screenshot](capturas/busca-macos.png) and [optional GTK controls](capturas/controles-gtk.png). Run `./janelas.py aplicar` from the repository to change GTK styles and window controls across your account. Run `./janelas.py desfazer` before switching themes or enabling high contrast. Reopen affected apps after either command.
+
+Drag a file from the Downloads stack to Trash and confirm the path. Esc cancels. Open Trash and select **Restore** to recover it. Quick search, previews and banners are hidden during screen sharing detected by GNOME.
+
+See [color tags, Nautilus integration and login recovery (Portuguese)](docs/integracoes-macos.md).
+
+When the focused app exports GTK menus (GMenu) over D-Bus, the panel shows menus with available app and window actions. They collapse into **Menus** when space is limited. Apps without this integration keep the local app menu.
+Menus show selected options and shortcuts supplied by the app. With a menu open, use the arrow keys to navigate, Enter to run a command and Esc to close.
+
+Use the app menu at the top to minimize or close the active window or hide the app’s windows. Turn off **Funnel effect when minimizing and restoring** to use the standard GNOME animation.
+
+In the macOS theme, click the magnifying glass to find apps, search files or do math. With a single keyboard layout and GNOME’s default shortcut, you can also use `Super+Space`. With multiple layouts, the shortcut still switches between them.
+
+With auto-hide enabled, move the pointer to the selected edge to reveal the dock. The ChromeOS shelf uses the bottom edge. The top panel stays visible when you maximize a window.
 
 - **Colors.** The shelf and menus follow your wallpaper and light or dark mode. You can also pick a fixed color or apply the closest GNOME accent color to buttons and selections in apps.
 - **Notifications.** Open a sample notification to compare sizes as you adjust them.
 - **Settings backup.** In **About**, save your options, profiles, tasks and saved desks to a file and load it on another computer. The file isn't encrypted. The quick note and pinned items aren't included.
-- **Font.** Choose between your system font and Google Sans Flex.
+- **Font and icons per theme.** In the Look tab, each Beira theme keeps its own. Google Sans Flex and Tela Circle match ChromeOS; Inter and WhiteSur match macOS.
 - **Lock screen** ⚙️. The next time you lock the screen, the wallpaper stays sharp and the clock matches the shelf.
 
 ### Match Files to the shelf
@@ -238,6 +289,8 @@ In **Shelf settings**, use **See report…**. It gathers the versions and the sh
 
 ## Development
 
+[macOS theme checklist and acceptance tests (Portuguese)](docs/checklist-macos.md)
+
 The code and its texts are written in Portuguese, inside `tr()`; the English translation is in `extension/textos.js`. A test tells you when one is missing. To run the tests in an invisible GNOME, without touching your session:
 
 ```bash
@@ -253,6 +306,7 @@ The portal test creates temporary services in your user's systemd and removes th
 [GPL-2.0-or-later](LICENSE). Part of the code derives from [GNOME Shell](https://gitlab.gnome.org/GNOME/gnome-shell).
 
 - Emoji names: [Unicode CLDR](https://cldr.unicode.org), under the [Unicode license](LICENSE-UNICODE).
+- [Inter](https://github.com/google/fonts/tree/main/ofl/inter) font (OFL) and [WhiteSur](https://github.com/vinceliuice/WhiteSur-icon-theme) icons (GPL-3.0): also downloaded from their authors only if you choose them.
 - [Google Sans Flex](https://github.com/google/fonts/tree/main/ofl/googlesansflex) font (OFL) and [Tela Circle](https://github.com/vinceliuice/Tela-circle-icon-theme) icons: downloaded from their authors only if you turn them on; they are not part of this project.
 
 Independent project, not affiliated with Google. ChromeOS is a trademark of Google LLC.

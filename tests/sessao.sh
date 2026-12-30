@@ -1,5 +1,24 @@
 FALHAS=0
+# O Shell indexa os arquivos .desktop ao iniciar.
+if [[ "$(basename "$CASOS")" = caso-arrasto-mac.sh ]]; then
+    printf '#!/bin/bash\necho "$1" > "$XDG_DATA_HOME/recebido"\n' >"$XDG_DATA_HOME/leitor"
+    chmod +x "$XDG_DATA_HOME/leitor"
+    printf '[Desktop Entry]\nType=Application\nName=Leitor\nIcon=text-x-generic\nExec=%s/leitor %%f\n' "$XDG_DATA_HOME" >"$XDG_DATA_HOME/applications/org.cros.Leitor.desktop"
+fi
+if [[ "$(basename "$CASOS")" = caso-recentes.sh || "$(basename "$CASOS")" = caso-arrasto-mac.sh ]]; then
+    for n in Um Dois Tres Quatro; do
+        case "$n" in
+            Um) icone=applications-graphics ;;
+            Dois) icone=org.gnome.Calculator ;;
+            Tres) icone=org.gnome.TextEditor ;;
+            Quatro) icone=org.gnome.Calendar ;;
+        esac
+        printf '[Desktop Entry]\nType=Application\nName=App %s\nIcon=%s\nExec=env GDK_BACKEND=wayland GSK_RENDERER=cairo gjs -m %s/tests/janela.js org.cros.%s 1\n' "$n" "$icone" "$RAIZ" "$n" >"$XDG_DATA_HOME/applications/org.cros.$n.desktop"
+    done
+fi
 G='gsettings set'
+$G org.gnome.desktop.media-handling automount false
+$G org.gnome.desktop.media-handling automount-open false
 $G org.gnome.shell disable-user-extensions false
 $G org.gnome.shell welcome-dialog-last-shown-version 999
 $G org.gnome.shell disabled-extensions "${DESATIVADAS:-['ubuntu-dock@ubuntu.com','ding@rastersoft.com']}"
@@ -9,7 +28,8 @@ $G org.gnome.desktop.interface accent-color blue
 # Sem isto, buscar abriria o app Arquivos de verdade; caso-busca.sh usa um falso.
 $G org.gnome.desktop.search-providers disabled "['org.gnome.Nautilus.desktop']"
 $G org.gnome.desktop.interface color-scheme "${ESQUEMA:-prefer-dark}"
-[ "$(basename "$CASOS")" = caso-monitores.sh ] && MONITORES="--virtual-monitor 1920x1080 --virtual-monitor 1280x800"
+[[ "$(basename "$CASOS")" = caso-monitores.sh || "$(basename "$CASOS")" = caso-miniaturas.sh || "$(basename "$CASOS")" = caso-topo-monitores.sh || "$(basename "$CASOS")" = caso-visao-mac.sh || "$(basename "$CASOS")" = caso-mista-mac.sh ]] && MONITORES="--virtual-monitor 1920x1080 --virtual-monitor 1280x800"
+[[ "$(basename "$CASOS")" = caso-estreita.sh || "$(basename "$CASOS")" = caso-menus-compactos.sh ]] && MONITORES="--virtual-monitor 800x720"
 [ "$(basename "$CASOS")" = caso-encaixes-monitores.sh ] && MONITORES="--virtual-monitor 1920x1080 --virtual-monitor 800x1280"
 # A janela de boas-vindas ficaria na frente de todos os testes.
 [ "${SEM_EXTENSAO:-0}" = 0 ] && [ "${BOAS_VINDAS:-0}" = 0 ] && gsettings --schemadir "$XDG_DATA_HOME/gnome-shell/extensions/$UUID/schemas" set org.gnome.shell.extensions.chromeos-shelf welcome-shown true

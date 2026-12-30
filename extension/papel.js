@@ -5,6 +5,7 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {textoNaFaixa} from './logica.js';
 import {cinzasDoGnome, destaqueDoTom, tingirCss, tomDosPixels} from './cores.js';
 
 const LADO = 64;
@@ -27,6 +28,14 @@ const lerImagem = arquivo => new Promise((resolver, falhar) => {
     });
 });
 
+function amostra(pixels, canais, faixa = pixels) {
+    let brilho = 0;
+    for (let i = 0; i < pixels.length; i += canais)
+        brilho += 0.2126 * pixels[i] + 0.7152 * pixels[i + 1] + 0.0722 * pixels[i + 2];
+    return {tom: tomDosPixels(pixels, canais), claro: brilho * canais > 150 * pixels.length,
+        texto: textoNaFaixa(faixa, canais)};
+}
+
 function tomDaImagem(imagem) {
     const {width, height, rowstride} = imagem;
     const canais = imagem.n_channels;
@@ -35,7 +44,8 @@ function tomDaImagem(imagem) {
     const pixels = [];
     for (let y = 0; y < height; y++)
         pixels.push(...bytes.subarray(y * rowstride, y * rowstride + width * canais));
-    return tomDosPixels(pixels, canais);
+    // O painel superior cobre só o alto da imagem.
+    return amostra(pixels, canais, pixels.slice(0, Math.ceil(height * 0.06) * width * canais));
 }
 
 // Dá à barra e aos menus o tom do papel de parede, com uma folha de estilo
@@ -65,6 +75,7 @@ export class Papel {
     }
 
     disable() {
+        this._contraste(null);
         this._vez++;
         if (this._esperaId)
             GLib.source_remove(this._esperaId);
@@ -117,7 +128,7 @@ export class Papel {
             // O GNOME também aceita #rrrrggggbbbb.
             const digitos = cor.length === 13 ? 4 : 2;
             const canais = [0, 1, 2].map(i => parseInt(cor.slice(1 + i * digitos, 3 + i * digitos), 16));
-            return canais.some(Number.isNaN) ? null : tomDosPixels(canais, 3);
+            return canais.some(Number.isNaN) ? null : amostra(canais, 3);
         }
         const arquivo = Gio.File.new_for_uri(uri);
         this._vigiar(arquivo);
@@ -130,19 +141,31 @@ export class Papel {
         }
     }
 
+    _contraste(claro, texto) {
+        for (const classe of ['beira-fundo-claro', 'beira-fundo-escuro', 'beira-topo-claro', 'beira-topo-escuro'])
+            Main.uiGroup.remove_style_class_name(classe);
+        if (claro != null)
+            Main.uiGroup.add_style_class_name(claro ? 'beira-fundo-claro' : 'beira-fundo-escuro');
+        if (texto)
+            Main.uiGroup.add_style_class_name(`beira-topo-${texto}`);
+    }
+
     async _atualizar() {
         const vez = ++this._vez;
         if (!this._settings.get_boolean('wallpaper-colors') || St.Settings.get().high_contrast) {
             this._vigiar(null);
             this._destacar(null);
             this._trocar(null);
+            this._contraste(null);
             this._aoMudarTom(null);
             return;
         }
         const variante = Main.getStyleVariant();
-        const tom = await this._tom(variante);
+        const cores = await this._tom(variante);
         if (vez !== this._vez)
             return;
+        const tom = cores?.tom ?? null;
+        this._contraste(cores?.claro, cores?.texto);
         this._destacar(tom);
         this._aoMudarTom(tom);
         if (tom === null) {

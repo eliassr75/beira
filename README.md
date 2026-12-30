@@ -1,10 +1,10 @@
 # Beira
 
-**Um jeito mais simples de usar o Ubuntu, com tudo na borda de baixo da tela.**
+**Uma barra unificada ou uma dock flutuante para o Ubuntu.**
 
 A Beira começou como uma dock no estilo do ChromeOS e hoje reúne o que você usa o dia todo: abrir e encontrar coisas, arrumar janelas, copiar e capturar, lembrar de tarefas e cuidar da memória e da bateria. É uma extensão do GNOME, e o que muda a sua rotina vem desligado até você escolher.
 
-**Leve:** com as opções de fábrica, somou cerca de 10 MB de memória ao GNOME nos nossos testes. Com quase tudo ligado, 12 MB.
+**Memória no tema ChromeOS:** com as opções de fábrica, somou cerca de 10 MB de memória ao GNOME nos nossos testes. Com quase tudo ligado, 12 MB.
 
 Ubuntu 26.04 · GNOME 50 · Português e inglês · Instalação por usuário
 
@@ -131,7 +131,7 @@ O **Aviso de memória** funciona mesmo com o painel desligado. Quando a memória
 
 ### Notificações e celular
 
-- **Notificações:** aparecem no canto inferior direito, no tamanho que você escolher.
+- **Notificações:** aparecem à direita, embaixo no tema ChromeOS e no topo no tema macOS. Você escolhe o tamanho.
 - **Mensagens não lidas:** o número aparece no ícone dos apps que o informam.
 - **Celular** ⚙️: mostra a bateria e envia arquivos, com o [GSConnect](https://github.com/GSConnect/gnome-shell-extension-gsconnect) no computador e o KDE Connect no Android.
 
@@ -139,6 +139,7 @@ O **Aviso de memória** funciona mesmo com o painel desligado. Quando a memória
 
 | Atalho | O que faz |
 | --- | --- |
+| `Super+Tab` | No tema macOS, abre o [alternador por app](capturas/alternador-macos.png) do GNOME. Use ↓ para ver janelas, → para escolher e solte Super para ativar |
 | `Alt+Tab` | Alterna entre janelas. Com as miniaturas abertas, `W` fecha a selecionada |
 | `Super+Z` | Escolhe onde encaixar a janela atual |
 | `Super+V` | Abre o histórico de cópias e os emojis ⚙️ |
@@ -152,12 +153,62 @@ A tecla `Super` abre a visão geral das janelas. Se preferir, ela pode abrir o l
 
 As opções ficam em cinco páginas: **Barra**, **Janelas**, **Dia a dia**, **Sistema** e **Sobre**. A lupa procura em todas.
 
-Na página **Barra**, ajuste a altura, o tamanho dos ícones, a posição dos apps e a opacidade. Se ativar **Ocultar automaticamente**, encoste o ponteiro na borda inferior para revelar a barra.
+Em **Barra → Tema da Beira**, escolha o estilo. A troca é imediata e cada tema guarda seu tamanho de ícone.
+
+- **ChromeOS** (padrão) reúne apps, relógio e controles na parte de baixo. Você pode ajustar a altura e alinhar os apps à esquerda ou ao centro.
+- **macOS** coloca o menu do sistema, as ações do app em foco, o relógio e os controles no topo do monitor principal. A dock flutuante reúne a grade de apps, favoritos, janelas abertas, Downloads e Lixeira. Passe o ponteiro pela dock para ampliar os ícones próximos. Para poupar a GPU, desligue **Desfoque da dock**.
+
+Na pilha Downloads, selecione um arquivo pelo teclado e pressione **Espaço** para espiar ou **Esc** para fechar a prévia. A prévia usa o [GNOME Sushi opcional](docs/integracoes-macos.md#prévia-de-arquivos). Para abrir em outro aplicativo, arraste o arquivo até um ícone da dock que aceite arquivos.
+
+Arraste o ícone de um app aberto para os favoritos para fixá-lo. Arraste entre os favoritos para mudar a ordem. Soltar um favorito na Lixeira remove apenas o atalho. Na visão geral, passe o ponteiro sobre uma miniatura para ler o título e clique para ativar a janela, inclusive em outra tela.
+
+Em **Barra → Posição da dock**, escolha **Embaixo** (padrão), **Esquerda** ou **Direita**. A opção aparece no tema macOS e vale para todos os monitores com dock. Mudar a posição recria a dock e limpa os apps recentes e o histórico temporário da busca.
+
+O tema macOS também tem:
+
+- **Launcher em páginas:** arraste um app para mudar a ordem ou solte sobre outro para criar uma pasta. Troque de página com dois dedos, a roda do mouse ou `Page Up` e `Page Down`.
+- **Central de Controle:** em **Sistema → Central de Controle**, mude a ordem dos blocos, esconda os que não usa e fixe atalhos no painel. O que está tocando aparece ali.
+- **Grupos de janelas ao lado:** só o grupo em uso fica na tela; os outros esperam em miniatura na lateral. Vem desligado.
+- **Ícones uniformes:** o mesmo contorno para todos os apps. Vem desligado.
+- **Painel sem fundo:** o painel de cima mostra o papel de parede, com texto claro ou escuro conforme a imagem. O fundo volta com janela maximizada, em alto contraste ou se a imagem dificultar a leitura.
+
+Nos dois temas, busque **Organizar widgets** no launcher para pôr relógio, calendário, clima e uso do computador sobre o papel de parede.
+
+Veja a [dock à esquerda](capturas/dock-esquerda.png). Arraste o separador em direção ao centro da tela para aumentar os ícones ou em direção à borda para diminuí-los. Com o separador em foco, use as setas ↑ e ↓. Clique em Downloads para ver até nove arquivos recentes ou abrir a pasta. Clique na miniatura ao lado da Lixeira para restaurar uma janela minimizada. As miniaturas ocupam até cerca de um terço da dimensão da tela ao longo da dock.
+
+Em **Barra**, ajuste a ampliação de 0 a 50%, escolha a visualização em leque e ative a ordenação por nome dos nove Downloads mais recentes. Quando faltam espaços para miniaturas, clique em **+N** para escolher uma das janelas restantes.
+
+Quando os apps não cabem na tela, use as setas nas pontas da lista para mudar de página. A lista acompanha o foco do teclado. A ampliação pausa enquanto as setas estão visíveis e volta automaticamente quando há espaço.
+
+Ative **Barra → Apps recentes na dock** para reabrir até três aplicativos fechados. A lista exclui favoritos e apps já abertos. Ela fica só na memória e é apagada ao desligar a opção ou trocar de tema.
+
+Em **Barra → Pastas fixadas → Fixar pasta…**, escolha uma pasta local. O botão de pastas aparece ao lado de Downloads e reúne seus atalhos. **Remover atalho** mantém os arquivos intactos. Os caminhos ficam neste computador e não entram na cópia das preferências.
+
+Clique com o botão direito em um app na dock para escolher uma janela, manter ou remover o atalho, ocultar as janelas ou encerrar o aplicativo. **Ocultar aplicativo** minimiza as janelas desse app, mesmo que outro esteja em foco.
+
+Em **Barra**, o **Modo econômico da dock** pausa desfoque, ampliação, salto e funil e conserva os ajustes individuais. Os atalhos opcionais **Super+Shift+H** e **Super+Shift+Q** ocultam e encerram o aplicativo em foco. Fechar uma janela continua usando a combinação do GNOME.
+
+A busca separa resultados por categoria, mostra miniaturas disponíveis e permite copiar o caminho de um arquivo. O histórico opcional guarda até cinco buscas em memória. Em **Mesas**, use as setas para mudar a ordem ou o botão de janela para enviar a janela em foco a outra mesa.
+
+Veja a [busca em ação](capturas/busca-macos.png) e o [guia para aplicar e desfazer os controles de janela GTK](docs/integracoes-macos.md#janelas-gtk-opcionais).
+
+Arraste um arquivo da pilha Downloads para a Lixeira e confirme o caminho. Esc cancela. Para desfazer, abra a Lixeira e escolha **Restaurar**. Durante compartilhamentos detectados pelo GNOME, a busca rápida, as prévias e os banners ficam ocultos.
+
+Veja [etiquetas coloridas, integração com o Nautilus e recuperação do login](docs/integracoes-macos.md).
+
+Quando o aplicativo em foco exporta menus GTK (GMenu) pelo D-Bus, a barra mostra os menus com ações disponíveis do aplicativo e da janela. Se faltar espaço, eles ficam agrupados em **Menus**. Aplicativos sem essa integração mantêm o menu local.
+Os menus mostram as opções marcadas e os atalhos informados pelo aplicativo. Com um menu aberto, use as setas para navegar, Enter para executar e Esc para fechar.
+
+O menu do aplicativo no topo permite minimizar ou fechar a janela ativa e ocultar as janelas do aplicativo. Desative **Efeito de funil ao minimizar e restaurar** para usar a animação padrão do GNOME.
+
+No tema macOS, clique na lupa para buscar apps, arquivos ou fazer contas. Com um só idioma de teclado e o atalho padrão do GNOME, use também `Super+Espaço`. Com vários idiomas, o atalho continua alternando entre eles.
+
+Se ativar **Ocultar automaticamente**, encoste o ponteiro na borda escolhida para revelar a dock. A barra ChromeOS usa a borda inferior. O painel superior permanece visível ao maximizar uma janela.
 
 - **Cores.** A barra e os menus acompanham o papel de parede e o modo claro ou escuro. Você também pode escolher uma cor fixa ou aplicar a cor de destaque mais próxima do GNOME aos botões e seleções dos apps.
 - **Notificações.** Abra **Ver um exemplo** para comparar tamanhos enquanto ajusta.
 - **Cópia das configurações.** Em **Sobre**, guarde as opções, os perfis, as tarefas e as mesas salvas num arquivo e carregue em outro computador. O arquivo não tem criptografia. A nota rápida e os itens fixados não vão junto.
-- **Fonte.** Escolha entre a fonte do sistema e o Google Sans Flex.
+- **Fonte e ícones por tema.** Na aba Visual, cada tema da Beira guarda os seus. Combinam com o ChromeOS a Google Sans Flex e o Tela Circle; com o macOS, a Inter e o WhiteSur.
 - **Tela de bloqueio** ⚙️. A partir do próximo bloqueio, o papel de parede fica nítido e o relógio acompanha o visual da barra.
 
 ### Arquivos com as cores da barra
@@ -236,6 +287,8 @@ Em **Configurações da barra**, use **Ver relatório…**. Ele junta as versõe
 
 ## Desenvolvimento
 
+[Checklist do tema macOS e testes de aceitação](docs/checklist-macos.md)
+
 Os textos são escritos em português no código, dentro de `tr()`, e a tradução para o inglês fica em `extension/textos.js`. Um teste avisa quando falta alguma.
 
 Para publicar uma versão, aumente `version-name` em `extension/metadata.json`: é por esse número, no ramo `main`, que as barras instaladas sabem que há novidade.
@@ -255,6 +308,7 @@ O teste do portal cria serviços temporários no systemd do usuário e os remove
 [GPL-2.0-or-later](LICENSE). Parte do código deriva do [GNOME Shell](https://gitlab.gnome.org/GNOME/gnome-shell).
 
 - Nomes dos emojis: [Unicode CLDR](https://cldr.unicode.org), sob a [licença Unicode](LICENSE-UNICODE).
+- Fonte [Inter](https://github.com/google/fonts/tree/main/ofl/inter) (OFL) e ícones [WhiteSur](https://github.com/vinceliuice/WhiteSur-icon-theme) (GPL-3.0): também baixados dos autores só se você escolher.
 - Fonte [Google Sans Flex](https://github.com/google/fonts/tree/main/ofl/googlesansflex) (OFL) e ícones [Tela Circle](https://github.com/vinceliuice/Tela-circle-icon-theme): baixados dos autores só se você os ativar; não fazem parte deste projeto.
 
 Projeto independente, sem vínculo com o Google. ChromeOS é marca do Google LLC.

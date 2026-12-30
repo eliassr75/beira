@@ -26,7 +26,11 @@ export class Nautilus {
         // O papel de parede aplica o tom. Limpe também ajustes antigos feitos com a extensão inativa.
         if (!this._settings.get_boolean('files-style'))
             this._aplicar(false);
-        this._settings.connectObject('changed::files-style', () => this._aplicar(), this);
+        this._settings.connectObject('changed::files-style', () => this._aplicar(),
+            'changed::shelf-layout', () => {
+                if (this._settings.get_boolean('files-style'))
+                    this._aplicar();
+            }, this);
     }
 
     disable() {
@@ -88,7 +92,9 @@ export class Nautilus {
 
     _por() {
         const {texto, importado} = this._estado();
-        const original = new TextDecoder().decode(this._pasta.get_child('nautilus.css').load_contents(null)[1]);
+        let original = new TextDecoder().decode(this._pasta.get_child('nautilus.css').load_contents(null)[1]);
+        if (this._settings.get_string('shelf-layout') !== 'macos')
+            original = original.split('/* macOS */')[0];
         GLib.mkdir_with_parents(this._destino.get_path(), 0o700);
         this._gravar(FOLHA, this._tom === null ? original : tingirCinzas(original, this._tom));
         if (importado)

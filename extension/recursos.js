@@ -28,7 +28,7 @@ const MONITORES = [
 ];
 
 // Nome à esquerda, medida à direita e a barra embaixo.
-class Medidor {
+export class Medidor {
     constructor(nome) {
         this.ator = new St.BoxLayout({
             style_class: 'chromeos-recurso', orientation: Clutter.Orientation.VERTICAL, x_expand: true,

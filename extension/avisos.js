@@ -14,7 +14,8 @@ export class Avisos {
 
     enable() {
         // O lado direito vem do Shelf, junto com a posição da data.
-        Main.messageTray._bannerBin.y_align = Clutter.ActorAlign.END;
+        const topo = this._settings.get_string('shelf-layout') === 'macos';
+        Main.messageTray._bannerBin.y_align = topo ? Clutter.ActorAlign.START : Clutter.ActorAlign.END;
 
         this._settings.connectObject(
             'changed::autohide', () => this._afastar(),
@@ -29,6 +30,8 @@ export class Avisos {
             () => this._dimensionar(Main.messageTray._banner), this);
         this._dimensionar(Main.messageTray._banner);
 
+        if (topo)
+            return;
         // O Shell adia o fechamento quando o mouse sobe em direção ao aviso;
         // embaixo, o caminho até ele é descendo.
         this._injections.overrideMethod(MessageTray.MessageTray.prototype, '_notificationTimeout',
@@ -78,7 +81,7 @@ export class Avisos {
     // Com a barra em modo ocultar, a área útil vai até a borda da tela.
     _afastar() {
         const {scaleFactor} = St.ThemeContext.get_for_stage(global.stage);
-        Main.messageTray._bannerBin.margin_bottom = this._settings.get_boolean('autohide')
+        Main.messageTray._bannerBin.margin_bottom = this._settings.get_string('shelf-layout') !== 'macos' && this._settings.get_boolean('autohide')
             ? this._settings.get_int('shelf-height') * scaleFactor : 0;
     }
 }

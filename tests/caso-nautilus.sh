@@ -28,6 +28,12 @@ $G org.gnome.desktop.a11y.interface high-contrast false; ver 'e volta' "[ -e '$F
 js "let p=imports.gi.GdkPixbuf.Pixbuf.new(0,false,8,640,360); p.fill(0x143cc8ff); p.savev('$SAIDA/azul.png','png',[],[]); 1" >/dev/null
 cp "$F" "$SAIDA/antes.css"; for k in picture-uri picture-uri-dark; do $G org.gnome.desktop.background $k "file://$SAIDA/azul.png"; done; sleep 1
 ver 'as cores acompanham o papel de parede' "! cmp -s '$F' '$SAIDA/antes.css' && grep -q 'beira-cartao: #ffffff' '$F'"
+ver 'ChromeOS sem as regras macOS' "! grep -q macOS '$F'"
+js "$S.set_string('shelf-layout','macos')" >/dev/null; sleep .7
+ver 'tema macOS troca a folha' "grep -q macOS '$F'"
+mkdir -p "$XDG_DATA_HOME/nautilus-python/extensions"
+cp "$RAIZ/nautilus/beira_etiquetas.py" "$XDG_DATA_HOME/nautilus-python/extensions/"
+WAYLAND_DISPLAY=cros-test GDK_BACKEND=wayland GSK_RENDERER=cairo python3 -B "$RAIZ/tests/etiquetas.py" || { echo "FALHA etiquetas"; FALHAS=$((FALHAS+1)); }
 # o Nautilus de verdade, com pastas de mentira
 P="$XDG_DATA_HOME/pasta"; mkdir -p "$P"/{Documentos,Imagens,Projetos,Músicas,Viagens}; for f in Orçamento.ods Lista.txt Contrato.pdf Receita.md; do echo oi >"$P/$f"; done
 W='global.display.focus_window'; abrir(){ HOME="$P" WAYLAND_DISPLAY=cros-test GDK_BACKEND=wayland GSK_RENDERER=cairo nautilus --new-window "$P" >"$SAIDA/nautilus.log" 2>&1 & NAU=$!
@@ -39,9 +45,11 @@ ponto(){ python3 -c "import sys; from PIL import Image; print(*Image.open('$SAID
 abrir; tecla Right; tecla Right; foto arquivos; read -r r g b < <(ponto arquivos 340 700)
 ver 'a moldura pega o tom do papel' "[ $b -gt $((r+5)) ]"
 tecla Control_L+1; foto lista; tecla Control_L+2; clique 900 650 3; foto menu; tecla Escape; tecla Control_L+f; foto busca; tecla Escape
-ver 'sem erro de estilo no Nautilus' "! grep -iE 'theme pars|css|beira-arquivos' '$SAIDA/nautilus.log'"
+ver 'sem erro de estilo no Nautilus' "! grep -iE 'theme pars|css|beira-arquivos|Traceback|beira_etiquetas' '$SAIDA/nautilus.log'"
 js "$W.delete(global.get_current_time()); 1" >/dev/null; for _ in $(seq 18); do kill -0 $NAU 2>/dev/null || break; sleep 1; done
 ver 'fechado, o app se encerra em ate 18 segundos' "! kill -0 $NAU 2>/dev/null"
+js "$S.reset('shelf-layout')" >/dev/null; sleep .5
+ver 'troca remove as regras macOS' "! grep -q macOS '$F'"
 opcao false; for k in picture-uri picture-uri-dark; do gsettings reset org.gnome.desktop.background $k; done; abrir; foto original
 read -r r2 g2 b2 < <(ponto original 340 700); ver 'desligado, volta o visual do GNOME' "[ '$r $g $b' != '$r2 $g2 $b2' ]"
 js "$W.delete(global.get_current_time()); 1" >/dev/null; sleep .5

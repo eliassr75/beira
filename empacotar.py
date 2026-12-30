@@ -88,8 +88,10 @@ def conferir(dados, arquivos):
         if nome.startswith(('LICENSE', 'emojis')) and not nome.endswith('.js'):
             continue
         exigir('github>' not in texto, f'{nome}: marca <github> sem par')
-        for ruim in ('ferramentas', 'pkexec', 'python', '.sh\'', 'run_dispose', 'update-check', 'icon-theme'):
+        for ruim in ('ferramentas', 'pkexec', 'python', '.sh\'', 'run_dispose', 'update-check'):
             exigir(ruim not in texto, f'{nome}: contém {ruim}')
+        # A opção da Beira só existe na edição do GitHub; a do GNOME, de mesmo nome, pode ser usada.
+        exigir(not re.search(r'''settings\.\w+\('icon-theme'|name="icon-theme"''', texto), f'{nome}: usa a opção icon-theme')
     return erros
 
 

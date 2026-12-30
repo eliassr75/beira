@@ -7,7 +7,9 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {desenhar} from './miniatura.js';
+import {alturaDaBarra} from './logica.js';
 import {tr} from './textos.js';
+import {mostrarNoGerenciador} from './tote.js';
 
 const LARGURA = 240;
 const ALTURA = 150;
@@ -95,7 +97,7 @@ export class Captura {
         [
             ['document-open-symbolic', tr('Abrir'), abrir],
             ['insert-text-symbolic', tr('Copiar o texto'), () => this._texto.copiarDaImagem(arquivo)],
-            ['folder-symbolic', tr('Mostrar na pasta'), () => this._naPasta(arquivo)],
+            ['folder-symbolic', tr('Mostrar na pasta'), () => mostrarNoGerenciador(arquivo, 'ShowItems')],
             ['user-trash-symbolic', tr('Mover para a lixeira'), () => arquivo.trash(null)],
         ].forEach(acao => acoes.add_child(this._botao(...acao)));
         caixa.add_child(acoes);
@@ -110,8 +112,11 @@ export class Captura {
         const {scaleFactor} = St.ThemeContext.get_for_stage(global.stage);
         const folga = FOLGA * scaleFactor;
         const [, , , altura] = caixa.get_preferred_size();
-        const barra = this._settings.get_int('shelf-height') * scaleFactor;
-        caixa.set({x: x + folga, y: y + height - barra - folga - altura, opacity: 0, translation_x: -folga});
+        const barra = alturaDaBarra(this._settings) * scaleFactor;
+        const lado = this._settings.get_string('shelf-layout') === 'macos'
+            ? this._settings.get_string('dock-position') : 'bottom';
+        caixa.set({x: x + folga + (lado === 'left' ? barra : 0),
+            y: y + height - (lado === 'bottom' ? barra : 0) - folga - altura, opacity: 0, translation_x: -folga});
         caixa.ease({opacity: 255, translation_x: 0, duration: ANIMACAO, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
         caixa.connect('notify::hover', () => this._contar());
         this._contar();
@@ -134,18 +139,6 @@ export class Captura {
         } catch (e) {
             Main.notifyError(tr('Não foi possível concluir'), e.message);
         }
-    }
-
-    _naPasta(arquivo) {
-        Gio.DBus.session.call('org.freedesktop.FileManager1', '/org/freedesktop/FileManager1',
-            'org.freedesktop.FileManager1', 'ShowItems', new GLib.Variant('(ass)', [[arquivo.get_uri()], '']),
-            null, Gio.DBusCallFlags.NONE, -1, null, (con, res) => {
-                try {
-                    con.call_finish(res);
-                } catch (e) {
-                    Main.notifyError(tr('Não foi possível abrir a pasta'), e.message);
-                }
-            });
     }
 
     // Com o mouse em cima, ela espera.

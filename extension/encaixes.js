@@ -6,7 +6,10 @@ import Pango from 'gi://Pango';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
+import {InjectionManager} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
+import {WindowMenu} from 'resource:///org/gnome/shell/ui/windowMenu.js';
 import {TilePreview} from 'resource:///org/gnome/shell/ui/windowManager.js';
 
 import {guardar, retomar} from './bloqueio.js';
@@ -306,6 +309,38 @@ export class Encaixes {
         }
         Main.wm.addKeybinding(ATALHO, this._settings, Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
             Shell.ActionMode.NORMAL, () => this._aoAtalho());
+        const encaixes = this;
+        this._menus = new InjectionManager();
+        this._menus.overrideMethod(WindowMenu.prototype, '_buildMenu', original => function (janela) {
+            original.call(this, janela);
+            encaixes._porNoMenu(this, janela);
+        });
+    }
+
+    // Botão direito na barra de título, inclusive sobre os botões da janela.
+    _porNoMenu(menu, janela) {
+        if (!encaixavel(janela))
+            return;
+        const monitor = janela.get_monitor();
+        const area = areaDoMonitor(monitor);
+        const todos = formatos(area.height > area.width);
+        const lista = new PopupMenu.PopupSubMenuMenuItem(tr('Encaixar'));
+        for (const formato of [todos[0], todos.at(-1)]) {
+            formato.forEach((celula, indice) =>
+                lista.menu.addAction(celula.nome, () => this._escolher(janela, {formato, indice}, monitor)));
+        }
+        const antes = this._encaixadas.get(janela)?.antes;
+        if (antes || janela.isTiled) {
+            lista.menu.addAction(tr('Voltar ao tamanho de antes'), () => {
+                this._encaixadas.delete(janela);
+                if (antes)
+                    janela.move_resize_frame(true, antes.x, antes.y, antes.width, antes.height);
+                else
+                    assistente()?._twm.untile(janela);
+            });
+        }
+        menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+        menu.addMenuItem(lista);
     }
 
     _desligar() {
@@ -313,6 +348,8 @@ export class Encaixes {
             return;
         this._ligado = false;
         Main.wm.removeKeybinding(ATALHO);
+        this._menus.clear();
+        this._menus = null;
         global.display.disconnectObject(this);
         Main.layoutManager.disconnectObject(this);
         this._fecharTudo();

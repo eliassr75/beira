@@ -45,6 +45,24 @@ for (const [nome, t, trecho] of [['nao e json', 'oi', 'não é uma cópia'], ['o
     igual(`recusa: ${nome}`, erro(t).includes(trecho), true);
 igual('opcao desconhecida e ignorada', lerCopia(com({'nao-existe': '1', 'autohide': 'true'}), s).size, 1);
 igual('nada mudou com os recusados', s.get_int('shelf-height'), 60);
+s.set_string('shelf-layout', 'macos');
+s.set_string('dock-position', 'right');
+s.set_int('dock-icon-size', 54);
+s.set_int('dock-magnification', 30);
+s.set_boolean('downloads-fan', true);
+s.set_boolean('downloads-by-name', true);
+s.set_boolean('dock-blur', false);
+s.set_strv('dock-folders', ['/tmp/teste-local']);
+const mac = copiar(s, '9.9');
+igual('caminhos locais ficam fora da copia', mac.includes('/tmp/teste-local'), false);
+const tema = () => [s.get_string('shelf-layout'), s.get_string('dock-position'), s.get_int('dock-icon-size'), s.get_int('dock-magnification'),
+    s.get_boolean('downloads-fan'), s.get_boolean('downloads-by-name'), s.get_boolean('dock-blur')].join();
+restaurar(s, lerCopia(texto, s));
+igual('copia sem tema usa os padroes', tema(), 'chromeos,bottom,46,50,false,false,true');
+restaurar(s, lerCopia(mac, s));
+igual('restaurar preserva os atalhos da maquina', s.get_strv('dock-folders').join(), '/tmp/teste-local');
+igual('restaura o tema macOS e as opcoes da dock', tema(), 'macos,right,54,30,true,true,false');
+igual('recusa zoom fora dos limites', erro(com({'dock-magnification': '51'})).includes('dock-magnification'), true);
 GLib.unlink(`${pasta}/gschemas.compiled`);
 GLib.rmdir(pasta);
 print(`falhas: ${falhas}`);

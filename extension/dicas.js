@@ -103,7 +103,8 @@ export class Dicas {
         const meio = Math.round(x + (botao.width - largura) / 2);
         rotulo.set_position(
             Math.max(m.x + FOLGA, Math.min(meio, m.x + m.width - largura - FOLGA)),
-            Main.layoutManager.panelBox.y - altura - FOLGA);
+            Main.layoutManager.panelBox.y === m.y
+                ? m.y + Main.panel.height + FOLGA : Main.layoutManager.panelBox.y - altura - FOLGA);
         rotulo.ease({opacity: 255, duration: ANIMACAO});
     }
 

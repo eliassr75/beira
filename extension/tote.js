@@ -26,15 +26,55 @@ const FOTO = 0;
 const VIDEO = 1;
 const MINIATURA = {largura: 104, altura: 64};
 const ATRIBUTOS = [
-    'standard::name', 'standard::display-name', 'standard::type', 'standard::is-hidden',
+    'id::file', 'standard::name', 'standard::display-name', 'standard::type', 'standard::is-hidden',
     'standard::size', 'standard::icon', 'standard::content-type', 'time::created', 'time::modified',
 ].join();
 const INCOMPLETO = /\.(crdownload|part|partial|download|tmp)$/i;
+
+export function abrir(arquivo) {
+    Gio.AppInfo.launch_default_for_uri_async(arquivo.get_uri(),
+        global.create_app_launch_context(0, -1), null, (_origem, res) => {
+            try {
+                Gio.AppInfo.launch_default_for_uri_finish(res);
+            } catch (e) {
+                Main.notifyError(tr('Não foi possível abrir o arquivo'), e.message);
+            }
+        });
+}
+
+export async function recentes(caminho, aceita, maximo, leitura) {
+    if (!caminho)
+        return [];
+    const pasta = Gio.File.new_for_path(caminho);
+    let achados = [];
+    try {
+        const lista = await pasta.enumerate_children_async(ATRIBUTOS,
+            Gio.FileQueryInfoFlags.NONE, GLib.PRIORITY_DEFAULT, leitura);
+        for (;;) {
+            // eslint-disable-next-line no-await-in-loop
+            const lote = await lista.next_files_async(LOTE, GLib.PRIORITY_DEFAULT, leitura);
+            if (lote.length === 0)
+                break;
+            const novos = lote
+                .filter(info => info.get_file_type() === Gio.FileType.REGULAR &&
+                    !info.get_is_hidden() && !INCOMPLETO.test(info.get_name()) && aceita(info))
+                .map(info => ({info, arquivo: pasta.get_child(info.get_name()), quando: quando(info)}));
+            achados = maisNovos([...achados, ...novos], maximo);
+        }
+        lista.close_async(GLib.PRIORITY_DEFAULT, null, null);
+    } catch (e) {
+        const esperado = [Gio.IOErrorEnum.NOT_FOUND, Gio.IOErrorEnum.CANCELLED];
+        if (!esperado.some(codigo => e.matches?.(Gio.IOErrorEnum, codigo)))
+            logError(e, 'Beira: não foi possível ler os arquivos recentes');
+    }
+    return achados;
+}
 
 // Downloads, capturas e gravações recentes, num botão ao lado da data. As pastas só são
 // lidas quando o menu abre.
 export class Tote {
     constructor(settings, aoMudar, copiarTexto) {
+        this._abrir = abrir;
         this._settings = settings;
         this._copiarTexto = copiarTexto;
         this._aoMudar = aoMudar;
@@ -172,41 +212,13 @@ export class Tote {
         this._leitura = leitura;
         const pastas = this._pastas();
         const [downloads, ...capturas] = await Promise.all([
-            this._recentes(pastas.downloads, () => true, MAXIMO_DOWNLOADS, leitura),
-            ...pastas.capturas.map(p => this._recentes(p,
+            recentes(pastas.downloads, () => true, MAXIMO_DOWNLOADS, leitura),
+            ...pastas.capturas.map(p => recentes(p,
                 info => /^(image|video)\//.test(info.get_content_type() ?? ''), MAXIMO_CAPTURAS, leitura)),
         ]);
         if (leitura.is_cancelled())
             return;
         this._mostrar(pastas, downloads, maisNovos(capturas.flat(), MAXIMO_CAPTURAS));
-    }
-
-    async _recentes(caminho, aceita, maximo, leitura) {
-        if (!caminho)
-            return [];
-        const pasta = Gio.File.new_for_path(caminho);
-        let achados = [];
-        try {
-            const lista = await pasta.enumerate_children_async(ATRIBUTOS,
-                Gio.FileQueryInfoFlags.NONE, GLib.PRIORITY_DEFAULT, leitura);
-            for (;;) {
-                // eslint-disable-next-line no-await-in-loop
-                const lote = await lista.next_files_async(LOTE, GLib.PRIORITY_DEFAULT, leitura);
-                if (lote.length === 0)
-                    break;
-                const novos = lote
-                    .filter(info => info.get_file_type() === Gio.FileType.REGULAR &&
-                        !info.get_is_hidden() && !INCOMPLETO.test(info.get_name()) && aceita(info))
-                    .map(info => ({info, arquivo: pasta.get_child(info.get_name()), quando: quando(info)}));
-                achados = maisNovos([...achados, ...novos], maximo);
-            }
-            lista.close_async(GLib.PRIORITY_DEFAULT, null, null);
-        } catch (e) {
-            const esperado = [Gio.IOErrorEnum.NOT_FOUND, Gio.IOErrorEnum.CANCELLED];
-            if (!esperado.some(codigo => e.matches?.(Gio.IOErrorEnum, codigo)))
-                logError(e, 'Beira: não foi possível ler os arquivos recentes');
-        }
-        return achados;
     }
 
     _mostrar(pastas, downloads, capturas) {
@@ -320,7 +332,7 @@ export class Tote {
 
     _botaoMostrar(arquivo) {
         return this._botaoDeIcone('folder-open-symbolic', tr('Mostrar na pasta'),
-            () => this._fecharE(() => this._mostrarNaPasta(arquivo)));
+            () => this._fecharE(() => mostrarNoGerenciador(arquivo, 'ShowItems')));
     }
 
     _copiarArquivo(arquivo, botao) {
@@ -351,30 +363,19 @@ export class Tote {
         this._botao.menu.close();
         acao();
     }
+}
 
-    _abrir(arquivo) {
-        Gio.AppInfo.launch_default_for_uri_async(arquivo.get_uri(),
-            global.create_app_launch_context(0, -1), null, (_origem, res) => {
-                try {
-                    Gio.AppInfo.launch_default_for_uri_finish(res);
-                } catch (e) {
-                    Main.notifyError(tr('Não foi possível abrir o arquivo'), e.message);
-                }
-            });
-    }
-
-    _mostrarNaPasta(arquivo) {
-        Gio.DBus.session.call('org.freedesktop.FileManager1', '/org/freedesktop/FileManager1',
-            'org.freedesktop.FileManager1', 'ShowItems',
-            new GLib.Variant('(ass)', [[arquivo.get_uri()], '']),
-            null, Gio.DBusCallFlags.NONE, -1, null, (con, res) => {
-                try {
-                    con.call_finish(res);
-                } catch (e) {
-                    Main.notifyError(tr('Não foi possível abrir a pasta'), e.message);
-                }
-            });
-    }
+export function mostrarNoGerenciador(arquivo, metodo) {
+    Gio.DBus.session.call('org.freedesktop.FileManager1', '/org/freedesktop/FileManager1',
+        'org.freedesktop.FileManager1', metodo,
+        new GLib.Variant('(ass)', [[arquivo.get_uri()], '']),
+        null, Gio.DBusCallFlags.NONE, -1, null, (con, res) => {
+            try {
+                con.call_finish(res);
+            } catch (e) {
+                Main.notifyError(tr('Não foi possível abrir a pasta'), e.message);
+            }
+        });
 }
 
 // A data de criação diz quando o arquivo chegou aqui; a de modificação pode

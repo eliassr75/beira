@@ -72,7 +72,7 @@ const paraHex = canais => `#${canais.map(v => v.toString(16).padStart(2, '0')).j
 
 export const tingir = (hex, tom) => paraHex(tingirCanais(canaisDoHex(hex), tom));
 
-const DE_COR = /^(color|caret-color|-barlevel(-active)?-background-color|-barlevel-overdrive-color|-barra-cor|box-shadow|background(-color)?|border(-color)?)$/;
+const DE_COR = /^(color|caret-color|-barlevel(-active)?-background-color|-barlevel-overdrive-color|-barra-cor|box-shadow|background(-color|-gradient-(start|end|direction))?|border(-(left|right|top|bottom))?(-color)?)$/;
 
 const ehCinza = canais => new Set(canais).size > 1 && paraOklch(canais).croma < 0.04;
 
@@ -100,7 +100,9 @@ export function tingirCss(css, tom) {
                 return [];
             // #uiGroup contém toda a interface: na frente, faz a regra valer
             // mais que a original.
-            const alvo = seletores.split(',').map(s => `#uiGroup ${s.trim()}`).join(', ');
+            // As classes do papel de parede e do tema macOS ficam no próprio #uiGroup.
+            const alvo = seletores.split(',').map(s => s.trim())
+                .map(s => /^\.beira-((fundo|topo)-(claro|escuro)|mac) /.test(s) ? `#uiGroup${s}` : `#uiGroup ${s}`).join(', ');
             return [`${alvo} { ${cores.map(c => tingirCinzas(c, tom)).join('; ')}; }`];
         }).join('\n');
 }

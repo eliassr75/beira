@@ -1,10 +1,23 @@
-import {lerHorario, quandoLembra, lerMesasSalvas, comMesaSalva, combina, teclasDoAtalho, atalhoPrincipal, arrumarTexto, dentroDoHorario, segundosDeCpu, passoDaOciosidade, tempoLegivel, horaLegivel, temperaturaDaLuz, intensidadeDaLuz, pesquisaNaWeb, enderecoDeSite, proximosEventos, quandoComeca, lerSessao, emFracao, deFracao, appsParaReabrir, tomarVaga, listaDeNomes, nomeDaMesa, mudarNomeDaMesa, nomeDeMesaNova, lerMemoria, lerCpu, usoDaCpu, apertoDeMemoria, passoDoAviso, unidadeDoProcesso, somarPorApp, tamanhoLegivel, formatos, retanguloDaCelula, celulaLivre, minutosRestantes, textoDoContador, buscarEmojis, comRecente, lerFixados, comNovoItem, resumoDoTexto, acaoDoClique, corDaBarra, tamanhoDoIcone, textoSobre, emLinhas, haQuanto, miniatura, previasQueCabem, gradeDeJanelas, esperaDaProcura, passoDaBateria} from '../extension/logica.js';
+import {semBuracos, textoNaFaixa, iniciais, tomDoNome, ordemDosModulos, lerWidgets, diasDoMes, sinaisDoIcone, ondaDaDock, lerHorario, quandoLembra, lerMesasSalvas, comMesaSalva, combina, teclasDoAtalho, atalhoPrincipal, arrumarTexto, dentroDoHorario, segundosDeCpu, passoDaOciosidade, tempoLegivel, horaLegivel, temperaturaDaLuz, intensidadeDaLuz, pesquisaNaWeb, enderecoDeSite, proximosEventos, quandoComeca, lerSessao, emFracao, deFracao, appsParaReabrir, tomarVaga, listaDeNomes, nomeDaMesa, mudarNomeDaMesa, nomeDeMesaNova, lerMemoria, lerCpu, usoDaCpu, apertoDeMemoria, passoDoAviso, unidadeDoProcesso, somarPorApp, tamanhoLegivel, formatos, retanguloDaCelula, celulaLivre, minutosRestantes, textoDoContador, buscarEmojis, comRecente, lerFixados, comNovoItem, resumoDoTexto, acaoDoClique, corDaBarra, tamanhoDoIcone, textoSobre, emLinhas, haQuanto, miniatura, previasQueCabem, gradeDeJanelas, esperaDaProcura, passoDaBateria} from '../extension/logica.js';
 let falhas = 0;
 function igual(nome, obtido, esperado) {
     const ok = obtido === esperado;
     if (!ok) falhas++;
     print(`${ok ? 'ok   ' : 'FALHA'} ${nome}${ok ? '' : `: obtido ${obtido}, esperado ${esperado}`}`);
 }
+igual('inicial do nome', [iniciais('écran'), iniciais('  7-Zip'), iniciais('***')].join(), 'É,7,•');
+igual('tom estavel e valido', tomDoNome('Beira') === tomDoNome('Beira') && /^#[0-9a-f]{6}$/.test(tomDoNome('')), true);
+igual('ordem dos modulos', ordemDosModulos(['c', 'x', 'c'], ['a', 'b', 'c']).join(), 'c,a,b');
+igual('widgets invalidos', lerWidgets('{').length + lerWidgets('{"a":1}').length + lerWidgets('[null,{"tipo":"x"}]').length, 0);
+igual('widget fora da tela', JSON.stringify(lerWidgets('[{"tipo":"clock","x":9,"y":-2,"tamanho":7}]')), '[{"tipo":"clock","x":1,"y":0,"tamanho":1}]');
+igual('mes que comeca na terca', diasDoMes(2026, 11, 0)[0].join(), '0,0,1,2,3,4,5');
+igual('semana na segunda', diasDoMes(2026, 11, 1)[0].join(), '0,1,2,3,4,5,6');
+igual('fevereiro bissexto', diasDoMes(2028, 1, 0).flat().filter(d => d).length, 29);
+igual('sinais pequenos', JSON.stringify(sinaisDoIcone(20)), '{"ponto":3,"letra":8}');
+igual('sinais grandes', JSON.stringify(sinaisDoIcone(64)), '{"ponto":6,"letra":14}');
+igual('onda no centro', ondaDaDock(0, 48, 100).escala, 1.5);
+igual('onda simetrica', ondaDaDock(-48, 48, 100).x, -ondaDaDock(48, 48, 100).x);
+igual('sem espaco nao amplia', ondaDaDock(0, 48, 0).escala, 1);
 igual('sem janelas abre', acaoDoClique(0, false), 'abrir');
 igual('uma janela sem foco foca', acaoDoClique(1, false), 'focar');
 igual('uma janela com foco minimiza', acaoDoClique(1, true), 'minimizar');
@@ -215,6 +228,17 @@ for (const [texto, uri] of [['github.com', 'https://github.com'], ['www.gov.br/p
     igual('mesas salvas: texto quebrado', [lerMesasSalvas('{'), lerMesasSalvas('{}'), lerMesasSalvas('null')].map(l => l.length).join(), '0,0,0');
     const m = nome => ({nome});
     igual('salvar de novo atualiza, e ha limite', [comMesaSalva([m('a'), m('b')], m('a'), 3), comMesaSalva([m('a'), m('b'), m('c')], m('d'), 3)].map(l => l.map(x => x.nome).join('')).join(), 'ba,bcd');
+}
+
+{
+    const faixa = (...cinzas) => cinzas.flatMap(c => [c, c, c]);
+    igual('texto do painel: fundo escuro, claro e misto', [faixa(20, 90), faixa(150, 240), faixa(20, 240), []].map(f => textoNaFaixa(f, 3)).join(), 'claro,escuro,,');
+    igual('texto do painel: ignora a transparencia', textoNaFaixa([20, 20, 20, 255, 30, 30, 30, 255], 4), 'claro');
+}
+
+{
+    const linhas = (...larguras) => semBuracos(larguras.map((l, i) => ({l, i})), b => b.l, 2).map(l => l.map(b => b.i).join('')).join();
+    igual('painel sem buracos', [linhas(1, 1, 1, 2, 2, 1, 1), linhas(2, 1), linhas()].join(';'), '01,25,3,4,6;0,1;');
 }
 
 if (falhas) imports.system.exit(1);

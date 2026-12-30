@@ -50,3 +50,23 @@
 .nautilus-window .nautilus-list-view columnview > header { padding-top: 6px; }
 .nautilus-window .floating-bar { border-radius: 999px; padding: 4px 12px; }
 .nautilus-window popover > contents { border-radius: 16px; }
+
+/* macOS */
+.nautilus-window .sidebar-pane row {
+  margin: 1px 8px; padding: 4px 9px; border-radius: 7px;
+}
+.nautilus-window .sidebar-pane row image { color: var(--beira-destaque); -gtk-icon-size: 17px; }
+.nautilus-window .sidebar-pane row:selected { font-weight: 600; }
+.nautilus-window .sidebar-pane separator { margin: 6px 12px; opacity: 0.45; }
+.nautilus-window .content-pane tabview { margin: 0; border-radius: 10px; }
+.nautilus-window headerbar button, .nautilus-window .nautilus-pathbar,
+.nautilus-window .nautilus-path-button, .nautilus-window .nautilus-query-editor { border-radius: 8px; }
+.nautilus-window headerbar button:hover { background-color: var(--beira-mouse); }
+.nautilus-window .nautilus-grid-view gridview > child,
+.nautilus-window .nautilus-grid-view .nautilus-view-cell { border-radius: 10px; padding: 3px; }
+.nautilus-window .nautilus-list-view columnview > listview > row { border-radius: 5px; padding: 2px 4px; }
+.nautilus-window .nautilus-list-view columnview > listview > row:nth-child(even):not(:selected) {
+  background-color: color-mix(in srgb, var(--beira-texto) 4%, var(--beira-cartao));
+}
+.nautilus-window .nautilus-list-view columnview > header { font-weight: 600; }
+.nautilus-window popover > contents { border-radius: 12px; padding: 6px; }
